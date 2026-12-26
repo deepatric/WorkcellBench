@@ -1,0 +1,144 @@
+// The cable example uses the original comparison data and the same video node.
+// Its visibility, decoder lifetime and deep links stay with the main site.
+;(() => {
+  if (document.documentElement.dataset.edition !== 'scroll') return
+  const section = document.querySelector('#challenge')
+  const picture = section.querySelector('.changeoverPicture')
+  const movie = picture.querySelector('video')
+  const enabled = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 555px) and (min-width: 330px)')
+  const portrait = matchMedia('(max-aspect-ratio: 11/10), (max-width: 760px)')
+  const [first, second] = changeoverIntervals
+  const stage = document.createElement('div')
+  stage.className = 'reelStory'
+  stage.innerHTML = `
+    <div class="reelVeil"></div>
+    <div class="reelInside wrap">
+      <div class="reelCaption">
+        <a class="overline" href="#poster/C02">C02 · Cable production ${ic('go',16)}</a>
+        <div class="reelSlides" aria-live="polite" aria-atomic="true">
+          <div>
+            <h2>Two restarts.<br>Same output<span>?</span></h2>
+            <p>The line stopped twice. Both times, the arms replaced all four reels and restarted the machine.</p>
+          </div>
+          <div hidden>
+            <h2>The clock<br>keeps running<span>.</span></h2>
+            <p>We count 165 seconds from each stop. The first restart left 102 seconds for production. The second left just 9.</p>
+            <div class="reelTimes">
+              <div><small>First restart</small><strong>${first.restart} <span>s</span></strong></div>
+              <div><small>Second restart</small><strong>${second.restart} <span>s</span></strong></div>
+            </div>
+          </div>
+          <div hidden>
+            <h2>The difference<br>was 4.90 m<span>.</span></h2>
+            <p>The first 0.51 m after each restart goes to scrap. The second restart produced just 0.48 m before time ran out.</p>
+            ${jump('process','Why it matters','down')}
+          </div>
+        </div>
+      </div>
+      <div class="reelChart" hidden>
+        ${comparisonChart(true)}
+        <p>Two intervals from one simulated reference run.</p>
+      </div>
+      <div role="group" aria-label="Cable production story" class="reelSteps">
+        <i aria-hidden="true"></i>
+        <button>Changeover</button><button>Downtime</button><button>Usable output</button>
+      </div>
+    </div>`
+  const slides = [...stage.querySelector('.reelSlides').children]
+  const chart = stage.querySelector('.reelChart')
+  const steps = [...stage.querySelectorAll('button')]
+  const indicator = stage.querySelector('.reelSteps i')
+  const shade = stage.querySelector('.reelVeil')
+  let frame = 0, current = -1, visible = false, posterTimer
+  const clamp = n => Math.max(0, Math.min(1, n))
+  function ramp(value, start, end) {
+    const t = clamp((value - start) / (end - start))
+    return t * t * (3 - 2 * t)
+  }
+  function scrollRange() {
+    const rect = section.getBoundingClientRect()
+    const height = stage.clientHeight
+    return { offset: rect.top - parseFloat(getComputedStyle(stage).top), distance: rect.height - height }
+  }
+  function render() {
+    frame = 0
+    if (!stage.isConnected || !stage.getClientRects().length) return
+    const { offset, distance } = scrollRange()
+    const progress = -offset / distance
+    const scene = progress < .31 ? 0 : progress < .68 ? 1 : 2
+    if (scene !== current) {
+      current = scene
+      slides.forEach((node, i) => {
+        node.hidden = i !== scene
+        steps[i].setAttribute('aria-pressed', String(i === scene))
+      })
+      chart.hidden = scene !== 2
+      stage.dataset.scene = scene
+    }
+    const narrow = portrait.matches
+    const open = ramp(progress, -.055, .42)
+    const entry = .72 + .28 * ramp(progress, -.35, -.022)
+    const dim = ramp(progress, .54, .72)
+    const centerX = narrow ? 50 : 72.5
+    const centerY = narrow ? 60.5 : 46
+    const x = centerX + (50 - centerX) * open
+    const y = centerY + (50 - centerY) * open
+    const w = (narrow ? 44 : 22) * entry * (1 - open) + 50 * open
+    const h = (narrow ? 21.5 : 39) * entry * (1 - open) + 50 * open
+    const cut = Math.min(w,h) * .81 * (1 - open)
+    // A single aperture opens around the four reels. No seeking or frame copies.
+    const points = [[x-w+cut,y-h],[x+w-cut,y-h],[x+w,y-h+cut],[x+w,y+h-cut],
+                    [x+w-cut,y+h],[x-w+cut,y+h],[x-w,y+h-cut],[x-w,y-h+cut]]
+    picture.style.clipPath = open === 1 ? 'none' : 'polygon(' + points.map(([a,b])=>a.toFixed(2)+'% '+b.toFixed(2)+'%').join(',') + ')'
+    const dx = narrow ? 0 : 22.5 - 6 * open - 16.5 * dim
+    const dy = narrow ? 4 + open * 8 - 16 * dim : (-8 + 3 * open) * (1 - dim)
+    const scale = narrow ? 1.03 - open * .03 : .96 + open * .16 - dim * .12
+    movie.style.transform = 'translate3d('+dx+'%,'+dy+'%,0) scale('+scale+')'
+    shade.style.opacity = ramp(progress, 0, .11)
+    picture.style.opacity = 1 - dim * .86
+    indicator.style.transform = 'scaleX(' + clamp((progress + .09) / 1.05) + ')'
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(render)
+  }
+  steps.forEach((button, index) => button.addEventListener('click', () => {
+    const { offset, distance } = scrollRange()
+    window.scrollTo({top: scrollY + offset + distance * [0,.48,.87][index], behavior:'smooth'})
+  }))
+  const watcher = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting && entry.intersectionRatio >= .055
+    clearTimeout(posterTimer)
+    if (visible) {
+      window.addEventListener('scroll', schedule, {passive:true})
+      schedule()
+      // A continuous, slow scroll can keep the main media scheduler waiting.
+      // Reveal the still in that case without starting a second decoder.
+      posterTimer = setTimeout(() => {
+        if (canShow() && !movie.hasAttribute('poster')) movie.poster = movie.dataset.poster
+      }, 125)
+    } else window.removeEventListener('scroll', schedule)
+  }, {threshold:.055})
+  function configure() {
+    if (enabled.matches) {
+      if (innerWidth >= 1280 && !movie.hasAttribute('src')) movie.dataset.src = actionPath(cell('C02')) + '.mp4'
+      section.append(stage)
+      stage.prepend(picture)
+      watcher.observe(section)
+      render()
+    } else if (stage.isConnected) {
+      watcher.disconnect()
+      clearTimeout(posterTimer)
+      visible = false
+      movie.dataset.src = previewPath(cell('C02')) + '.mp4'
+      window.removeEventListener('scroll', schedule)
+      section.querySelector('.whyCopy').after(picture)
+      picture.style.removeProperty('clip-path')
+      picture.style.removeProperty('opacity')
+      movie.style.removeProperty('transform')
+      stage.remove()
+    }
+  }
+  enabled.addEventListener('change', configure)
+  window.addEventListener('resize', () => { if (visible) schedule() })
+  configure()
+})()

@@ -1,0 +1,139 @@
+/* Four broad chapters in the header. Detailed destinations live in the menu. */
+header nav{position:absolute;left:50%;translate:-50% 0;gap:clamp(29px,3.8vw,82px)}
+header nav a{font-size:clamp(13px,1.01vw,19px);font-weight:650}
+header nav [data-on]{color:#fff}
+.chapterGrid{width:min(100%,1580px);margin:clamp(58px,18svh,240px) auto 5vh;display:grid;grid-template-columns:repeat(4,1fr);gap:4vw}
+.chapterGrid>div{display:flex;flex-direction:column;align-items:start;gap:1.15em}
+.chapterGrid h2{font-size:clamp(23px,2.15vw,43px);margin-bottom:.32em}
+.chapterGrid h2:before{content:"";display:block;width:22px;height:3px;background:var(--glow);margin-bottom:.95em}
+.chapterGrid a{font-size:clamp(15px,1.21vw,24px);color:#c0cfe6;line-height:1.55}
+@media(max-width:1000px){.chapterGrid{margin-top:7svh;grid-template-columns:1fr 1fr;gap:6svh 5vw}}
+@media(max-width:475px){.chapterGrid h2{font-size:5.4vw}.chapterGrid a{font-size:3.75vw}.chapterGrid>div{gap:.74em}}
+
+/* Research and the transition from a concrete example to the benchmark claim. */
+#research{min-height:calc(91svh - var(--head));display:grid;align-content:center;justify-items:center;padding:9svh 0 7svh}
+#research h2{font-size:clamp(34px,3.95vw,79px);line-height:1.13;font-weight:730;letter-spacing:-.047em}
+#research .abstract{font-size:clamp(16px,1.28vw,26px);max-width:46.4em;margin:clamp(27px,4.1svh,56px) auto 1.35em}
+#research .abstract p{color:#cad7ed;line-height:1.65;letter-spacing:.005em;text-wrap:balance;margin:0}
+#research .abstract p+p{margin-top:.94em}
+#research .paperrow{margin:.48em auto .78em}
+#research small{color:#a6b7d0}
+#process{position:relative;isolation:isolate;text-align:center;display:grid;justify-items:center;align-content:center;padding-block:10svh 8svh;min-height:calc(93svh - var(--head))}
+#process:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 59% 67% at 50% 55%,#24488155,transparent)}
+.processMessage h2{font:760 clamp(43px,min(5.6vw,9.7svh),120px)/1.055 Manrope,sans-serif;letter-spacing:-.056em}
+.processMessage h2 span{color:#ff844e}
+.processMessage p{color:#d4dff1;font-size:clamp(16px,1.33vw,26px);max-width:42em;line-height:1.61;margin:1.8em auto 0;text-wrap:balance}
+.processMessage p+p{margin-top:.5em}
+.throughline{margin:clamp(29px,5.2svh,65px) auto clamp(22px,3.8svh,45px);width:min(67vw,780px);height:1px;position:relative;display:flex;align-items:center;justify-content:space-evenly;background:linear-gradient(90deg,transparent,#829bc669 20% 80%,transparent)}
+.throughline i{display:block;width:6px;height:6px;transform:rotate(45deg);background:#94aacf}
+.throughline b{position:absolute;top:-5px;left:calc(50% - 5px);width:11px;height:11px;background:var(--glow);rotate:45deg;box-shadow:0 0 22px #ff7734b3}
+#process .link{font-size:clamp(14px,1.03vw,20px);padding:.55em}
+#process .link svg{color:var(--glow)}
+@media(prefers-reduced-motion:no-preference){
+ #process.inView .throughline b{animation:materialFlow 6s ease-in-out infinite}
+ @keyframes materialFlow{0%{opacity:0;left:0}14%,86%{opacity:1}100%{opacity:0;left:100%}}
+}
+@media(max-width:700px){
+ #research h2{font-size:clamp(26px,6.8vw,45px)}
+ #research .abstract{font-size:clamp(14px,3.86vw,18px);max-width:31em}
+ #research .abstract p{text-wrap:pretty}
+ .processMessage h2{font-size:8.18vw;line-height:1.12}
+ .processMessage p{font-size:clamp(14px,3.9vw,19px)}
+ #process{min-height:78svh}
+ #process .link{font-size:14px}
+}
+
+/* Give the three examples equal space and make the whole label selectable. */
+#example{grid-template-columns:minmax(0, .89fr) minmax(0,1.17fr);gap:clamp(32px,6svh,80px) 4.8vw;scroll-margin-top:calc(var(--head) + 5svh)}
+#example .selectCase{display:grid;grid-template-columns:repeat(3,1fr);grid-column:1/-1;gap:3.6vw}
+.selectCase button{position:relative;display:flex;align-items:baseline;gap:.9vw;border-bottom:1px solid #90abd64a;font-size:clamp(26px,3.32vw,66px);font-weight:710;letter-spacing:-.046em;text-align:left;color:#9db0ce;line-height:1.26;padding:.16em 0 .46em}
+.selectCase small{font-size:clamp(12px,1.02vw,19px);color:inherit;letter-spacing:.056em}
+.selectCase button[aria-pressed=true]{color:white;border-bottom-color:var(--glow)}
+.selectCase button[aria-pressed=true] small{color:#ff8b56}
+.selectCase button:after{position:absolute;content:"";bottom:-1px;left:0;height:3px;width:100%;background:var(--glow);transform-origin:left;transform:scaleX(0);transition:transform .32s var(--timing)}
+.selectCase button[aria-pressed=true]:after{transform:scaleX(1)}
+.selectCase button:hover{color:#fff}
+#example .kicker{display:inline-flex;align-items:center;gap:8px;letter-spacing:.05em;text-transform:none;font:590 clamp(13px,1.05vw,20px)/1.55 Manrope,sans-serif;color:#ff9667}
+#example .kicker:hover{color:white}
+#example h3{font-size:clamp(42px,4.4vw,86px);line-height:1.044;letter-spacing:-.051em;font-weight:730}
+#example .demoBrief p{color:#d0dcf1;font-size:clamp(15px,1.15vw,22px);margin-bottom:1.05em}
+#example .definition{margin-bottom:0;line-height:1.56}
+#rates{border-radius:8px}
+.sortStrip{display:flex;align-items:stretch;gap:4px;flex:1}
+.sortStrip i{display:grid;place-items:center;flex:1;background:#30445e;color:#f6f9ff;border-radius:4px;min-height:clamp(34px,3.2vw,65px)}
+.sortStrip i svg{width:min(68%,1.38em);height:auto;stroke-width:2.3}
+.sortStrip .misroute{background:#ff854e;color:#140b09}
+@media(min-width:1001px) and (max-width:1280px){
+ #example{gap:5svh 3vw;grid-template-columns:.85fr 1.15fr}
+ #example #rates{padding:2vw}
+ #example .process li:lang(en){font-size:.88vw}
+}
+@media(max-width:1000px){
+ #example{grid-template-columns:100%;gap:32px}
+ #example h3{font-size:clamp(35px,6.9vw,55px);line-height:1.085;margin:.44em 0}
+ #example .selectCase{gap:2.4vw}
+ .selectCase button{font-size:4.45vw;flex-direction:column-reverse;gap:.27em}
+ .selectCase button small{font-size:clamp(11px,2.75vw,14px)}
+ #example .definition{max-width:64ch}
+}
+@media(max-width:560px){
+ #example .selectCase button{font-size:5.25vw}
+ #example{gap:22px}
+ #example .runCaption{flex-wrap:wrap;font-size:clamp(11px,3.04vw,14px);gap:.44em}
+ #example .outcome{gap:10px}
+ #example .process:lang(en){display:grid;grid-template-columns:repeat(3,1fr)}
+ #example .process li:lang(en){min-height:29px;line-height:1.05}
+ #example .outcome strong{width:18%;font-size:clamp(19px,5.4vw,25px)}
+ #example small{font-size:clamp(10px,2.8vw,12px)}
+ .sortStrip{gap:2px;min-width:0}
+ .sortStrip i{min-width:0}
+}
+@media(max-width:560px){
+ #example{scroll-margin-top:calc(var(--head) + 2.5svh)}
+ #example h3{font-size:8.15vw}
+ #example h3 br:first-child{display:none}
+ #example .runLane{margin:17px 0}
+ #example .factor{padding:13px 0;min-height:0;line-height:1.44}
+ #example .definition{margin-top:8px}
+ #example .demoBrief p{margin-bottom:0;line-height:1.53}
+ #example .selectCase button{font-size:5.55vw}
+}
+@media(max-aspect-ratio: 7/8){
+ #opening video{mask-image:linear-gradient(to bottom,transparent,#000 6% 94%,transparent)}
+}
+@media(min-aspect-ratio: 2/1){
+ #opening video{mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent)}
+}
+#robot[data-src*="relay"]{aspect-ratio:72/19}
+#home .familyArt img:not([src]){visibility:hidden}
+#home .familyArt{background:radial-gradient(ellipse at center,#142640,transparent)}
+#home .familyArt video{display:block}
+#home .familyArt img,#home .familyArt video{object-fit:cover}
+header.frost{background:linear-gradient(#060b15fa,#09101eef 72%,transparent);backdrop-filter:none;mask-image:none}
+#atmosphere div{will-change:auto}
+#atmosphere div:first-child{inset:0;background:radial-gradient(ellipse 56% 72% at 79% 51%,#284b8e99,#182e583a 60%,transparent)}
+#atmosphere div:last-child{inset:0}
+#atmosphere div:nth-child(2){mix-blend-mode:normal}
+@media(prefers-reduced-motion:no-preference){
+ #atmosphere div:last-child{animation:ambientMove 24s ease-in-out infinite alternate}
+ @keyframes ambientMove{to{transform:translateY(-27px)}}
+}
+body.openingLive #atmosphere div:last-child,body:has(#home[hidden]) #atmosphere div:last-child{animation:none}
+body.openingLive .bridge video{will-change:auto}
+.chapterGrid h2 a{color:inherit;font:inherit;letter-spacing:inherit}
+/* Short changes of copy use compositor transitions. The permanent headings
+   remain available immediately when a section is opened via its URL. */
+@media(prefers-reduced-motion:no-preference){
+  #example .demoBrief > :is(p,.definition),#example .factor,#rates .runHead,
+  #rates .runCaption>span:first-of-type {animation:switchCopy .38s var(--timing) both}
+  #example .definition,#example .factor{animation-delay:.045s}
+  @keyframes switchCopy{from{opacity:.1;transform:translateY(.5em)}}
+  @supports (animation-timeline:view()){
+    :is(#research,#metrics,#models,#citation) h2,#process .processMessage{
+      animation:sectionTitle linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 95%;
+    }
+    @keyframes sectionTitle{from{opacity:.32;transform:translateY(20px)}to{opacity:1;transform:none}}
+  }
+}

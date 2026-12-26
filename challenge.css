@@ -1,0 +1,78 @@
+/* The two comparisons share the same workcell footage and time budget. */
+#challenge{
+ display:grid;grid-template-columns:.92fr 1.08fr;grid-template-rows:auto auto;
+ grid-template-areas:"copy picture" "actions chart";align-content:center;
+ min-height:calc(96svh - var(--head));padding-block:7svh;column-gap:4.4vw;isolation:isolate
+}
+.whyCopy{grid-area:copy;align-self:end}
+.whyCopy a{width:max-content;margin-bottom:clamp(15px,2.5svh,38px)}
+.whyCopy a:hover{color:var(--glow)}
+.whyCopy h2{font-size:clamp(40px,min(5.25vw,8.65svh),110px);font-weight:735;line-height:1.04;letter-spacing:-.055em}
+.whyCopy h2 span{color:var(--glow)}
+.outcomeStory{display:grid;align-content:start;margin:clamp(18px,3svh,40px) 0 0;font-size:clamp(15px,1.2vw,24px);max-width:30em;min-height:5.1em}
+.outcomeStory p[hidden]{display:block!important;visibility:hidden;animation:none}
+.outcomeStory p{grid-area:1/1;line-height:1.65;color:#c3d2e9}
+.whyActions{grid-area:actions;align-self:start;padding-top:clamp(23px,4.5svh,62px)}
+.whyActions .buttons{gap:clamp(18px,2.4vw,50px)}
+.whyActions p{font-size:clamp(12px,.92vw,17px);line-height:1.4;margin-top:1.7em;color:var(--pale)}
+#compareOutput{justify-content:space-between;min-width:13.8em}
+.changeoverPicture{grid-area:picture;align-self:stretch;position:relative;pointer-events:none;z-index:-1;min-height:clamp(230px,min(25.3vw,44svh),505px)}
+#changeover{position:absolute;max-width:none;top:50%;left:50%;transform:translate(-50%,-50%);width:min(124%,calc(100% + 2 * var(--edge) - 2px));height:116%;object-fit:cover;object-position:center 57%;
+ mask-image:linear-gradient(to bottom,transparent 0,#000 20% 72%,transparent 100%),linear-gradient(90deg,transparent,#000 19% 82%,transparent);mask-composite:intersect}
+#stopChart{grid-area:chart;font-size:clamp(13px,1.08vw,21px);padding-top:1.5em;font-variant-numeric:tabular-nums}
+.stopRow{display:grid;grid-template-columns:6.9em 1fr 6.6em;align-items:center;column-gap:1.1em;min-height:3.55em;border-bottom:1px solid var(--line)}
+.stopRow b{font-weight:650}
+.stopRow>:last-child{justify-self:end}
+.stopLabels{font-size:inherit;min-height:2.6em;color:var(--pale)}
+.stopLabels span{font-size:.88em}
+.stopRow strong{font-size:1.4em;letter-spacing:-.03em;line-height:1}
+.stopRow:nth-child(2) strong,.restart svg{color:#ff8850}
+.restart,.reelSet,.reelSet span,.timeKey,.timeKey span{display:flex;align-items:center}
+.restart{gap:.48em}.reelSet{gap:1em}.reelSet span{gap:.54em}
+.reelSet i{width:1.19em;aspect-ratio:1;display:block;border-radius:100%;background:radial-gradient(circle,#071021 13%,#cfe0ff 14% 28%,#33486d 29% 43%,#8caadc 45% 53%,#1b2e4e 55% 60%,#b8d2ff 62% 70%,transparent 71%)}
+.timeBar{display:flex;height:.68em;border-radius:1px;overflow:hidden;background:#354969}
+.timeBar i,.timeKey span:before{background:#536d96}
+.timeBar i:nth-child(2),.timeKey span:nth-child(2):before{background:repeating-linear-gradient(120deg,#6881a4 0 2px,#eaf4ff 2px 4px)}
+.timeBar i:last-child,.timeKey span:last-child:before{background:var(--glow)}
+.timeKey{font-size:.88em;min-height:3.4em;color:#c2cee0;gap:.6em}
+.timeKey span{gap:.52em;margin-right:1.1em}
+.timeKey span:before{content:"";height:.68em;width:.95em}
+@media(prefers-reduced-motion:no-preference){
+ .outcomeStory p,.stopRow strong,.restart,.reelSet{animation:whyShow .45s both var(--timing)}
+ .timeBar i{transform-origin:left;animation:whyFill .68s both var(--timing)}
+ .timeBar i:nth-child(2){animation-delay:.16s}
+ .timeBar i:last-child{animation-delay:.22s}
+ @keyframes whyShow{from{opacity:0;translate:0 5px}}
+ @keyframes whyFill{from{transform:scaleX(0)}}
+}
+@media(min-width:851px) and (max-width:1120px){
+ #challenge{column-gap:3vw}.reelSet{gap:.72em}.reelSet span{gap:.33em}
+ .outcomeStory{min-height:6.6em}
+ .whyActions .buttons{gap:1.6vw}
+}
+@media(max-width:850px){
+ #challenge{grid-template-areas:"copy" "picture" "chart" "actions";grid-template-columns:100%;padding-block:5svh 7svh;max-width:620px}
+ .whyCopy h2{font-size:clamp(32px,8.6vw,55px);line-height:1.06}
+ .whyCopy h2 br:first-child{display:none}
+ .whyCopy a{margin-bottom:1.2em}
+ .outcomeStory{font-size:clamp(14px,3.65vw,18px);margin-top:1.15em;max-width:100%;min-height:0}
+ .outcomeStory p{line-height:1.55}
+ .changeoverPicture{height:clamp(145px,52vw,307px);min-height:0;margin-top:.8em}
+ #changeover{width:min(115%,calc(100% + 2 * var(--edge) - 2px));height:114%}
+ #stopChart{padding-top:0}
+ .whyActions{padding-top:1.15em}
+ .whyActions p{margin-top:1.22em}
+ .whyActions .buttons{gap:1.6em}
+}
+@media(max-width:540px){
+ #stopChart{font-size:clamp(11px,3.37vw,14px)}
+ .stopRow{grid-template-columns:6.1em 1fr 6.4em;column-gap:.6em;min-height:3.17em}
+ .stopRow strong{font-size:1.22em}
+ .stopLabels{min-height:2.35em}
+ .timeKey{font-size:.85em}.timeKey span{gap:.35em;margin-right:.3em}
+ .reelSet{gap:.58em}.reelSet span{gap:.3em}.reelSet i{width:.96em}
+ .restart{gap:.3em}.restart svg{width:1em}
+ .whyActions .buttons{gap:5.6vw}
+ .whyActions .link,#compareOutput{font-size:clamp(11.5px,3.32vw,14px);gap:8px}
+ #compareOutput{min-width:12.4em;padding:0 1.14em}
+}
