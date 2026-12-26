@@ -189,7 +189,7 @@ function startOpening(){
     }
     continue
    }
-   for(const [i,text] of $('b',statement).entries()){
+   for(const [i,text] of statement.querySelectorAll('b').entries()){
     const stagger=[0,96,194,246][i]
     const incoming=(index?cues.second:296)+stagger
     const outgoing=(index?cues.close:cues.exit)+stagger*.54
