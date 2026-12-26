@@ -30,8 +30,8 @@ header nav [data-on]{color:#fff}
 #process .link{font-size:clamp(14px,1.03vw,20px);padding:.55em}
 #process .link svg{color:var(--glow)}
 @media(prefers-reduced-motion:no-preference){
- #process.inView .throughline b{animation:materialFlow 6s ease-in-out infinite}
- @keyframes materialFlow{0%{opacity:0;left:0}14%,86%{opacity:1}100%{opacity:0;left:100%}}
+ #process.inView .throughline b{left:0;animation:materialFlow 6s ease-in-out infinite}
+ @keyframes materialFlow{0%{opacity:0;translate:0 0}14%,86%{opacity:1}100%{opacity:0;translate:min(67vw,780px) 0}}
 }
 @media(max-width:700px){
  #research h2{font-size:clamp(26px,6.8vw,45px)}

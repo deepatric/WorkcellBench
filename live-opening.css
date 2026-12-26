@@ -138,3 +138,4 @@ html[data-opening="live"] .liveFilm .liveStatement :is(strong,p){
 }
 html[data-opening="live"] .liveFilm .liveStatement .liveCut{overflow:visible}
 html[data-opening="live"] .liveFilm .liveStatement .liveCut b{opacity:1}
+.liveFilm .liveStatement .period{color:var(--glow)}

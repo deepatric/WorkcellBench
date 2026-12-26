@@ -14,7 +14,7 @@ function poster(c){
  const idx=CELLS.indexOf(c),near=d=>CELLS[(idx+d+CELLS.length)%CELLS.length]
  return `<div id="posterView"><div class="row">${back('list')}<a download href="assets/posters/${c.id}.jpg" class="link">${ic('download',17)}Save poster</a></div>
  <div class="printSpace"><a class="near" href="#poster/${near(-1).id}" aria-label="Previous">${ic('left',24)}</a>
- <a class="print" href="#cell/${c.id}" aria-label="Open workcell ${c.id}"><img src="assets/posters/${c.id}.jpg" alt="${local(c).title}"></a>
+ <a class="print" href="#cell/${c.id}" aria-label="Open workcell ${c.id}"><img src="${useStream()?stillFor(c,'poster'):'assets/posters/'+c.id+'.jpg'}" alt="${local(c).title}"></a>
  <a class="near" href="#poster/${near(1).id}" aria-label="Next">${ic('right',24)}</a></div>
  ${jump('cell/'+c.id,'Explore workcell','go','primary')}</div>`
 }
@@ -42,7 +42,7 @@ function detail(c){
  <div class="row cellTitle"><div><div class="tags">${badge(c.id)}<small>${groupName(c)}</small></div><h1>${v.title}</h1></div>
  </div>
  <div class="cellBody"><div class="watch">
- <div class="movieFrame"><video id="movie" autoplay loop muted playsinline disablepictureinpicture aria-label="${v.title}, main and wrist cameras" src="${stepPath(c)}.mp4" poster="${stepPath(c)}.jpg"></video></div></div>
+ <div class="movieFrame">${typeof clipBank==='undefined'?`<video id="movie" autoplay loop muted playsinline disablepictureinpicture aria-label="${v.title}, main and wrist cameras" src="${stepPath(c)}.mp4" poster="${stepPath(c)}.jpg"></video>`:''}</div></div>
  <aside><div class="block"><h3>Operating levels</h3>${levelTable(c)}</div>
  <div class="block"><h3>Acceptance criteria</h3><p>${v.criterion}</p></div>
  <div class="block"><h3>Evaluation</h3><p>${rule(c)}</p>${jump('bench/'+c.id,'Model evaluation')}</div></aside></div>`

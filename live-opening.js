@@ -17,8 +17,10 @@ function startOpening(){
  const cues=stage
   ?{length:1068,belts:432,grid:526,last:824,zoom:955,second:3420,exit:2710,close:6570,pulse:3000}
   :{length:1035,belts:623.4,grid:717,last:807.6,zoom:921.6,second:5290,exit:4450,close:9730,pulse:4780}
- const file='assets/english/'+(stage?'stage-':'flow-')+(portrait?'portrait':compactScreen()?'compact':'wide')+'.mp4'
- const pair=(a,b)=>`<span class="liveCut"><b>${a}</b></span> <span class="liveCut"><b>${b}</b></span>`
+ const streaming=stage&&useStream()
+ const file=streaming?'assets/stream/'+(portrait?'portrait':'stage')+'.mp4?v=2':'assets/english/'+(stage?'stage-':'flow-')+(portrait?'portrait':compactScreen()?'compact':'wide')+'.mp4'
+ const punctuate=text=>stage?text.replace(/\./g,'<span class="period">.</span>'):text
+ const pair=(a,b)=>`<span class="liveCut"><b>${punctuate(a)}</b></span> <span class="liveCut"><b>${punctuate(b)}</b></span>`
  const layer=document.createElement('div')
  layer.id='opening';layer.className='liveFilm';layer.dataset.phase='question'
  layer.innerHTML=`
@@ -102,6 +104,7 @@ function startOpening(){
   document.body.classList.remove('openingLive','liveLanding')
   homeRoot.inert=head.inert=false
   robot()
+  if(streaming)clipBank.setup()
  }
  finishOpening=finish
  on(film,'error',finish)
@@ -154,7 +157,7 @@ function startOpening(){
   if(camera){camera.cancel();timeline.splice(timeline.indexOf(camera),1);camera=null}
   const fixed=!portrait&&width/height>=1.32&&width/height<=2.08
   const start=fixed?1:Math.max(1,height*ratio/fit)
-  const end=portrait||fixed?1:Math.min(1.48,Math.max(width,height*ratio)/fit)
+  const end=stage||portrait||fixed?1:Math.min(1.48,Math.max(width,height*ratio)/fit)
   if(start!==1||end!==1){
    const key=(frame,k)=>({offset:frame/cues.length,transform:'scale('+k+')',easing:smooth})
    camera=motion(timeline,projection,[key(0,start),key(cues.belts,start),key(cues.grid,1),key(cues.last,1),key(cues.zoom,end),key(cues.length,end)],cues.length*1000/60,0,'linear')
@@ -213,8 +216,29 @@ function startOpening(){
   clearTimeout(stall)
   if(!document.hidden)stall=setTimeout(finish,6500)
  }
+ let firstRequest=0,questionComplete=false,dissolving=false
+ function revealReady(){
+  if(done||document.hidden||!streaming||!questionComplete||dissolving||!armed||film.readyState<2)return
+  const seconds=film.buffered.length?film.buffered.end(0):0
+  const elapsed=(performance.now()-firstRequest)/1000
+  // On a slow connection keep the moving arms visible while the film
+  // builds a safe lead. Never start a dissolve onto an empty decoder.
+  if(seconds<film.duration-.16&&film.networkState!==1
+    &&(seconds<2.5||seconds<elapsed*1.16))return
+  dissolving=true
+  for(const [i,line] of questions.entries())
+   motion(intro,line,[atRest,{opacity:0,transform:'translateY(-74%)'}],340,i*40,smooth)
+  motion(intro,plate,[{opacity:0},{opacity:1}],380,0,smooth).onfinish=begin
+ }
+ if(streaming){
+  for(const ev of ['loadeddata','progress','canplaythrough','suspend'])on(film,ev,revealReady)
+  on(film,'progress',()=>{
+   if(film.buffered.length&&film.buffered.end(0)>=film.duration-.08)clipBank.setup()
+  })
+ }
  function prepare(){
   if(done||film.hasAttribute('src')||document.hidden)return
+  firstRequest=performance.now()
   film.src=file
  }
  function play(){
@@ -241,6 +265,7 @@ function startOpening(){
    if(document.hidden){clearTimeout(stall);arms.pause();film.pause();syncFilm()}
    else play()
   }else{
+   if(streaming&&!document.hidden){prepare();revealReady()}
    const active=layer.dataset.phase==='question'?intro:landing
    for(const a of active){
     if(a.playState==='finished')continue
@@ -296,6 +321,7 @@ function startOpening(){
  on(arms,'playing',()=>{
   if(armed||launched||done)return
   armed=true
+  if(streaming){revealReady();return}
   if(stage)ask()
   motion(intro,bridge,[{opacity:0},{opacity:1}],390)
  },{once:true})
@@ -308,6 +334,13 @@ function startOpening(){
  function ask(){
   if(done||asked)return
   asked=true
+  if(streaming){
+   for(const [index,text] of questions.entries())motion(intro,text,[fromBelow,atRest],760,index*170)
+   motion(intro,bridge,[{opacity:0},{opacity:1}],430)
+   preload=setTimeout(()=>{compose();prepare()},370)
+   after(intro,2280,()=>{questionComplete=true;revealReady()})
+   return
+  }
   if(stage){
    // Run the complete question on one timeline, including the dissolve.
    // The media clock starts only once its surface has actually been revealed.
@@ -335,7 +368,12 @@ function startOpening(){
   }
  }
  // Start text on the warmed arm frame. A media error must not strand a visitor.
- if(stage){
+ if(streaming){
+  readyTimer=setTimeout(finish,26500)
+  on(film,'playing',()=>clearTimeout(readyTimer),{once:true})
+  on(arms,'error',()=>{armed=true;revealReady()},{once:true})
+  Promise.race([document.fonts.ready,new Promise(ok=>setTimeout(ok,240))]).then(ask)
+ }else if(stage){
   readyTimer=setTimeout(ask,1050)
   on(arms,'error',ask,{once:true})
  }else Promise.race([document.fonts.ready,new Promise(ok=>setTimeout(ok,310))]).then(ask)

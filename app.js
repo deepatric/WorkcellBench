@@ -47,6 +47,7 @@ function renderRoute(h,st,soft){
  if(sub){
   if(root==='bench'&&c){benchCell=c.id;benchLevel=c.level}
   o.innerHTML=root==='factory'?factoryPage():root==='poster'?poster(c):root==='cell'?detail(c):root==='list'?list():bench()
+  if(root==='cell'&&typeof clipBank!=='undefined')clipBank.show(c)
   if(root==='list')$('#search').value=query
   if(root==='factory')mountFactory()
   o.focus({preventScroll:true})
@@ -61,6 +62,7 @@ function renderRoute(h,st,soft){
  const smooth=soft&&!prefers.matches&&!pre&&!sub&&Math.abs(scrollY-y)>1
  window.scrollTo({top:y,behavior:smooth?'smooth':'instant'})
  checkTop();demandRoute(at,!smooth)
+ if(typeof clipBank!=='undefined')clipBank.route(h)
  if(st?.focus){const a=$$('a').find(a=>a.hash===st.focus&&a.getClientRects().length&&!a.classList.contains('off'));a?.focus({preventScroll:true})}
 }
 function go(h,focus,source,group='*'){

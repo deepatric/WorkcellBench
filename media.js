@@ -6,7 +6,8 @@ const limitFor=id=>id==='cover'?.25:id==='aisle'?.24:.13
 const panelFor=id=>$(id==='families'?'#familyPanel':id==='challenge'?'.changeoverPicture':id==='film'?'#trailer':'#'+id)
 const onStage=new Set(),pendingMedia=new Map(),releaseTimers=new WeakMap()
 const compactScreen=()=>innerWidth<=1536||matchMedia('(max-aspect-ratio: 1/1)').matches
-const previewPath=c=>innerWidth<=2020?'assets/thumbs/'+c.id:actionPath(c)
+const useStream=()=>typeof webDelivery==='function'&&webDelivery()
+const previewPath=c=>useStream()?'assets/stream/'+c.id+'-main':innerWidth<=2020?'assets/thumbs/'+c.id:actionPath(c)
 const canShow=()=>!sub&&!document.hidden&&!$('#menu').open
 function stopMedia(v,release=false){
  if(!v)return
@@ -24,6 +25,31 @@ function runMedia(v){
  clearTimeout(releaseTimers.get(v));releaseTimers.delete(v)
  if(!v.hasAttribute('src')){
   if(v.dataset.poster&&!v.hasAttribute('poster'))v.poster=v.dataset.poster
+  if(useStream()&&v.dataset.src?.endsWith('-main.mp4')){
+   clipBank.apply(v,v.dataset.src,actionPath(cell(v.dataset.src.split('/').pop().slice(0,3)))+'.mp4')
+   return
+  }
+  if(v.id==='robot'&&useStream()&&relay&&!prefers.matches){
+   v.preload='auto'
+   v.dataset.buffering='1'
+   v.src='assets/stream/relay.webm'
+   const prepared=()=>{
+    if(!v.dataset.buffering)return
+    const seconds=v.buffered.length?v.buffered.end(0):0
+    if(seconds<1.5&&v.networkState!==1)return
+    if(v.readyState<2)return
+    delete v.dataset.buffering
+    for(const ev of events)v.removeEventListener(ev,prepared)
+    if(v.isConnected)robot()
+   }
+   const events=['progress','loadeddata','canplaythrough','suspend']
+   for(const ev of events)v.addEventListener(ev,prepared)
+   v.addEventListener('error',()=>{
+    delete v.dataset.buffering
+    if(v.isConnected){v.src=v.dataset.src;robot()}
+   },{once:true})
+   return
+  }
   if(v.id==='robot'&&useOpening&&!prefers.matches){
    // Paint the poster and first decoded frame before moving the arm clock.
    // This avoids competing with first layout and compilation of video layers.
@@ -42,7 +68,7 @@ function runMedia(v){
   }
   v.src=v.dataset.src
  }
- if(v.paused&&!v.dataset.warming)v.play().catch(()=>{})
+ if(v.paused&&!v.dataset.warming&&!v.dataset.buffering)v.play().catch(()=>{})
 }
 function robot(){
  const v=$('#robot')
@@ -65,7 +91,7 @@ function familyVideo(){
   v.className='actionView';v.muted=v.loop=v.playsInline=v.disablePictureInPicture=true
   v.tabIndex=-1;v.setAttribute('aria-hidden','true')
   v.dataset.src=previewPath(c)+'.mp4'
-  img.src=actionPath(c)+'.jpg'
+  img.src=useStream()?stillFor(c,'main'):actionPath(c)+'.jpg'
   img.after(v)
  }
  return v

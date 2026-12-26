@@ -27,7 +27,7 @@ function challenge(){
    <p hidden>The first 0.51 m after each restart is scrap. The first restart left 102 seconds for production. The second left just 9 seconds, enough for only 0.48 m.</p>
   </div>
  </div>
- <div class="changeoverPicture"><video id="changeover" muted playsinline loop disablepictureinpicture preload="none" data-poster="${path}.jpg" data-src="${previewPath(cell('C02'))}.mp4" aria-label="Two robot arms changing reels at the C02 cable workcell"></video></div>
+ <div class="changeoverPicture"><video id="changeover" muted playsinline loop disablepictureinpicture preload="none" data-poster="${useStream()?stillFor(cell('C02'),'main'):path+'.jpg'}" data-src="${previewPath(cell('C02'))}.mp4" aria-label="Two robot arms changing reels at the C02 cable workcell"></video></div>
  <div id="stopChart" aria-live="polite">${comparisonChart(false)}</div>
  <div class="whyActions">
   <div class="buttons"><button id="compareOutput" class="primary" aria-controls="stopChart">Compare output ${ic('right',18)}</button>

@@ -50,20 +50,26 @@
   const indicator = stage.querySelector('.reelSteps i')
   const shade = stage.querySelector('.reelVeil')
   let frame = 0, current = -1, visible = false, posterTimer
+  let sticky = null, aperture = null
   const clamp = n => Math.max(0, Math.min(1, n))
   function ramp(value, start, end) {
     const t = clamp((value - start) / (end - start))
     return t * t * (3 - 2 * t)
   }
   function scrollRange() {
+    // Only the section offset moves while scrolling. Re-read the sticky
+    // geometry when the viewport, header or section changes size.
     const rect = section.getBoundingClientRect()
-    const height = stage.clientHeight
-    return { offset: rect.top - parseFloat(getComputedStyle(stage).top), distance: rect.height - height }
+    if (!sticky || sticky.sectionHeight !== rect.height) {
+      sticky = { top:parseFloat(getComputedStyle(stage).top), height:stage.clientHeight, sectionHeight:rect.height }
+    }
+    return { offset: rect.top - sticky.top, distance: rect.height - sticky.height }
   }
   function render() {
     frame = 0
-    if (!stage.isConnected || !stage.getClientRects().length) return
+    if (!stage.isConnected || section.parentElement.hidden) return
     const { offset, distance } = scrollRange()
+    if (!(distance > 0)) return
     const progress = -offset / distance
     const scene = progress < .31 ? 0 : progress < .68 ? 1 : 2
     if (scene !== current) {
@@ -87,9 +93,14 @@
     const h = (narrow ? 21.5 : 39) * entry * (1 - open) + 50 * open
     const cut = Math.min(w,h) * .81 * (1 - open)
     // A single aperture opens around the four reels. No seeking or frame copies.
-    const points = [[x-w+cut,y-h],[x+w-cut,y-h],[x+w,y-h+cut],[x+w,y+h-cut],
-                    [x+w-cut,y+h],[x-w+cut,y+h],[x-w,y+h-cut],[x-w,y-h+cut]]
-    picture.style.clipPath = open === 1 ? 'none' : 'polygon(' + points.map(([a,b])=>a.toFixed(2)+'% '+b.toFixed(2)+'%').join(',') + ')'
+    if (open === 1) {
+      if (aperture !== 'none') picture.style.clipPath = aperture = 'none'
+    } else {
+      const points = [[x-w+cut,y-h],[x+w-cut,y-h],[x+w,y-h+cut],[x+w,y+h-cut],
+                      [x+w-cut,y+h],[x-w+cut,y+h],[x-w,y+h-cut],[x-w,y-h+cut]]
+      const path = 'polygon(' + points.map(([a,b])=>a.toFixed(2)+'% '+b.toFixed(2)+'%').join(',') + ')'
+      if (aperture !== path) picture.style.clipPath = aperture = path
+    }
     const dx = narrow ? 0 : 22.5 - 6 * open - 16.5 * dim
     const dy = narrow ? 4 + open * 8 - 16 * dim : (-8 + 3 * open) * (1 - dim)
     const scale = narrow ? 1.03 - open * .03 : .96 + open * .16 - dim * .12
@@ -116,15 +127,26 @@
       posterTimer = setTimeout(() => {
         if (canShow() && !movie.hasAttribute('poster')) movie.poster = movie.dataset.poster
       }, 125)
-    } else window.removeEventListener('scroll', schedule)
+    } else {
+      window.removeEventListener('scroll', schedule)
+      cancelAnimationFrame(frame)
+      frame = 0
+    }
   }, {threshold:.055})
   function configure() {
+    sticky = aperture = null
     if (enabled.matches) {
-      if (innerWidth >= 1280 && !movie.hasAttribute('src')) movie.dataset.src = actionPath(cell('C02')) + '.mp4'
+      const web = typeof webDelivery === 'function' && webDelivery()
+      if (!movie.hasAttribute('src')) {
+        if (web) movie.dataset.src = previewPath(cell('C02')) + '.mp4'
+        else if (innerWidth >= 1280) movie.dataset.src = actionPath(cell('C02')) + '.mp4'
+      }
       section.append(stage)
       stage.prepend(picture)
       watcher.observe(section)
-      render()
+      // An ordinary visit starts on the cover. The intersection observer
+      // computes the aperture only when this chapter comes into view.
+      if (location.hash === '#challenge') render()
     } else if (stage.isConnected) {
       watcher.disconnect()
       clearTimeout(posterTimer)
@@ -139,6 +161,6 @@
     }
   }
   enabled.addEventListener('change', configure)
-  window.addEventListener('resize', () => { if (visible) schedule() })
+  window.addEventListener('resize', () => { sticky = null; if (visible) schedule() })
   configure()
 })()

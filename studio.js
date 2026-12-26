@@ -72,7 +72,7 @@ function infoCard(c){
  const d=local(c)
  return `<div class="infoTitle"><small>${c.id} / ${groupName(c)}</small>${tool('clear','Overview','cross')}</div>
   <h2>${d.title}</h2>
-  <a class="infoClip" href="#poster/${c.id}" aria-label="View poster"><video muted loop playsinline autoplay disablepictureinpicture src="${actionPath(c)}.mp4" poster="${actionPath(c)}.jpg"></video>${ic('go',20)}</a>
+  <a class="infoClip" href="#poster/${c.id}" aria-label="View poster"><video muted loop playsinline autoplay disablepictureinpicture ${useStream()?'preload="auto"':`src="${actionPath(c)}.mp4"`} poster="${useStream()?stillFor(c,'main'):actionPath(c)+'.jpg'}"></video>${ic('go',20)}</a>
   <div class="infoMetric"><small>Evaluation target</small><b>${d.unit}</b></div>
   <p>${d.criterion}</p>
   <div class="infoButtons">${jump('poster/'+c.id,'Open poster','go','primary')}${tool('previous','Previous cell','left')}${tool('next','Next cell','right')}</div>`
@@ -134,6 +134,7 @@ function mountFactory(){
   hall.classList.toggle('selected',!!current)
   info.hidden=!current
   info.innerHTML=current?infoCard(current):''
+  if(current&&useStream())clipBank.apply($('.infoClip video',info),clipBank.main(current.id),actionPath(current)+'.mp4')
   if(current){
    const [x,y,w]=map[current.id]
    stage.style.setProperty('--aimX',100*x+'%')

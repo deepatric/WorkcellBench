@@ -36,6 +36,7 @@ function mountAisle(){
  const track=q('.walkTrack'),g=track.getContext('2d'),abort=new AbortController(),menu=$('#menu')
  const listen=(o,e,f,opts={})=>o.addEventListener(e,f,{...opts,signal:abort.signal})
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, total=stops.length
+ const web=typeof webDelivery==='function' && webDelivery()
 
  const wrap=(n,m=total)=>(n%m+m)%m
  let stop=wrap(history.state?.aisleStop??aisleStop),pos=stop
@@ -87,15 +88,34 @@ function mountAisle(){
    }
   }
  }
+ // The live tour is often crossed on the way to another chapter. Keep the
+ // lightweight stills until the visitor stops, and never fetch offscreen.
+ let loopTimer=0
+ function queueLoops(){
+  clearTimeout(loopTimer)
+  loopTimer=setTimeout(()=>{
+   loopTimer=0
+   if(visibleNow&&!moving)for(const s of sheets)if(s.on)source(s)
+  },110)
+ }
  function source(s){
-  const looping=visibleNow&&!moving
-  const small=looping&&((s.row%2===1&&w<=1750)||w<=1050)
+  const looping=visibleNow&&!moving&&!loopTimer
+  const small=looping&&(web||(s.row%2===1&&w<=1750)||w<=1050)
   const base=small?s.base.replace('aisle/','aisle/small/'):s.base
-  const src=s.on?base+(looping?'.webp':'-still.webp'):''
+  const still=s.base+'-still.webp'
+  const src=!s.on||offstage?'':looping?base+'.webp':still
   if(src===s.src)return
+  // A slow response must not cancel the tiny initial image before it can
+  // paint. The load/error listener below resumes the same pending upgrade.
+  if(web&&looping&&src&&s.src===still&&!s.img.complete)return
   s.src=src
   if(src)s.img.src=src
   else s.img.removeAttribute('src')
+ }
+ if(web)for(const s of sheets){
+  const ready=()=>{if(s.src.endsWith('-still.webp'))source(s)}
+  listen(s.img,'load',ready)
+  listen(s.img,'error',ready)
  }
  function motion(value){
   if(value===moving)return
@@ -168,14 +188,17 @@ function mountAisle(){
   const hidden=blocked||(!screen&&(r.bottom<=0||r.top>=innerHeight))
   const live=!hidden&&(screen||(r.top<innerHeight*.29&&r.bottom>innerHeight*.71))
   const centeredNow=live&&(screen||Math.abs(r.top)<Math.max(5,innerHeight*.058))
-  if(offstage!==!!hidden){
+  const changed=offstage!==!!hidden
+  if(changed){
    offstage=!!hidden
    root.classList.toggle('walkOffstage',offstage)
   }
   if(root.classList.contains('walkActive')!==centeredNow)root.classList.toggle('walkActive',centeredNow)
-  if(visibleNow===live)return
+  if(visibleNow===live&&!changed)return
   visibleNow=live
+  if(web&&live)queueLoops()
   if(!live){
+   clearTimeout(loopTimer);loopTimer=0
    pending=accum=0;drag=null
    if(moving||raf){settle();return}
   }
@@ -310,7 +333,10 @@ function mountAisle(){
  listen(root,'dragstart',e=>e.preventDefault())
  listen(document,'visibilitychange',refresh)
  listen(document,'fullscreenchange',refresh)
- listen(window,'scroll',()=>{if(!offstage)refresh()},{passive:true})
+ listen(window,'scroll',()=>{
+  if(!offstage)refresh()
+  if(loopTimer)queueLoops()
+ },{passive:true})
  document.fonts.ready.then(()=>{
   if(!abort.signal.aborted&&!sub&&hash()==='aisle'&&at==='aisle'&&Math.abs(bounds().top)<innerHeight*.3&&!full()){
    root.scrollIntoView({behavior:'instant'});refresh()
@@ -331,6 +357,7 @@ function mountAisle(){
  refresh();resize();sync()
  if(!root.requestFullscreen)q('[data-walk=full]').hidden=true
  aisleExit=()=>{
+  clearTimeout(loopTimer)
   cancelAnimationFrame(raf);cancelAnimationFrame(dragFrame)
   menuState.disconnect();obs.disconnect();view.disconnect();abort.abort()
   root.classList.add('walkOffstage')
