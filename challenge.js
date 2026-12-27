@@ -18,7 +18,8 @@ function comparisonChart(output){
  <div class="timeKey">${output?'<span>Stopped</span><span>Startup waste</span><span>Usable cable</span>':ic('clock',15)+'165 seconds from each stop'}</div>`
 }
 function challenge(){
- const path=actionPath(cell('C02'))
+ const hd=document.documentElement.dataset.opening==='live'
+ const path=hd?'assets/reel/C02-line':actionPath(cell('C02'))
  return `<div class="whyCopy">
   <a class="overline" href="#poster/C02">C02 · Cable production ${ic('go',15)}</a>
   <h2>Two successful <br>restarts.<br>Same output<span>?</span></h2>
@@ -27,7 +28,7 @@ function challenge(){
    <p hidden>The first 0.51 m after each restart is scrap. The first restart left 102 seconds for production. The second left just 9 seconds, enough for only 0.48 m.</p>
   </div>
  </div>
- <div class="changeoverPicture"><video id="changeover" muted playsinline loop disablepictureinpicture preload="none" data-poster="${useStream()?stillFor(cell('C02'),'main'):path+'.jpg'}" data-src="${previewPath(cell('C02'))}.mp4" aria-label="Two robot arms changing reels at the C02 cable workcell"></video></div>
+ <div class="changeoverPicture"><video id="changeover" muted playsinline loop disablepictureinpicture preload="none" data-poster="${hd?path+'.webp':path+'.jpg'}" data-src="${hd?path:previewPath(cell('C02'))}.mp4" aria-label="Two robot arms changing reels at the C02 cable workcell"></video></div>
  <div id="stopChart" aria-live="polite">${comparisonChart(false)}</div>
  <div class="whyActions">
   <div class="buttons"><button id="compareOutput" class="primary" aria-controls="stopChart">Compare output ${ic('right',18)}</button>

@@ -8,8 +8,8 @@
 .reelStory .changeoverPicture{margin:0;height:100%;min-height:0;z-index:-2}
 .reelStory #changeover{inset:0;width:100%;height:100%;object-position:50% 60%;mask-image:none}
 .reelVeil{z-index:-1;background:
-  linear-gradient(90deg,#060b15 16%,#060b15eb 27%,#060b15af 44%,#060b152d 58%,transparent 80%),
-  linear-gradient(180deg,#060b15 0,transparent 14% 66%,#060b15 95%)}
+  linear-gradient(90deg,#060b15 16%,#060b15eb 27%,#060b1594 43%,#060b151c 56%,transparent 69%),
+  linear-gradient(180deg,#060b15 0,transparent 11% 72%,#060b15 97%)}
 .reelInside{position:relative;height:100%;display:grid;align-items:center;grid-template-columns:48fr 52fr;gap:4vw;padding-bottom:8svh}
 .reelCaption .overline{width:max-content;color:#d2ddf2;margin:0 0 clamp(17px,3.2svh,44px)}
 .reelCaption .overline svg,.reelCaption .link svg,.reelCaption a:hover{color:var(--glow)}
@@ -18,14 +18,16 @@
 .reelSlides>div{grid-area:1/1}
 .reelSlides>div[hidden]{display:block!important;visibility:hidden}
 .reelSlides>div[hidden]>*{animation:none}
-.reelSlides h2{font:760 clamp(34px,min(5.24vw,8.75svh),110px)/1.065 Manrope,sans-serif;letter-spacing:-.056em}
+.reelSlides h2{font:760 clamp(34px,min(5.24vw,8.75svh),110px)/1.1 Manrope,sans-serif;letter-spacing:-.056em;
+  /* Leave the Manrope descenders inside the reveal even at fractional zoom. */
+  padding-bottom:.16em;margin-bottom:-.16em;overflow:visible}
 .reelSlides p{font-size:clamp(15px,min(1.35vw,2.5svh),25px);line-height:1.57;color:#d7e2f4;max-width:29em;margin-top:clamp(18px,3.2svh,40px)}
 .reelSlides>div h2,.reelSlides>div p,.reelTimes,.reelChart,.reelCaption .link{animation:unfoldCopy .54s var(--timing) both}
 .reelSlides>div p,.reelChart{animation-delay:.06s}
 .reelTimes,.reelCaption .link{animation-delay:.13s}
 @keyframes unfoldCopy{
   from{opacity:0;transform:translateY(.52em);clip-path:inset(0 0 65% 0)}
-  to{opacity:1;transform:translateY(0);clip-path:inset(0)}
+  to{opacity:1;transform:translateY(0);clip-path:inset(-.12em -.16em -.22em -.12em)}
 }
 .reelTimes{display:flex;margin-top:clamp(16px,3.6svh,46px);gap:clamp(32px,4vw,85px)}
 .reelTimes small{display:block;letter-spacing:.055em;color:#c1d2ec}

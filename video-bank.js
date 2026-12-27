@@ -9,11 +9,12 @@ function stillFor(c,kind){
 }
 const clipBank=(()=>{
  const main=id=>'assets/stream/'+id+'-main.mp4'
- const views=id=>'assets/stream/'+id+'-views.mp4'
+ const views=id=>fullPath(cell(id))
  const enabled=webDelivery()
  const ready=new Map(),queue=new Set(),requests=new Map()
- const cacheName='wcb-20261227-r1-'+new URL('.',location.href).pathname
- let storage,started=false,prepared,preparedId,pumpTimer
+ const cacheName='wcb-full-v7-'+new URL('.',location.href).pathname
+ let storage,started=false,prepared,preparedId,pumpTimer,posterTimer
+ let activeView=null
  const persistent=()=>storage||(storage=Promise.resolve().then(()=>window.caches.open(cacheName)).catch(()=>null))
  const slow=()=>navigator.connection?.saveData||['slow-2g','2g'].includes(navigator.connection?.effectiveType)
  function setup(){
@@ -21,19 +22,35 @@ const clipBank=(()=>{
   started=true
   const first=['C02','B05','A03','D01','E01','F01']
   const order=[...new Set(['B05','A01','F01',...CELLS.map(c=>c.id)])]
-  for(const file of [main('C02'),...order.slice(0,3).map(views),...first.map(main),...order.map(views),...order.map(main)]){
+  // Main close-ups and full three-camera runs have separate identities.
+  // Cache the compressed files in the background, with no decoder per tile.
+  for(const file of [...first.map(main),...order.map(main),...order.map(views)]){
    if(!ready.has(file)&&!requests.has(file))queue.add(file)
   }
+  // Once the opening is buffered, the same sixteen images serve the whole
+  // grid and poster reader. Defer this work on metered connections.
+  if(sharedSheets&&!slow())posterTimer=setTimeout(()=>{
+   if(!document.hidden&&navigator.onLine&&!sub)for(const c of CELLS)sheetImage(c,'low')
+  },650)
   pump()
  }
  function pump(){
   if(!started||document.hidden||slow()||!navigator.onLine)return
-  // A single low-priority reader leaves room for the selected view, images
-  // and the media element currently on screen.
-  if(requests.size||!queue.size)return
-  const file=queue.values().next().value
-  queue.delete(file)
-  load(file,false).catch(()=>{})
+  // The selected video and the HD story use the browser's range reader.
+  // Let those buffers get ahead before requesting another large file.
+  const live=activeView?.isConnected?activeView:prepared
+  const story=document.querySelector('#changeover')
+  const playing=live||(story?.isConnected&&!story.paused?story:null)
+  if(playing?.hasAttribute('src')&&!playing.src.startsWith('blob:')&&playing.readyState<4){
+   clearTimeout(pumpTimer);pumpTimer=setTimeout(pump,450);return
+  }
+  const max=live||navigator.connection?.effectiveType==='3g'?1:2
+  for(const file of queue){
+   if(requests.size>=max)break
+   if(file===live?.dataset.file||file===prepared?.dataset.file)continue
+   queue.delete(file)
+   load(file,false).catch(()=>{})
+  }
  }
  async function read(file,urgent){
   const cache=await persistent()
@@ -41,7 +58,7 @@ const clipBank=(()=>{
   let res=await cache?.match(url).catch(()=>null)
   if(!res){
    const abort=new AbortController()
-   const timer=setTimeout(()=>abort.abort(),30000)
+   const timer=setTimeout(()=>abort.abort(),90000)
    try{
     res=await fetch(url,{priority:urgent?'high':'low',signal:abort.signal,cache:'force-cache'})
     if(!res.ok||res.status!==200||!res.headers.get('content-type')?.startsWith('video/'))throw Error('Video unavailable')
@@ -60,7 +77,7 @@ const clipBank=(()=>{
   const job=read(file,urgent).then(url=>{ready.set(file,url);return url}).finally(()=>{
    requests.delete(file)
    clearTimeout(pumpTimer)
-   pumpTimer=setTimeout(pump,90)
+   pumpTimer=setTimeout(pump,22)
   })
   requests.set(file,job)
   return job
@@ -87,15 +104,35 @@ const clipBank=(()=>{
   prepared=v;preparedId=id
   v.muted=true;v.loop=true;v.playsInline=true;v.disablePictureInPicture=true
   v.preload='auto'
-  if(enabled)apply(v,views(id),stepPath(c)+'.mp4')
-  else v.src=stepPath(c)+'.mp4'
+  const file=views(id)
+  v.dataset.file=file
+  // Do not gate a cold click on a fetch of the entire 25-second asset.
+  // moov is at the front, so HTTP Range requests can start immediately.
+  const bind=src=>{
+   if(v!==prepared&&v!==activeView)return
+   v.src=src
+   if(v===activeView&&!document.hidden)v.play().catch(()=>{})
+  }
+  if(!enabled||ready.has(file)){bind(ready.get(file)||file);return}
+  const url=new URL(file,document.baseURI).href
+  const fallback=setTimeout(()=>{if(!v.hasAttribute('src'))bind(file)},80)
+  persistent().then(cache=>cache?.match(url)).then(async r=>{
+   if(r&&!ready.has(file)){
+    const bytes=await r.blob()
+    if(!ready.has(file))ready.set(file,URL.createObjectURL(bytes))
+   }
+  }).catch(()=>{}).finally(()=>{
+   clearTimeout(fallback)
+   if(!v.hasAttribute('src'))bind(ready.get(file)||file)
+  })
  }
  function show(c){
   prime(c.id)
   const v=prepared
+  activeView=v
   v.id='movie';v.setAttribute('aria-label',c.en.title+', main and wrist cameras')
   v.autoplay=true
-  if(!v.readyState)v.poster=stillFor(c,'views')
+  if(!v.readyState)v.poster='assets/quick/'+c.id+'-views.webp'+(enabled?'?full=1':'')
   document.querySelector('.movieFrame').replaceChildren(v)
   prepared=null;preparedId=''
   if(v.hasAttribute('src'))v.play().catch(()=>{})
@@ -105,9 +142,13 @@ const clipBank=(()=>{
  }
  function route(h){
   const [section,id]=h.split('/')
+  if(section!=='cell'&&activeView){
+   activeView.pause();activeView.removeAttribute('src');activeView.load()
+   activeView=null
+  }
   if(section==='poster')prime(id)
   if(!enabled)return
-  if(section==='challenge')prefer(main('C02'))
+  if(section==='challenge')clearTimeout(posterTimer)
   if(section==='families')prefer(main(familyData()[abc.indexOf(selectedGroup)-1][0]))
   if(section==='list'||section==='factory'||section==='poster'||section==='cell'||section==='aisle')setup()
  }
@@ -119,11 +160,11 @@ const clipBank=(()=>{
    clearTimeout(intent)
    const prepare=()=>{
     if(!node.isConnected)return
-    if(node.hash?.startsWith('#poster/'))prime(node.hash.split('/')[1])
+     if(node.hash?.startsWith('#poster/')&&(!slow()||e.type==='pointerdown'))prime(node.hash.split('/')[1])
     if(node.dataset.group&&abc.indexOf(node.dataset.group)>0)prefer(main(familyData()[abc.indexOf(node.dataset.group)-1][0]))
     if(node.dataset.station)prefer(main(node.dataset.station))
    }
-   if(e.type==='pointerover')intent=setTimeout(()=>{if(node.matches(':hover'))prepare()},75)
+   if(e.type==='pointerover')intent=setTimeout(()=>{if(node.matches(':hover'))prepare()},140)
    else prepare()
   }
   for(const type of ['pointerover','focusin','pointerdown'])document.addEventListener(type,hint,{passive:true})

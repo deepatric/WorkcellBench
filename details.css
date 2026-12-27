@@ -9,6 +9,9 @@
 #tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:37px 1.5vw}
 .tile>div{position:relative;aspect-ratio:1.69;border-radius:6px;overflow:hidden}
 .tile img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;transition:transform .6s var(--timing)}
+/* The still spans rows 508–1318 of the 1440 × 1800 artwork. A small
+   overscan hides the two divider strokes on fractional device pixels. */
+.tile img.sheet{position:absolute;max-width:none;height:224%;width:106.04%;top:-63.61%;left:-3.02%;transform-origin:50% 50.72%}
 .tile:hover img{transform:scale(1.055)}
 .tile:hover h3{color:var(--glow)}
 .tile .badge,.tile svg{position:absolute;top:13px;left:13px}
@@ -17,11 +20,15 @@
 .tile p{display:flex;justify-content:space-between;align-items:center;font-size:13px}
 .badge,.cardtext span,.wall .cardtext span{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#101e35;padding:.32em .63em;border-radius:3px;font:800 clamp(11px,.78vw,14px)/1.12 Manrope,Arial,sans-serif;letter-spacing:.035em;flex:none}
 #posterView{max-width:1150px;margin:auto}
+#other:has(#posterView),#other:has(#tiles){animation:none}
 #other:has(#posterView){padding-bottom:24px;padding-top:calc(var(--head) + 1.5svh)}
 .printSpace{display:flex;align-items:center;justify-content:center;gap:clamp(25px,5vw,115px);margin:2.6svh auto}
 .print{position:relative;width:min(58svh,62vw);display:block;transition:transform .4s var(--timing);border:1px solid var(--line);box-shadow:0 28px 95px #0008,0 0 85px #2757c416;background:#0b101a;aspect-ratio:4/5}
 .print:hover{transform:perspective(1150px) rotateY(-3deg) translateY(-4px)}
-.print img{width:100%;height:100%}
+.print img{position:absolute;inset:0;width:100%;height:100%}
+.sheetCopy{display:grid;align-content:center;gap:1em;padding:6%;height:100%;color:#e2ebfa;background:radial-gradient(ellipse at 85% 15%,#143467,transparent 64%),#080d15;font-size:clamp(13px,1.8svh,26px)}
+.sheetCopy b{font-size:1.5em;line-height:1.2}
+.sheetCopy .badge{vertical-align:middle}
 .near{display:grid;place-items:center;width:47px;aspect-ratio:1;border-radius:50%;border:1px solid #ffffff36;flex:none}
 .near:hover{color:var(--glow);border-color:var(--glow)}
 #posterView>.primary{position:relative;margin:auto;min-height:44px}

@@ -231,6 +231,9 @@ video::-webkit-media-controls{display:none!important}
 #tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:37px 1.5vw}
 .tile>div{position:relative;aspect-ratio:1.69;border-radius:6px;overflow:hidden}
 .tile img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;transition:transform .6s var(--timing)}
+/* The still spans rows 508–1318 of the 1440 × 1800 artwork. A small
+   overscan hides the two divider strokes on fractional device pixels. */
+.tile img.sheet{position:absolute;max-width:none;height:224%;width:106.04%;top:-63.61%;left:-3.02%;transform-origin:50% 50.72%}
 .tile:hover img{transform:scale(1.055)}
 .tile:hover h3{color:var(--glow)}
 .tile .badge,.tile svg{position:absolute;top:13px;left:13px}
@@ -239,11 +242,15 @@ video::-webkit-media-controls{display:none!important}
 .tile p{display:flex;justify-content:space-between;align-items:center;font-size:13px}
 .badge,.cardtext span,.wall .cardtext span{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#101e35;padding:.32em .63em;border-radius:3px;font:800 clamp(11px,.78vw,14px)/1.12 Manrope,Arial,sans-serif;letter-spacing:.035em;flex:none}
 #posterView{max-width:1150px;margin:auto}
+#other:has(#posterView),#other:has(#tiles){animation:none}
 #other:has(#posterView){padding-bottom:24px;padding-top:calc(var(--head) + 1.5svh)}
 .printSpace{display:flex;align-items:center;justify-content:center;gap:clamp(25px,5vw,115px);margin:2.6svh auto}
 .print{position:relative;width:min(58svh,62vw);display:block;transition:transform .4s var(--timing);border:1px solid var(--line);box-shadow:0 28px 95px #0008,0 0 85px #2757c416;background:#0b101a;aspect-ratio:4/5}
 .print:hover{transform:perspective(1150px) rotateY(-3deg) translateY(-4px)}
-.print img{width:100%;height:100%}
+.print img{position:absolute;inset:0;width:100%;height:100%}
+.sheetCopy{display:grid;align-content:center;gap:1em;padding:6%;height:100%;color:#e2ebfa;background:radial-gradient(ellipse at 85% 15%,#143467,transparent 64%),#080d15;font-size:clamp(13px,1.8svh,26px)}
+.sheetCopy b{font-size:1.5em;line-height:1.2}
+.sheetCopy .badge{vertical-align:middle}
 .near{display:grid;place-items:center;width:47px;aspect-ratio:1;border-radius:50%;border:1px solid #ffffff36;flex:none}
 .near:hover{color:var(--glow);border-color:var(--glow)}
 #posterView>.primary{position:relative;margin:auto;min-height:44px}
@@ -1165,8 +1172,8 @@ body.openingLive .bridge video{will-change:auto}
 .reelStory .changeoverPicture{margin:0;height:100%;min-height:0;z-index:-2}
 .reelStory #changeover{inset:0;width:100%;height:100%;object-position:50% 60%;mask-image:none}
 .reelVeil{z-index:-1;background:
-  linear-gradient(90deg,#060b15 16%,#060b15eb 27%,#060b15af 44%,#060b152d 58%,transparent 80%),
-  linear-gradient(180deg,#060b15 0,transparent 14% 66%,#060b15 95%)}
+  linear-gradient(90deg,#060b15 16%,#060b15eb 27%,#060b1594 43%,#060b151c 56%,transparent 69%),
+  linear-gradient(180deg,#060b15 0,transparent 11% 72%,#060b15 97%)}
 .reelInside{position:relative;height:100%;display:grid;align-items:center;grid-template-columns:48fr 52fr;gap:4vw;padding-bottom:8svh}
 .reelCaption .overline{width:max-content;color:#d2ddf2;margin:0 0 clamp(17px,3.2svh,44px)}
 .reelCaption .overline svg,.reelCaption .link svg,.reelCaption a:hover{color:var(--glow)}
@@ -1175,14 +1182,16 @@ body.openingLive .bridge video{will-change:auto}
 .reelSlides>div{grid-area:1/1}
 .reelSlides>div[hidden]{display:block!important;visibility:hidden}
 .reelSlides>div[hidden]>*{animation:none}
-.reelSlides h2{font:760 clamp(34px,min(5.24vw,8.75svh),110px)/1.065 Manrope,sans-serif;letter-spacing:-.056em}
+.reelSlides h2{font:760 clamp(34px,min(5.24vw,8.75svh),110px)/1.1 Manrope,sans-serif;letter-spacing:-.056em;
+  /* Leave the Manrope descenders inside the reveal even at fractional zoom. */
+  padding-bottom:.16em;margin-bottom:-.16em;overflow:visible}
 .reelSlides p{font-size:clamp(15px,min(1.35vw,2.5svh),25px);line-height:1.57;color:#d7e2f4;max-width:29em;margin-top:clamp(18px,3.2svh,40px)}
 .reelSlides>div h2,.reelSlides>div p,.reelTimes,.reelChart,.reelCaption .link{animation:unfoldCopy .54s var(--timing) both}
 .reelSlides>div p,.reelChart{animation-delay:.06s}
 .reelTimes,.reelCaption .link{animation-delay:.13s}
 @keyframes unfoldCopy{
   from{opacity:0;transform:translateY(.52em);clip-path:inset(0 0 65% 0)}
-  to{opacity:1;transform:translateY(0);clip-path:inset(0)}
+  to{opacity:1;transform:translateY(0);clip-path:inset(-.12em -.16em -.22em -.12em)}
 }
 .reelTimes{display:flex;margin-top:clamp(16px,3.6svh,46px);gap:clamp(32px,4vw,85px)}
 .reelTimes small{display:block;letter-spacing:.055em;color:#c1d2ec}
@@ -1844,6 +1853,7 @@ const groupName=c=>groups()[abc.indexOf(c.group)]
 const cell=id=>CELLS.find(c=>c.id===id)
 const local=c=>c.en
 const actionPath=c=>(c.id==='D02'?'assets/english/':'assets/actions/')+c.id
+const fullPath=c=>location.protocol==='file:'?'assets/full/'+c.t+'.mp4':'assets/runs/'+c.id+'.mp4'
 const stepPath=c=>(c.id==='D02'?'assets/english/':'assets/steps/')+c.t
 const shot=c=>c.id==='D02'?'assets/english/T09-still.jpg':'assets/stills/'+c.t+'.jpg'
 const symbol={
@@ -1877,7 +1887,8 @@ function comparisonChart(output){
  <div class="timeKey">${output?'<span>Stopped</span><span>Startup waste</span><span>Usable cable</span>':ic('clock',15)+'165 seconds from each stop'}</div>`
 }
 function challenge(){
- const path=actionPath(cell('C02'))
+ const hd=document.documentElement.dataset.opening==='live'
+ const path=hd?'assets/reel/C02-line':actionPath(cell('C02'))
  return `<div class="whyCopy">
   <a class="overline" href="#poster/C02">C02 · Cable production ${ic('go',15)}</a>
   <h2>Two successful <br>restarts.<br>Same output<span>?</span></h2>
@@ -1886,7 +1897,7 @@ function challenge(){
    <p hidden>The first 0.51 m after each restart is scrap. The first restart left 102 seconds for production. The second left just 9 seconds, enough for only 0.48 m.</p>
   </div>
  </div>
- <div class="changeoverPicture"><video id="changeover" muted playsinline loop disablepictureinpicture preload="none" data-poster="${useStream()?stillFor(cell('C02'),'main'):path+'.jpg'}" data-src="${previewPath(cell('C02'))}.mp4" aria-label="Two robot arms changing reels at the C02 cable workcell"></video></div>
+ <div class="changeoverPicture"><video id="changeover" muted playsinline loop disablepictureinpicture preload="none" data-poster="${hd?path+'.webp':path+'.jpg'}" data-src="${hd?path:previewPath(cell('C02'))}.mp4" aria-label="Two robot arms changing reels at the C02 cable workcell"></video></div>
  <div id="stopChart" aria-live="polite">${comparisonChart(false)}</div>
  <div class="whyActions">
   <div class="buttons"><button id="compareOutput" class="primary" aria-controls="stopChart">Compare output ${ic('right',18)}</button>
@@ -2055,22 +2066,93 @@ const menuOptions=selected=>groups().map((label,i)=>`<option value="${abc[i]}" $
 let listGroup='*',query='',style='bib',benchCell='B03',benchLevel='L3',clock='online'
 const badge=id=>`<span class="badge">${id}</span>`
 const back=(id,name)=>`<a href="#${id}" data-back class="link back">${ic('left',17)}${name||'Back'}</a>`
+// Each poster already contains the tile's camera still. Crop that panel
+// in the list, then move the same decoded image into the poster on selection.
+const sheets=new Map()
+const sharedSheets=document.documentElement.dataset.opening==='live'&&params.get('quality')!=='original'
+function sheetImage(c,priority='auto'){
+ let img=sheets.get(c.id)
+ if(!img){
+  img=new Image()
+  img.draggable=false;img.decoding='async';img.fetchPriority=priority
+  img.alt=''
+  const original='assets/posters/'+c.id+'.jpg'
+  if(sharedSheets){
+   img.className='sheet'
+   img.addEventListener('error',()=>{img.src=original},{once:true})
+   img.src='assets/quick/'+c.id+'-poster.webp'
+  }else img.src=original
+  sheets.set(c.id,img)
+ }else if(priority==='high')img.fetchPriority='high'
+ return img
+}
+function mountTiles(){
+ if(!sharedSheets)return
+ for(const [i,tile] of $$('#tiles .tile').entries()){
+  const c=cell(tile.hash.split('/')[1])
+  const img=sheetImage(c,i<2?'high':i<6?'auto':'low')
+  img.alt=''
+  tile.firstElementChild.prepend(img)
+ }
+}
+function anticipatePoster(e){
+ const link=e.target.closest?.('a[href^="#poster/"],a[href="#list"]')
+ if(!link||document.hidden||document.getElementById('opening'))return
+ const id=link.hash.split('/')[1]
+ if(id){
+  const c=cell(id)
+  if(c)sheetImage(c,'high')
+ }else if(sharedSheets&&!navigator.connection?.saveData){
+  // Warm the first row on intent, leaving the rest for the actual list.
+  for(const c of CELLS.slice(0,4))sheetImage(c,'low')
+ }
+}
+for(const event of ['pointerover','focusin','pointerdown'])document.addEventListener(event,anticipatePoster,{capture:true,passive:true})
 function tiles(){
  const valid=CELLS.filter(c=>(listGroup==='*'||c.group===listGroup)&&[c.en.title,c.id,c.t].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
- return valid.map(c=>`<a class="tile" href="#poster/${c.id}"><div><img draggable="false" src="assets/thumbs/${c.id}.webp" loading="lazy" decoding="async" alt="">${badge(c.id)}${ic('go',17)}</div><h3>${local(c).title}</h3><p>${groupName(c)} <small>${c.level}</small></p></a>`).join('')||`<p>No matching workcell.</p>`
+ const image=c=>sharedSheets?'':`<img draggable="false" src="assets/thumbs/${c.id}.webp" loading="lazy" decoding="async" alt="">`
+ return valid.map(c=>`<a class="tile" href="#poster/${c.id}"><div>${image(c)}${badge(c.id)}${ic('go',17)}</div><h3>${local(c).title}</h3><p>${groupName(c)} <small>${c.level}</small></p></a>`).join('')||`<p>No matching workcell.</p>`
 }
 function list(){
  return `${back('families')}<div class="row listTitle"><h1>All workcells<span>.</span></h1>
  <div id="listTools"><select id="listGroup" aria-label="Filter workcells">${menuOptions(listGroup)}</select><input type="search" maxlength="60" id="search" placeholder="Search by title or ID" aria-label="Search"></div></div>
  <p class="deck">Select a workcell to see its poster, operating levels, and evaluation criteria.</p><div id="tiles">${tiles()}</div>`
 }
-function poster(c){
+function poster(){
+ return `<div id="posterView"><div class="row">${back('list')}<a download class="link">${ic('download',17)}Save poster</a></div>
+ <div class="printSpace"><a class="near" aria-label="Previous">${ic('left',24)}</a>
+ <a class="print"></a>
+ <a class="near" aria-label="Next">${ic('right',24)}</a></div>
+ ${jump('cell','Explore workcell','go','primary')}</div>`
+}
+function mountPoster(c){
+ const root=$('#posterView'),link=$('.print',root),[prev,next]=$$('.near',root)
  const idx=CELLS.indexOf(c),near=d=>CELLS[(idx+d+CELLS.length)%CELLS.length]
- return `<div id="posterView"><div class="row">${back('list')}<a download href="assets/posters/${c.id}.jpg" class="link">${ic('download',17)}Save poster</a></div>
- <div class="printSpace"><a class="near" href="#poster/${near(-1).id}" aria-label="Previous">${ic('left',24)}</a>
- <a class="print" href="#cell/${c.id}" aria-label="Open workcell ${c.id}"><img src="${useStream()?stillFor(c,'poster'):'assets/posters/'+c.id+'.jpg'}" alt="${local(c).title}"></a>
- <a class="near" href="#poster/${near(1).id}" aria-label="Next">${ic('right',24)}</a></div>
- ${jump('cell/'+c.id,'Explore workcell','go','primary')}</div>`
+ const img=sheetImage(c,'high')
+ prev.href='#poster/'+near(-1).id
+ next.href='#poster/'+near(1).id
+ $('[download]',root).href='assets/posters/'+c.id+'.jpg'
+ $('.primary',root).href=link.href='#cell/'+c.id
+ link.setAttribute('aria-label','Open workcell '+c.id)
+ img.alt=local(c).title
+ link.replaceChildren(img)
+ if(!img.complete||!img.naturalWidth){
+  // Cold deep links still show the selected task and its acceptance rule.
+  const copy=document.createElement('span')
+  copy.className='sheetCopy'
+  copy.innerHTML=`<b>${badge(c.id)} ${local(c).title}</b><span>${local(c).criterion}</span>`
+  link.prepend(copy)
+  img.addEventListener('load',()=>copy.remove(),{once:true})
+ }
+ if(sharedSheets&&!navigator.connection?.saveData){
+  // Delay adjacent requests on cold direct links until this poster is ready.
+  const warm=()=>{
+   if(!link.isConnected||img.parentNode!==link)return
+   for(const d of [-1,1])sheetImage(near(d),'low')
+  }
+  if(img.complete)warm()
+  else img.addEventListener('load',warm,{once:true})
+ }
 }
 function levelTable(c){
  const l=LEVELS[c.t]
@@ -2096,7 +2178,7 @@ function detail(c){
  <div class="row cellTitle"><div><div class="tags">${badge(c.id)}<small>${groupName(c)}</small></div><h1>${v.title}</h1></div>
  </div>
  <div class="cellBody"><div class="watch">
- <div class="movieFrame">${typeof clipBank==='undefined'?`<video id="movie" autoplay loop muted playsinline disablepictureinpicture aria-label="${v.title}, main and wrist cameras" src="${stepPath(c)}.mp4" poster="${stepPath(c)}.jpg"></video>`:''}</div></div>
+ <div class="movieFrame">${typeof clipBank==='undefined'?`<video id="movie" autoplay loop muted playsinline disablepictureinpicture aria-label="${v.title}, main and wrist cameras" src="${fullPath(c)}" poster="assets/quick/${c.id}-views.webp"></video>`:''}</div></div>
  <aside><div class="block"><h3>Operating levels</h3>${levelTable(c)}</div>
  <div class="block"><h3>Acceptance criteria</h3><p>${v.criterion}</p></div>
  <div class="block"><h3>Evaluation</h3><p>${rule(c)}</p>${jump('bench/'+c.id,'Model evaluation')}</div></aside></div>`
@@ -3365,11 +3447,12 @@ function stillFor(c,kind){
 }
 const clipBank=(()=>{
  const main=id=>'assets/stream/'+id+'-main.mp4'
- const views=id=>'assets/stream/'+id+'-views.mp4'
+ const views=id=>fullPath(cell(id))
  const enabled=webDelivery()
  const ready=new Map(),queue=new Set(),requests=new Map()
- const cacheName='wcb-20261227-r1-'+new URL('.',location.href).pathname
- let storage,started=false,prepared,preparedId,pumpTimer
+ const cacheName='wcb-full-v7-'+new URL('.',location.href).pathname
+ let storage,started=false,prepared,preparedId,pumpTimer,posterTimer
+ let activeView=null
  const persistent=()=>storage||(storage=Promise.resolve().then(()=>window.caches.open(cacheName)).catch(()=>null))
  const slow=()=>navigator.connection?.saveData||['slow-2g','2g'].includes(navigator.connection?.effectiveType)
  function setup(){
@@ -3377,19 +3460,35 @@ const clipBank=(()=>{
   started=true
   const first=['C02','B05','A03','D01','E01','F01']
   const order=[...new Set(['B05','A01','F01',...CELLS.map(c=>c.id)])]
-  for(const file of [main('C02'),...order.slice(0,3).map(views),...first.map(main),...order.map(views),...order.map(main)]){
+  // Main close-ups and full three-camera runs have separate identities.
+  // Cache the compressed files in the background, with no decoder per tile.
+  for(const file of [...first.map(main),...order.map(main),...order.map(views)]){
    if(!ready.has(file)&&!requests.has(file))queue.add(file)
   }
+  // Once the opening is buffered, the same sixteen images serve the whole
+  // grid and poster reader. Defer this work on metered connections.
+  if(sharedSheets&&!slow())posterTimer=setTimeout(()=>{
+   if(!document.hidden&&navigator.onLine&&!sub)for(const c of CELLS)sheetImage(c,'low')
+  },650)
   pump()
  }
  function pump(){
   if(!started||document.hidden||slow()||!navigator.onLine)return
-  // A single low-priority reader leaves room for the selected view, images
-  // and the media element currently on screen.
-  if(requests.size||!queue.size)return
-  const file=queue.values().next().value
-  queue.delete(file)
-  load(file,false).catch(()=>{})
+  // The selected video and the HD story use the browser's range reader.
+  // Let those buffers get ahead before requesting another large file.
+  const live=activeView?.isConnected?activeView:prepared
+  const story=document.querySelector('#changeover')
+  const playing=live||(story?.isConnected&&!story.paused?story:null)
+  if(playing?.hasAttribute('src')&&!playing.src.startsWith('blob:')&&playing.readyState<4){
+   clearTimeout(pumpTimer);pumpTimer=setTimeout(pump,450);return
+  }
+  const max=live||navigator.connection?.effectiveType==='3g'?1:2
+  for(const file of queue){
+   if(requests.size>=max)break
+   if(file===live?.dataset.file||file===prepared?.dataset.file)continue
+   queue.delete(file)
+   load(file,false).catch(()=>{})
+  }
  }
  async function read(file,urgent){
   const cache=await persistent()
@@ -3397,7 +3496,7 @@ const clipBank=(()=>{
   let res=await cache?.match(url).catch(()=>null)
   if(!res){
    const abort=new AbortController()
-   const timer=setTimeout(()=>abort.abort(),30000)
+   const timer=setTimeout(()=>abort.abort(),90000)
    try{
     res=await fetch(url,{priority:urgent?'high':'low',signal:abort.signal,cache:'force-cache'})
     if(!res.ok||res.status!==200||!res.headers.get('content-type')?.startsWith('video/'))throw Error('Video unavailable')
@@ -3416,7 +3515,7 @@ const clipBank=(()=>{
   const job=read(file,urgent).then(url=>{ready.set(file,url);return url}).finally(()=>{
    requests.delete(file)
    clearTimeout(pumpTimer)
-   pumpTimer=setTimeout(pump,90)
+   pumpTimer=setTimeout(pump,22)
   })
   requests.set(file,job)
   return job
@@ -3443,15 +3542,35 @@ const clipBank=(()=>{
   prepared=v;preparedId=id
   v.muted=true;v.loop=true;v.playsInline=true;v.disablePictureInPicture=true
   v.preload='auto'
-  if(enabled)apply(v,views(id),stepPath(c)+'.mp4')
-  else v.src=stepPath(c)+'.mp4'
+  const file=views(id)
+  v.dataset.file=file
+  // Do not gate a cold click on a fetch of the entire 25-second asset.
+  // moov is at the front, so HTTP Range requests can start immediately.
+  const bind=src=>{
+   if(v!==prepared&&v!==activeView)return
+   v.src=src
+   if(v===activeView&&!document.hidden)v.play().catch(()=>{})
+  }
+  if(!enabled||ready.has(file)){bind(ready.get(file)||file);return}
+  const url=new URL(file,document.baseURI).href
+  const fallback=setTimeout(()=>{if(!v.hasAttribute('src'))bind(file)},80)
+  persistent().then(cache=>cache?.match(url)).then(async r=>{
+   if(r&&!ready.has(file)){
+    const bytes=await r.blob()
+    if(!ready.has(file))ready.set(file,URL.createObjectURL(bytes))
+   }
+  }).catch(()=>{}).finally(()=>{
+   clearTimeout(fallback)
+   if(!v.hasAttribute('src'))bind(ready.get(file)||file)
+  })
  }
  function show(c){
   prime(c.id)
   const v=prepared
+  activeView=v
   v.id='movie';v.setAttribute('aria-label',c.en.title+', main and wrist cameras')
   v.autoplay=true
-  if(!v.readyState)v.poster=stillFor(c,'views')
+  if(!v.readyState)v.poster='assets/quick/'+c.id+'-views.webp'+(enabled?'?full=1':'')
   document.querySelector('.movieFrame').replaceChildren(v)
   prepared=null;preparedId=''
   if(v.hasAttribute('src'))v.play().catch(()=>{})
@@ -3461,9 +3580,13 @@ const clipBank=(()=>{
  }
  function route(h){
   const [section,id]=h.split('/')
+  if(section!=='cell'&&activeView){
+   activeView.pause();activeView.removeAttribute('src');activeView.load()
+   activeView=null
+  }
   if(section==='poster')prime(id)
   if(!enabled)return
-  if(section==='challenge')prefer(main('C02'))
+  if(section==='challenge')clearTimeout(posterTimer)
   if(section==='families')prefer(main(familyData()[abc.indexOf(selectedGroup)-1][0]))
   if(section==='list'||section==='factory'||section==='poster'||section==='cell'||section==='aisle')setup()
  }
@@ -3475,11 +3598,11 @@ const clipBank=(()=>{
    clearTimeout(intent)
    const prepare=()=>{
     if(!node.isConnected)return
-    if(node.hash?.startsWith('#poster/'))prime(node.hash.split('/')[1])
+     if(node.hash?.startsWith('#poster/')&&(!slow()||e.type==='pointerdown'))prime(node.hash.split('/')[1])
     if(node.dataset.group&&abc.indexOf(node.dataset.group)>0)prefer(main(familyData()[abc.indexOf(node.dataset.group)-1][0]))
     if(node.dataset.station)prefer(main(node.dataset.station))
    }
-   if(e.type==='pointerover')intent=setTimeout(()=>{if(node.matches(':hover'))prepare()},75)
+   if(e.type==='pointerover')intent=setTimeout(()=>{if(node.matches(':hover'))prepare()},140)
    else prepare()
   }
   for(const type of ['pointerover','focusin','pointerdown'])document.addEventListener(type,hint,{passive:true})
@@ -3705,9 +3828,11 @@ function renderRoute(h,st,soft){
  o.hidden=!sub;o.className=sub==='factory'?'isFactory':'wrap'
  if(sub){
   if(root==='bench'&&c){benchCell=c.id;benchLevel=c.level}
-  o.innerHTML=root==='factory'?factoryPage():root==='poster'?poster(c):root==='cell'?detail(c):root==='list'?list():bench()
+  const turning=root==='poster'&&pre.startsWith('poster/')
+  if(!turning)o.innerHTML=root==='factory'?factoryPage():root==='poster'?poster():root==='cell'?detail(c):root==='list'?list():bench()
+  if(root==='poster')mountPoster(c)
   if(root==='cell'&&typeof clipBank!=='undefined')clipBank.show(c)
-  if(root==='list')$('#search').value=query
+  if(root==='list'){mountTiles();$('#search').value=query}
   if(root==='factory')mountFactory()
   o.focus({preventScroll:true})
   document.title=(c&&root!=='bench'?local(c).title:$('h1',o)?.innerText||'WorkcellBench')+' · WorkcellBench'
@@ -3784,13 +3909,13 @@ async function copyDraft(){
 document.addEventListener('click',click)
 document.addEventListener('change',e=>{
  const {id,value}=e.target
- if(id==='listGroup'){listGroup=value;$('#tiles').innerHTML=tiles()}
+ if(id==='listGroup'){listGroup=value;$('#tiles').innerHTML=tiles();mountTiles()}
  if(id==='chooseCell'){benchCell=value;history.replaceState({...history.state,h:'bench'},'',pathTo('bench'));sub='bench'}
  if(id==='chooseLevel')benchLevel=value
  if(id==='chooseClock')clock=value
  if(['chooseCell','chooseLevel','chooseClock'].includes(id))$('#benchData').innerHTML=benchData()
 })
-document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;$('#tiles').innerHTML=tiles()}})
+document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;$('#tiles').innerHTML=tiles();mountTiles()}})
 document.addEventListener('keydown',e=>{
  if($('#menu').open||document.fullscreenElement||e.target.matches('input,select,video'))return
  if(sub==='factory')return
@@ -3910,9 +4035,9 @@ if(useOpening&&hash()==='cover'&&!prefers.matches)startOpening()
       const path = 'polygon(' + points.map(([a,b])=>a.toFixed(2)+'% '+b.toFixed(2)+'%').join(',') + ')'
       if (aperture !== path) picture.style.clipPath = aperture = path
     }
-    const dx = narrow ? 0 : 22.5 - 6 * open - 16.5 * dim
+    const dx = narrow ? 0 : 22.5 - 4.5 * open - 18 * dim
     const dy = narrow ? 4 + open * 8 - 16 * dim : (-8 + 3 * open) * (1 - dim)
-    const scale = narrow ? 1.03 - open * .03 : .96 + open * .16 - dim * .12
+    const scale = narrow ? 1.03 - open * .03 : .94 + open * .06
     movie.style.transform = 'translate3d('+dx+'%,'+dy+'%,0) scale('+scale+')'
     shade.style.opacity = ramp(progress, 0, .11)
     picture.style.opacity = 1 - dim * .86
@@ -3945,9 +4070,9 @@ if(useOpening&&hash()==='cover'&&!prefers.matches)startOpening()
   function configure() {
     sticky = aperture = null
     if (enabled.matches) {
-      const web = typeof webDelivery === 'function' && webDelivery()
+      const live = document.documentElement.dataset.opening === 'live'
       if (!movie.hasAttribute('src')) {
-        if (web) movie.dataset.src = previewPath(cell('C02')) + '.mp4'
+        if (live) movie.dataset.src = 'assets/reel/C02-line.mp4'
         else if (innerWidth >= 1280) movie.dataset.src = actionPath(cell('C02')) + '.mp4'
       }
       section.append(stage)
@@ -3960,7 +4085,7 @@ if(useOpening&&hash()==='cover'&&!prefers.matches)startOpening()
       watcher.disconnect()
       clearTimeout(posterTimer)
       visible = false
-      movie.dataset.src = previewPath(cell('C02')) + '.mp4'
+      if (document.documentElement.dataset.opening !== 'live') movie.dataset.src = previewPath(cell('C02')) + '.mp4'
       window.removeEventListener('scroll', schedule)
       section.querySelector('.whyCopy').after(picture)
       picture.style.removeProperty('clip-path')
@@ -3972,5 +4097,19 @@ if(useOpening&&hash()==='cover'&&!prefers.matches)startOpening()
   enabled.addEventListener('change', configure)
   window.addEventListener('resize', () => { sticky = null; if (visible) schedule() })
   configure()
+  // Buffer on approach, before the polygon begins to open. A direct
+  // challenge link starts natively via the main media scheduler.
+  if (document.documentElement.dataset.opening === 'live' && /^https?:$/.test(location.protocol)) {
+    const approach = new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting || document.hidden || sub || document.getElementById('opening'))return
+      if(!movie.hasAttribute('src')&&!navigator.connection?.saveData){
+        movie.poster=movie.dataset.poster
+        movie.preload='auto'
+        movie.src=movie.dataset.src
+      }
+      approach.disconnect()
+    },{rootMargin:'0px 0px 65% 0px'})
+    approach.observe(section)
+  }
 })()
 </script></body></html>

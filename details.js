@@ -1,22 +1,93 @@
 let listGroup='*',query='',style='bib',benchCell='B03',benchLevel='L3',clock='online'
 const badge=id=>`<span class="badge">${id}</span>`
 const back=(id,name)=>`<a href="#${id}" data-back class="link back">${ic('left',17)}${name||'Back'}</a>`
+// Each poster already contains the tile's camera still. Crop that panel
+// in the list, then move the same decoded image into the poster on selection.
+const sheets=new Map()
+const sharedSheets=document.documentElement.dataset.opening==='live'&&params.get('quality')!=='original'
+function sheetImage(c,priority='auto'){
+ let img=sheets.get(c.id)
+ if(!img){
+  img=new Image()
+  img.draggable=false;img.decoding='async';img.fetchPriority=priority
+  img.alt=''
+  const original='assets/posters/'+c.id+'.jpg'
+  if(sharedSheets){
+   img.className='sheet'
+   img.addEventListener('error',()=>{img.src=original},{once:true})
+   img.src='assets/quick/'+c.id+'-poster.webp'
+  }else img.src=original
+  sheets.set(c.id,img)
+ }else if(priority==='high')img.fetchPriority='high'
+ return img
+}
+function mountTiles(){
+ if(!sharedSheets)return
+ for(const [i,tile] of $$('#tiles .tile').entries()){
+  const c=cell(tile.hash.split('/')[1])
+  const img=sheetImage(c,i<2?'high':i<6?'auto':'low')
+  img.alt=''
+  tile.firstElementChild.prepend(img)
+ }
+}
+function anticipatePoster(e){
+ const link=e.target.closest?.('a[href^="#poster/"],a[href="#list"]')
+ if(!link||document.hidden||document.getElementById('opening'))return
+ const id=link.hash.split('/')[1]
+ if(id){
+  const c=cell(id)
+  if(c)sheetImage(c,'high')
+ }else if(sharedSheets&&!navigator.connection?.saveData){
+  // Warm the first row on intent, leaving the rest for the actual list.
+  for(const c of CELLS.slice(0,4))sheetImage(c,'low')
+ }
+}
+for(const event of ['pointerover','focusin','pointerdown'])document.addEventListener(event,anticipatePoster,{capture:true,passive:true})
 function tiles(){
  const valid=CELLS.filter(c=>(listGroup==='*'||c.group===listGroup)&&[c.en.title,c.id,c.t].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
- return valid.map(c=>`<a class="tile" href="#poster/${c.id}"><div><img draggable="false" src="assets/thumbs/${c.id}.webp" loading="lazy" decoding="async" alt="">${badge(c.id)}${ic('go',17)}</div><h3>${local(c).title}</h3><p>${groupName(c)} <small>${c.level}</small></p></a>`).join('')||`<p>No matching workcell.</p>`
+ const image=c=>sharedSheets?'':`<img draggable="false" src="assets/thumbs/${c.id}.webp" loading="lazy" decoding="async" alt="">`
+ return valid.map(c=>`<a class="tile" href="#poster/${c.id}"><div>${image(c)}${badge(c.id)}${ic('go',17)}</div><h3>${local(c).title}</h3><p>${groupName(c)} <small>${c.level}</small></p></a>`).join('')||`<p>No matching workcell.</p>`
 }
 function list(){
  return `${back('families')}<div class="row listTitle"><h1>All workcells<span>.</span></h1>
  <div id="listTools"><select id="listGroup" aria-label="Filter workcells">${menuOptions(listGroup)}</select><input type="search" maxlength="60" id="search" placeholder="Search by title or ID" aria-label="Search"></div></div>
  <p class="deck">Select a workcell to see its poster, operating levels, and evaluation criteria.</p><div id="tiles">${tiles()}</div>`
 }
-function poster(c){
+function poster(){
+ return `<div id="posterView"><div class="row">${back('list')}<a download class="link">${ic('download',17)}Save poster</a></div>
+ <div class="printSpace"><a class="near" aria-label="Previous">${ic('left',24)}</a>
+ <a class="print"></a>
+ <a class="near" aria-label="Next">${ic('right',24)}</a></div>
+ ${jump('cell','Explore workcell','go','primary')}</div>`
+}
+function mountPoster(c){
+ const root=$('#posterView'),link=$('.print',root),[prev,next]=$$('.near',root)
  const idx=CELLS.indexOf(c),near=d=>CELLS[(idx+d+CELLS.length)%CELLS.length]
- return `<div id="posterView"><div class="row">${back('list')}<a download href="assets/posters/${c.id}.jpg" class="link">${ic('download',17)}Save poster</a></div>
- <div class="printSpace"><a class="near" href="#poster/${near(-1).id}" aria-label="Previous">${ic('left',24)}</a>
- <a class="print" href="#cell/${c.id}" aria-label="Open workcell ${c.id}"><img src="${useStream()?stillFor(c,'poster'):'assets/posters/'+c.id+'.jpg'}" alt="${local(c).title}"></a>
- <a class="near" href="#poster/${near(1).id}" aria-label="Next">${ic('right',24)}</a></div>
- ${jump('cell/'+c.id,'Explore workcell','go','primary')}</div>`
+ const img=sheetImage(c,'high')
+ prev.href='#poster/'+near(-1).id
+ next.href='#poster/'+near(1).id
+ $('[download]',root).href='assets/posters/'+c.id+'.jpg'
+ $('.primary',root).href=link.href='#cell/'+c.id
+ link.setAttribute('aria-label','Open workcell '+c.id)
+ img.alt=local(c).title
+ link.replaceChildren(img)
+ if(!img.complete||!img.naturalWidth){
+  // Cold deep links still show the selected task and its acceptance rule.
+  const copy=document.createElement('span')
+  copy.className='sheetCopy'
+  copy.innerHTML=`<b>${badge(c.id)} ${local(c).title}</b><span>${local(c).criterion}</span>`
+  link.prepend(copy)
+  img.addEventListener('load',()=>copy.remove(),{once:true})
+ }
+ if(sharedSheets&&!navigator.connection?.saveData){
+  // Delay adjacent requests on cold direct links until this poster is ready.
+  const warm=()=>{
+   if(!link.isConnected||img.parentNode!==link)return
+   for(const d of [-1,1])sheetImage(near(d),'low')
+  }
+  if(img.complete)warm()
+  else img.addEventListener('load',warm,{once:true})
+ }
 }
 function levelTable(c){
  const l=LEVELS[c.t]
@@ -42,7 +113,7 @@ function detail(c){
  <div class="row cellTitle"><div><div class="tags">${badge(c.id)}<small>${groupName(c)}</small></div><h1>${v.title}</h1></div>
  </div>
  <div class="cellBody"><div class="watch">
- <div class="movieFrame">${typeof clipBank==='undefined'?`<video id="movie" autoplay loop muted playsinline disablepictureinpicture aria-label="${v.title}, main and wrist cameras" src="${stepPath(c)}.mp4" poster="${stepPath(c)}.jpg"></video>`:''}</div></div>
+ <div class="movieFrame">${typeof clipBank==='undefined'?`<video id="movie" autoplay loop muted playsinline disablepictureinpicture aria-label="${v.title}, main and wrist cameras" src="${fullPath(c)}" poster="assets/quick/${c.id}-views.webp"></video>`:''}</div></div>
  <aside><div class="block"><h3>Operating levels</h3>${levelTable(c)}</div>
  <div class="block"><h3>Acceptance criteria</h3><p>${v.criterion}</p></div>
  <div class="block"><h3>Evaluation</h3><p>${rule(c)}</p>${jump('bench/'+c.id,'Model evaluation')}</div></aside></div>`

@@ -101,9 +101,9 @@
       const path = 'polygon(' + points.map(([a,b])=>a.toFixed(2)+'% '+b.toFixed(2)+'%').join(',') + ')'
       if (aperture !== path) picture.style.clipPath = aperture = path
     }
-    const dx = narrow ? 0 : 22.5 - 6 * open - 16.5 * dim
+    const dx = narrow ? 0 : 22.5 - 4.5 * open - 18 * dim
     const dy = narrow ? 4 + open * 8 - 16 * dim : (-8 + 3 * open) * (1 - dim)
-    const scale = narrow ? 1.03 - open * .03 : .96 + open * .16 - dim * .12
+    const scale = narrow ? 1.03 - open * .03 : .94 + open * .06
     movie.style.transform = 'translate3d('+dx+'%,'+dy+'%,0) scale('+scale+')'
     shade.style.opacity = ramp(progress, 0, .11)
     picture.style.opacity = 1 - dim * .86
@@ -136,9 +136,9 @@
   function configure() {
     sticky = aperture = null
     if (enabled.matches) {
-      const web = typeof webDelivery === 'function' && webDelivery()
+      const live = document.documentElement.dataset.opening === 'live'
       if (!movie.hasAttribute('src')) {
-        if (web) movie.dataset.src = previewPath(cell('C02')) + '.mp4'
+        if (live) movie.dataset.src = 'assets/reel/C02-line.mp4'
         else if (innerWidth >= 1280) movie.dataset.src = actionPath(cell('C02')) + '.mp4'
       }
       section.append(stage)
@@ -151,7 +151,7 @@
       watcher.disconnect()
       clearTimeout(posterTimer)
       visible = false
-      movie.dataset.src = previewPath(cell('C02')) + '.mp4'
+      if (document.documentElement.dataset.opening !== 'live') movie.dataset.src = previewPath(cell('C02')) + '.mp4'
       window.removeEventListener('scroll', schedule)
       section.querySelector('.whyCopy').after(picture)
       picture.style.removeProperty('clip-path')
@@ -163,4 +163,18 @@
   enabled.addEventListener('change', configure)
   window.addEventListener('resize', () => { sticky = null; if (visible) schedule() })
   configure()
+  // Buffer on approach, before the polygon begins to open. A direct
+  // challenge link starts natively via the main media scheduler.
+  if (document.documentElement.dataset.opening === 'live' && /^https?:$/.test(location.protocol)) {
+    const approach = new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting || document.hidden || sub || document.getElementById('opening'))return
+      if(!movie.hasAttribute('src')&&!navigator.connection?.saveData){
+        movie.poster=movie.dataset.poster
+        movie.preload='auto'
+        movie.src=movie.dataset.src
+      }
+      approach.disconnect()
+    },{rootMargin:'0px 0px 65% 0px'})
+    approach.observe(section)
+  }
 })()
