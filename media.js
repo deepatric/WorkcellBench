@@ -7,7 +7,6 @@ const panelFor=id=>$(id==='challenge'?'.changeoverPicture':id==='film'?'#trailer
 const onStage=new Set(),pendingMedia=new Map(),releaseTimers=new WeakMap()
 const compactScreen=()=>innerWidth<=1536||matchMedia('(max-aspect-ratio: 1/1)').matches
 const useStream=()=>typeof webDelivery==='function'&&webDelivery()
-const previewPath=c=>useStream()?'assets/stream/'+c.id+'-main':innerWidth<=2020?'assets/thumbs/'+c.id:actionPath(c)
 const canShow=()=>!sub&&!document.hidden&&!$('#menu').open
 // Prime only the next interactive section, using the same URL and decoder as playback.
 function warmHover(){
@@ -48,10 +47,6 @@ function runMedia(v){
  clearTimeout(releaseTimers.get(v));releaseTimers.delete(v)
  if(!v.hasAttribute('src')){
   if(v.dataset.poster&&!v.hasAttribute('poster'))v.poster=v.dataset.poster
-  if(useStream()&&v.dataset.src?.endsWith('-main.mp4')){
-   clipBank.apply(v,v.dataset.src,actionPath(cell(v.dataset.src.split('/').pop().slice(0,3)))+'.mp4')
-   return
-  }
   if(v.id==='robot'&&relay&&v.dataset.fallback&&!prefers.matches){
    v.preload='auto'
    v.dataset.buffering='1'

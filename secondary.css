@@ -117,37 +117,6 @@
 }
 #other #benchData .benchTable p { color:var(--muted); padding:clamp(35px,6svh,70px) 10px }
 
-/* The factory retains its complete pan and zoom canvas. */
-#other.isFactory { max-width:none; background:var(--page) }
-#other #factoryHall { --chrome:var(--edge); color:var(--ink) }
-#other :is(.hallHead,.hallFoot) { background:var(--page); box-shadow:none }
-#other .hallHead { border-bottom:1px solid var(--line) }
-#other .hallFoot { border-top:1px solid var(--line) }
-[data-skin="white"] #other .hallHome img { content:url(mark-ink.svg) }
-#other.isFactory .hallHead h1 { color:var(--pale); font-size:clamp(13px,1vw,17px); border-color:var(--line) }
-#other .hallHome .brand { font-size:clamp(16px,1.25vw,21px) }
-#other :is(.hallFilter button,.hallRight,.hallTips,.hallOptions) { font-size:clamp(12px,.94vw,15px); color:var(--pale) }
-#other .hallFilter :is(button:hover,[aria-pressed="true"]) { color:var(--ink) }
-#other :is(.hallRight a,.hallOptions button,.hallOptions a):hover { color:var(--detail-accent) }
-#other :is(.hallControls,.infoButtons,.infoTitle) button { color:var(--ink) }
-#other :is(.hallControls,.infoButtons,.infoTitle) button:hover { color:var(--ink); background:var(--surface2) }
-#other .hallOptions button[aria-pressed=false] i { background:var(--muted) }
-#other .factoryScene { background:var(--surface2) }
-#other .viewport::before { opacity:.26; filter:blur(16px) }
-#other .viewport::after { background:none; box-shadow:none }
-#other .ground { box-shadow:var(--float-shadow) }
-#other .station:not(.dim):is(:hover,:focus-visible,[aria-pressed=true]) .nameplate { background:#ff985e; color:#091c32 }
-#other .factoryInfo {
-  box-shadow:0 0 26px #0c213f21;
-  background:var(--control-shine),var(--surface);
-  border-left:1px solid var(--line);
-}
-#other .infoTitle small { color:var(--detail-accent) }
-#other .factoryInfo h2 { font-size:clamp(21px,1.73vw,30px); letter-spacing:-.04em }
-#other .infoMetric b { font-size:clamp(16px,1.12vw,21px) }
-#other .factoryInfo p { font-size:clamp(14px,1vw,16px) }
-#other .infoClip svg { color:#fff }
-
 /* Aisle. Grade the still photograph, leaving all moving cutouts intact. */
 #aisle #aisleTour { color:var(--ink); --pad:var(--edge); --plate-opacity:.49 }
 [data-skin="white"] #aisle #aisleTour { --plate-opacity:.19 }
@@ -188,15 +157,6 @@
 [data-skin="white"] #aisle #aisleTour .walkArea::before { opacity:.24 }
 [data-skin="white"] #aisle #aisleTour .walkAtmos { opacity:.42 }
 
-@media(min-width:1440px) {
-  #other .hallHead { gap:min(1.5vw,24px) }
-  #other .hallFilter { gap:min(1.66vw,25px) }
-  #other.isFactory .hallHead h1 { padding-left:min(1.5vw,24px) }
-  #other .hallRight { gap:min(1.5vw,24px) }
-}
-@media(max-width:1279px) {
-  #other.isFactory .hallHead h1 { display:none }
-}
 /* Keep the three-camera composite at its native 2:1 ratio. The notes
    distribute spare space between sections, keeping the last link flush. */
 @media(min-width:1200px) {
@@ -245,8 +205,6 @@
   #aisle #aisleTour .walkBadge { font-size:clamp(11px,2.9vw,15px); line-height:1.31 }
   #aisle #aisleTour .walkHint { font-size:11.5px }
   #aisle #aisleTour .walkBackdrop { mask-image:linear-gradient(transparent 8%,#000 27% 93%,transparent 100%) }
-  #other .hallOptions { font-size:11px }
-  #other .factoryInfo { border-left:none; border-top:1px solid var(--line) }
 }
 @media(max-width:560px) {
   #other #tiles { gap:23px 14px }
@@ -267,7 +225,4 @@
 @media(max-height:530px) and (orientation:landscape) {
   #aisle #aisleTour .walkBadge { top:88%; font-size:10px }
   #aisle #aisleTour .walkFoot { min-height:38px }
-  #other .hallHome .brand { font-size:0 }
-  #other #factoryHall { --chrome:2.5vw }
-  #other .hallFilter button { font-size:11px }
 }

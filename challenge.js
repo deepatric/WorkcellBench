@@ -21,7 +21,7 @@ function challenge(){
  const hd=document.documentElement.dataset.opening==='live'
  const path=hd?'assets/reel/C02-line':actionPath(cell('C02'))
  return `<figure class="cableScene">
-  <div class="changeoverPicture"><video id="changeover" muted playsinline loop disablepictureinpicture preload="none" data-poster="${hd?path+'.webp':path+'.jpg'}" data-src="${hd?path:previewPath(cell('C02'))}.mp4" aria-label="Two robot arms changing reels at the C02 cable workcell"></video></div>
+  <div class="changeoverPicture"><video id="changeover" muted playsinline loop disablepictureinpicture preload="none" data-poster="${hd?path+'.webp':path+'.jpg'}" data-src="${path}.mp4" aria-label="Two robot arms changing reels at the C02 cable workcell"></video></div>
   <figcaption><a href="#poster/C02">C02 · Four-wire reel changeover ${ic('go',15)}</a><span>One simulated run</span></figcaption>
  </figure>
  <div class="cableCopy">

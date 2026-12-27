@@ -170,6 +170,7 @@ function mountAisle(){
  function prepareClip(s){
   if(s.clip||s.noClip||!vp9)return s.clip
   const clip=s.clip=hoverClip(s.base+'.webm')
+  clip.preload='auto'
   clip.className='walkArm walkMotion'
   clip.style.opacity='0'
   clip.onerror=()=>fallback(s,clip)
@@ -196,10 +197,7 @@ function mountAisle(){
   const here=wrap(stop)
   for(const s of sheets)if(s.bay!==here)dropClip(s)
   if(!warmHover())return
-  for(const s of sheets)if(s.bay===here){
-   const clip=prepareClip(s)
-   if(clip&&visibleNow&&clip.preload!=='auto')clip.preload='auto'
-  }
+  for(const s of sheets)if(s.bay===here)prepareClip(s)
  }
  function showPreview(s,mode){
   if(!visibleNow||moving||!s.on||s.el.inert)return

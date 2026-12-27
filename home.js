@@ -2,7 +2,7 @@ const prefers=matchMedia('(prefers-reduced-motion:reduce)')
 const menuNames=()=>({cover:'Home',research:'Research',overview:'Task families',workcell:'Inside a workcell',film:'Film',challenge:'Cable production',aisle:'Walkthrough',metrics:'Evaluation',models:'Models',citation:'Citation'})
 const chapters=[
  ['research','Research',[['research','Paper'],['metrics','Why WorkcellBench?'],['challenge','Production downtime']]],
- ['list','Workcells',[['list','All workcells'],['overview','Task families'],['workcell','Inside a workcell'],['aisle','Walkthrough'],['factory','Factory floor']]],
+ ['list','Workcells',[['list','All workcells'],['overview','Task families'],['workcell','Inside a workcell'],['aisle','Walkthrough']]],
  ['models','Leaderboard',[['models','Model comparison'],['bench','Dashboard']]],
  ['citation','Citation',[['citation','Cite WorkcellBench']]]
 ]

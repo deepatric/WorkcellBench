@@ -40,8 +40,7 @@ function show(h,st,soft=false){
  renderRoute(h,st,soft,layer)
 }
 function renderRoute(h,st,soft,conceptStep=-1){
- unmountFactory()
- if(h==='gallery'){h='list';listGroup='*';query='';history.replaceState({...history.state,h,group:listGroup,query},'',pathTo(h))}
+ if(h==='gallery'||h.split('/')[0]==='factory'){h='list';listGroup='*';query='';history.replaceState({...history.state,h,group:listGroup,query},'',pathTo(h))}
  if(h==='cite'){h='citation';history.replaceState({...history.state,h},'',pathTo(h))}
  const pre=sub, [root,key]=h.split('/'),c=cell(key)
  if(root==='list'){
@@ -50,17 +49,16 @@ function renderRoute(h,st,soft,conceptStep=-1){
  }
  if($('#menu').open)$('#menu').close()
  $('#movie')?.pause()
- sub=['poster','cell'].includes(root)&&c?h:['list','bench','factory'].includes(root)?root:''
+ sub=['poster','cell'].includes(root)&&c?h:['list','bench'].includes(root)?root:''
  $('#home').hidden=!!sub
  const o=$('#other')
- o.hidden=!sub;o.className=sub==='factory'?'isFactory':'wrap'
+ o.hidden=!sub;o.className='wrap'
  if(sub){
   if(root==='bench'&&c){benchCell=c.id;benchLevel=c.level}
   const turning=root==='poster'&&pre.startsWith('poster/')
-  if(!turning)o.innerHTML=root==='factory'?factoryPage():root==='poster'?poster():root==='cell'?detail(c):root==='list'?list():bench()
+  if(!turning)o.innerHTML=root==='poster'?poster():root==='cell'?detail(c):root==='list'?list():bench()
   if(root==='poster')mountPoster(c)
   if(root==='list'){mountTiles();$('#search').value=query}
-  if(root==='factory')mountFactory()
   o.focus({preventScroll:true})
   document.title=(c&&root!=='bench'?local(c).title:$('h1',o)?.innerText||'WorkcellBench')+' · WorkcellBench'
  }else{
@@ -141,7 +139,6 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;$('#tiles').innerHTML=tiles();mountTiles()}})
 document.addEventListener('keydown',e=>{
  if($('#menu').open||document.fullscreenElement||e.target.matches('input,select,video'))return
- if(sub==='factory')return
  if(e.key==='Escape'&&sub)$('[data-back]').click()
  if(sub.startsWith('poster/')&&['ArrowLeft','ArrowRight'].includes(e.key))$$('.near')[e.key==='ArrowLeft'?0:1].click()
 })
