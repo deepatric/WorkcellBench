@@ -4,20 +4,25 @@ const back=(id,name)=>`<a href="#${id}" data-back class="link back">${ic('left',
 // Each poster already contains the tile's camera still. Crop that panel
 // in the list, then move the same decoded image into the poster on selection.
 const sheets=new Map()
+function posterFile(c,preview=false){
+ if(document.documentElement.dataset.skin==='white')return 'folio-white-'+c.id+(preview?'.webp':'.jpg')
+ return preview?'assets/quick/'+c.id+'-poster.webp':'assets/posters/'+c.id+'.jpg'
+}
 const sharedSheets=document.documentElement.dataset.opening==='live'&&params.get('quality')!=='original'
 function sheetImage(c,priority='auto'){
- let img=sheets.get(c.id)
+ const key=posterFile(c,sharedSheets)
+ let img=sheets.get(key)
  if(!img){
   img=new Image()
   img.draggable=false;img.decoding='async';img.fetchPriority=priority
   img.alt=''
-  const original='assets/posters/'+c.id+'.jpg'
+  const original=posterFile(c)
   if(sharedSheets){
    img.className='sheet'
    img.addEventListener('error',()=>{img.src=original},{once:true})
-   img.src='assets/quick/'+c.id+'-poster.webp'
+   img.src=posterFile(c,true)
   }else img.src=original
-  sheets.set(c.id,img)
+  sheets.set(key,img)
  }else if(priority==='high')img.fetchPriority='high'
  return img
 }
@@ -27,7 +32,9 @@ function mountTiles(){
   const c=cell(tile.hash.split('/')[1])
   const img=sheetImage(c,i<2?'high':i<6?'auto':'low')
   img.alt=''
-  tile.firstElementChild.prepend(img)
+  const panel=tile.firstElementChild,old=$('img',panel)
+  if(!old)panel.prepend(img)
+  else if(old!==img)old.replaceWith(img)
  }
 }
 function anticipatePoster(e){
@@ -48,8 +55,11 @@ function tiles(){
  const image=c=>sharedSheets?'':`<img draggable="false" src="assets/thumbs/${c.id}.webp" loading="lazy" decoding="async" alt="">`
  return valid.map(c=>`<a class="tile" href="#poster/${c.id}"><div>${image(c)}${badge(c.id)}${ic('go',17)}</div><h3>${local(c).title}</h3><p>${groupName(c)} <small>${c.level}</small></p></a>`).join('')||`<p>No matching workcell.</p>`
 }
+function listHeading(){
+ return (listGroup==='*'?'All':groups()[abc.indexOf(listGroup)])+' workcells<span>.</span>'
+}
 function list(){
- return `${back('families')}<div class="row listTitle"><h1>All workcells<span>.</span></h1>
+ return `${back('overview')}<div class="row listTitle"><h1 id="listHeading">${listHeading()}</h1>
  <div id="listTools"><select id="listGroup" aria-label="Filter workcells">${menuOptions(listGroup)}</select><input type="search" maxlength="60" id="search" placeholder="Search by title or ID" aria-label="Search"></div></div>
  <p class="deck">Select a workcell to see its poster, operating levels, and evaluation criteria.</p><div id="tiles">${tiles()}</div>`
 }
@@ -66,9 +76,11 @@ function mountPoster(c){
  const img=sheetImage(c,'high')
  prev.href='#poster/'+near(-1).id
  next.href='#poster/'+near(1).id
- $('[download]',root).href='assets/posters/'+c.id+'.jpg'
+ const save=$('[download]',root)
+ save.href=posterFile(c)
+ save.download='WorkcellBench-'+c.id+(document.documentElement.dataset.skin==='white'?'-white':'')+'.jpg'
  $('.primary',root).href=link.href='#cell/'+c.id
- link.setAttribute('aria-label','Open workcell '+c.id)
+ link.setAttribute('aria-label','Open workcell '+c.id+', '+local(c).title+'. '+local(c).criterion)
  img.alt=local(c).title
  link.replaceChildren(img)
  if(!img.complete||!img.naturalWidth){
@@ -113,7 +125,7 @@ function detail(c){
  <div class="row cellTitle"><div><div class="tags">${badge(c.id)}<small>${groupName(c)}</small></div><h1>${v.title}</h1></div>
  </div>
  <div class="cellBody"><div class="watch">
- <div class="movieFrame">${typeof clipBank==='undefined'?`<video id="movie" autoplay loop muted playsinline disablepictureinpicture aria-label="${v.title}, main and wrist cameras" src="${fullPath(c)}" poster="assets/quick/${c.id}-views.webp"></video>`:''}</div></div>
+ <div class="movieFrame"></div></div>
  <aside><div class="block"><h3>Operating levels</h3>${levelTable(c)}</div>
  <div class="block"><h3>Acceptance criteria</h3><p>${v.criterion}</p></div>
  <div class="block"><h3>Evaluation</h3><p>${rule(c)}</p>${jump('bench/'+c.id,'Model evaluation')}</div></aside></div>`

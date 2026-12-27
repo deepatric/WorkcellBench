@@ -1,0 +1,238 @@
+/* Use the same measure as the homepage through all of the reading views.
+   Keep labels on photographs independent of the page background. */
+#other, #aisle {
+  --detail-accent: #ffb48e;
+  --float-shadow: 0 18px 44px -22px #091a30a8;
+  --control-shine: linear-gradient(158deg, #ffffff0b, transparent 60%);
+  color: var(--ink);
+}
+[data-skin="white"] :is(#other,#aisle) {
+  --detail-accent: #aa390b;
+  --float-shadow: 0 20px 40px -24px #17396261;
+}
+#other.wrap {
+  width: var(--width);
+  max-width: none;
+  margin-inline: auto;
+  padding-top: calc(var(--head) + clamp(24px,4svh,52px));
+  font-size: var(--text);
+}
+#other.wrap > .back { margin-bottom: clamp(21px,3.4svh,40px) }
+#other.wrap :is(.link,.primary) { font-size: clamp(13px,.95vw,16px) }
+#other.wrap .link { color: var(--pale); gap: .6em }
+#other.wrap .link:hover { color: var(--detail-accent) }
+#other.wrap h1 { font-size: var(--h2); font-weight: 720; letter-spacing: -.046em; line-height: 1.16 }
+#other.wrap .deck { color: var(--pale); margin: .86em 0 2em; font-size: clamp(14px,1.05vw,17px); max-width: 69ch }
+#other .overline { color: var(--muted); font-size: var(--label); margin-bottom: 1.05em }
+#other :is(.benchFilter select,#listTools select,#search) {
+  background: var(--control-shine),var(--surface);
+  color: var(--ink);
+  font-size: clamp(13px,.99vw,16px);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px #ffffff0b;
+  height: clamp(41px,2.4vw,46px);
+  border-radius: 7px;
+  padding-block: 0;
+}
+#other select option { background: var(--surface); color: var(--ink) }
+#other #search::placeholder { color: var(--muted); opacity: 1 }
+#other :is(#search,select):hover { border-color: var(--muted) }
+
+/* Index */
+#other .listTitle { align-items: center }
+#other #tiles { gap: clamp(27px,2.4vw,38px) clamp(16px,1.65vw,26px) }
+#other .tile > div {
+  border-radius: 9px;
+  box-shadow: 0 10px 24px -14px #0b223e73;
+  background: var(--surface2);
+}
+#other .tile > div::after { content:""; position:absolute; inset:0; border-radius:inherit; border:1px solid #bbcee836; pointer-events:none }
+#other .tile .badge,#other .tile svg { top:10px }
+#other .tile .badge { left:10px; font-size:var(--label) }
+#other .tile svg { right:10px; background:#0b213da3; width:23px; height:23px }
+#other .tile h3 { margin: 13px 0 4px; font-size: clamp(15px,1.12vw,20px); font-weight: 665; line-height:1.37; letter-spacing:-.022em }
+#other .tile p { color:var(--muted); font-size:var(--small); line-height:1.4 }
+#other .tile small { font: 590 .95em/1.2 Manrope,sans-serif; letter-spacing:.02em }
+#other .tile:is(:hover,:focus-visible) h3 { color:var(--detail-accent) }
+
+/* The paper, loading state and download use the same theme as the artwork. */
+#other.wrap:has(#posterView) { padding-top:calc(var(--head) + clamp(12px,1.65svh,25px)); padding-bottom:21px }
+#other #posterView { max-width:none }
+#other .print { box-shadow: var(--float-shadow); border-color:var(--line); border-radius:4px; overflow:hidden }
+#other .near {
+  width:clamp(38px,3.2vw,48px);
+  color:var(--ink);
+  border:1px solid var(--line);
+  background:var(--control-shine),var(--surface);
+}
+#other .near svg { width: 20px; height:20px }
+#other .near:is(:hover,:focus-visible) { color:var(--detail-accent); border-color:var(--glow) }
+
+[data-skin="white"] #other .print{
+ background:white;
+ border-color:#cbd8e6;
+ box-shadow:0 3px 6px #1e395307,0 18px 38px -17px #23436042;
+}
+[data-skin="white"] #other .sheetCopy{
+ color:var(--ink);background:linear-gradient(145deg,#fff 28%,#edf4fb 70%,white);
+}
+[data-skin="white"] #other .sheetCopy .badge{border:1px solid var(--line)}
+[data-skin="white"] #other #posterView .near{
+ background:linear-gradient(160deg,#fff,#f4f8fc);box-shadow:0 3px 9px #21374c09;
+}
+[data-skin="white"] #posterView .print:focus-visible{outline:2px solid var(--glow);outline-offset:4px}
+@media(min-width:760px) and (min-height:580px){
+ [data-skin="white"] #posterView .row{max-width:calc(min(58svh,62vw) + 2 * (clamp(25px,5vw,115px) + clamp(38px,3.2vw,48px)));margin-inline:auto}
+}
+@media(max-width:735px){
+ [data-skin="white"] #posterView .print{width:min(88vw,calc(80svh - 210px));min-width:min(320px,88vw)}
+}
+
+/* Workcell detail and evaluation */
+#other .cellTitle { margin:clamp(24px,4svh,48px) 0 clamp(24px,3.6svh,42px) }
+#other .cellTitle h1 { font-size:clamp(26px,min(3.04vw,5svh),46px) }
+#other .tags { gap:.75em; color:var(--pale); font-weight:570; font-size:clamp(14px,1vw,16px) }
+#other .tags .badge { font-size:var(--label); box-shadow:inset 0 0 0 1px #0c244126 }
+#other .movieFrame { box-shadow:var(--float-shadow); border-radius:10px }
+#other .movieFrame:after { width:clamp(18px,1.96vw,34px) }
+#other .cellBody { gap:clamp(22px,3.2vw,52px) }
+#other .block h3 { font-weight:680; font-size:clamp(18px,1.24vw,22px); letter-spacing:-.025em; margin-bottom:.56em }
+#other .block p,#other #benchData p { color:var(--pale); font-size:clamp(14px,.99vw,16px); line-height:1.63 }
+#other .block .link,#other #benchData .link { color:var(--detail-accent) }
+#other .block { margin-bottom:clamp(23px,3.12svh,36px) }
+#other .block table { margin-bottom:12px }
+#other table { font-size:clamp(13px,1vw,16px); font-variant-numeric:tabular-nums }
+#other :is(td,th) { padding:.65em .48em; line-height:1.42; overflow-wrap:anywhere }
+#other thead th { font-size:.91em; color:var(--muted) }
+#other tbody th { color:var(--detail-accent) }
+#other .block :is(td,th):first-child { padding-left:0 }
+#other .benchFilter { gap:14px 20px; margin:2em 0 1.15em }
+#other .benchFilter label { font-size:var(--small); color:var(--pale) }
+#other .benchFilter label:first-child select { width:clamp(300px,27.5vw,400px) }
+#other .benchTable {
+  background:var(--control-shine),var(--surface);
+  border:1px solid var(--line);
+  border-radius:10px;
+  margin:1.7em 0 1.6em;
+}
+#other #benchData .benchTable p { color:var(--muted); padding:clamp(35px,6svh,70px) 10px }
+
+/* The factory retains its complete pan and zoom canvas. */
+#other.isFactory { max-width:none; background:var(--page) }
+#other #factoryHall { --chrome:var(--edge); color:var(--ink) }
+#other :is(.hallHead,.hallFoot) { background:var(--page); box-shadow:none }
+#other .hallHead { border-bottom:1px solid var(--line) }
+#other .hallFoot { border-top:1px solid var(--line) }
+[data-skin="white"] #other .hallHome img { content:url(mark-ink.svg) }
+#other.isFactory .hallHead h1 { color:var(--pale); font-size:clamp(13px,1vw,17px); border-color:var(--line) }
+#other .hallHome .brand { font-size:clamp(16px,1.25vw,21px) }
+#other :is(.hallFilter button,.hallRight,.hallTips,.hallOptions) { font-size:clamp(12px,.94vw,15px); color:var(--pale) }
+#other .hallFilter :is(button:hover,[aria-pressed="true"]) { color:var(--ink) }
+#other :is(.hallRight a,.hallOptions button,.hallOptions a):hover { color:var(--detail-accent) }
+#other :is(.hallControls,.infoButtons,.infoTitle) button { color:var(--ink) }
+#other :is(.hallControls,.infoButtons,.infoTitle) button:hover { color:var(--ink); background:var(--surface2) }
+#other .hallOptions button[aria-pressed=false] i { background:var(--muted) }
+#other .factoryScene { background:var(--surface2) }
+#other .viewport::before { opacity:.26; filter:blur(16px) }
+#other .viewport::after { background:none; box-shadow:none }
+#other .ground { box-shadow:var(--float-shadow) }
+#other .station:not(.dim):is(:hover,:focus-visible,[aria-pressed=true]) .nameplate { background:#ff985e; color:#091c32 }
+#other .factoryInfo {
+  box-shadow:0 0 26px #0c213f21;
+  background:var(--control-shine),var(--surface);
+  border-left:1px solid var(--line);
+}
+#other .infoTitle small { color:var(--detail-accent) }
+#other .factoryInfo h2 { font-size:clamp(21px,1.73vw,30px); letter-spacing:-.04em }
+#other .infoMetric b { font-size:clamp(16px,1.12vw,21px) }
+#other .factoryInfo p { font-size:clamp(14px,1vw,16px) }
+#other .infoClip svg { color:#fff }
+
+/* Aisle. Grade the still photograph, leaving all moving cutouts intact. */
+#aisle #aisleTour { color:var(--ink); --pad:var(--edge); --plate-opacity:.49 }
+[data-skin="white"] #aisle #aisleTour { --plate-opacity:.19 }
+#aisle #aisleTour:fullscreen { background:var(--page); --pad:4vw }
+#aisle #aisleTour .walkBackdrop {
+  width:100%;
+  background:radial-gradient(ellipse at 50% 39%,var(--mist),var(--page) 84%);
+  mask-image:linear-gradient(transparent 4%,#000 22% 93%,transparent 100%),
+             linear-gradient(90deg,transparent,#000 9% 91%,transparent);
+  mask-composite:intersect;
+}
+#aisle #aisleTour .walkPlate { opacity:var(--plate-opacity) }
+#aisle #aisleTour .walkDepth { background:linear-gradient(var(--page),transparent 32% 72%,var(--page)) }
+#aisle #aisleTour :is(.walkHead,.walkFoot) { text-shadow:none; color:var(--ink); font-size:clamp(12px,.96vw,16px) }
+#aisle #aisleTour .walkFoot { min-height:clamp(62px,9svh,92px) }
+#aisle #aisleTour :is(.walkHead a,.walkHint) { color:var(--ink); font-size:inherit; font-weight:625 }
+#aisle #aisleTour :is(.walkHead a,.walkHint,.walkFoot button):hover { color:var(--detail-accent) }
+#aisle #aisleTour .walkInstruction { font-size:clamp(11.5px,.89vw,14px); color:var(--pale) }
+#aisle #aisleTour .walkNav > button { border:1px solid var(--line); background:var(--control-shine),var(--surface); color:var(--ink) }
+#aisle #aisleTour .walkStops button:not([aria-current=true]):not(:hover):after { background:var(--line) }
+#aisle #aisleTour .walkBadge {
+  color:var(--ink);
+  font-size:clamp(13px,calc(var(--bw) * .031),18px);
+  font-weight:645;
+  text-shadow:0 1px 5px var(--page);
+}
+#aisle #aisleTour .walkBadge b {
+  color:#172a44;
+  font:760 .75em/1.2 Manrope,sans-serif;
+  background:white;
+  border-radius:3px;
+  padding:.22em .52em;
+  box-shadow:inset 0 0 0 1px #0c244129;
+  align-self:center;
+}
+#aisle #aisleTour .walkCell:is(:hover,:focus-visible) .walkBadge { color:var(--detail-accent) }
+[data-skin="white"] #aisle .walkCell::before,[data-skin="white"] #aisle .walkCell::after { opacity:.44 }
+[data-skin="white"] #aisle #aisleTour .walkArea::before { opacity:.24 }
+[data-skin="white"] #aisle #aisleTour .walkAtmos { opacity:.42 }
+
+@media(min-width:1440px) {
+  #other .hallHead { gap:min(1.5vw,24px) }
+  #other .hallFilter { gap:min(1.66vw,25px) }
+  #other.isFactory .hallHead h1 { padding-left:min(1.5vw,24px) }
+  #other .hallRight { gap:min(1.5vw,24px) }
+}
+@media(max-width:1279px) {
+  #other.isFactory .hallHead h1 { display:none }
+}
+@media(max-width:1150px) {
+  #other .cellBody { grid-template-columns:minmax(0,1.53fr) minmax(0,1fr) }
+}
+@media(max-width:960px) {
+  #other .benchFilter label:first-child { width:100% }
+  #other .benchFilter label:first-child select { width:min(100%,400px) }
+  #other .benchFilter label { flex:1 0 auto }
+}
+@media(max-width:785px) {
+  #aisle #aisleTour .walkInstruction { font-size:11px }
+  #aisle #aisleTour .walkBadge { font-size:clamp(11px,2.9vw,15px); line-height:1.31 }
+  #aisle #aisleTour .walkHint { font-size:11.5px }
+  #aisle #aisleTour .walkBackdrop { mask-image:linear-gradient(transparent 8%,#000 27% 93%,transparent 100%) }
+  #other .hallOptions { font-size:11px }
+  #other .factoryInfo { border-left:none; border-top:1px solid var(--line) }
+}
+@media(max-width:560px) {
+  #other #tiles { gap:23px 14px }
+  #other .tile h3 { margin:10px 0 4px; font-size:14px }
+  #other .tile .badge { font-size:10px; top:7px; left:7px }
+  #other .tile p { font-size:11.5px }
+  #other.wrap .deck { font-size:14px; margin-bottom:1.5em }
+  #other .benchFilter { gap:13px }
+  #other .benchFilter label:first-child select { width:100% }
+  #other .benchFilter label { min-width:0; flex:1 1 36% }
+  #other .benchFilter label:first-child { flex-basis:100% }
+  #other :is(.benchFilter select,#listTools select,#search) { font-size:13px; padding-inline:9px }
+  #other .benchTable th { font-size:10.5px; padding-inline:2px }
+  #other .benchTable { padding:8px }
+  #other #benchData .benchTable p { padding:24px 8px }
+  #aisle #aisleTour { --pad:4vw }
+}
+@media(max-height:530px) and (orientation:landscape) {
+  #aisle #aisleTour .walkBadge { top:88%; font-size:10px }
+  #aisle #aisleTour .walkFoot { min-height:38px }
+  #other .hallHome .brand { font-size:0 }
+  #other #factoryHall { --chrome:2.5vw }
+  #other .hallFilter button { font-size:11px }
+}

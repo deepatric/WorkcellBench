@@ -1,72 +1,55 @@
-/* Reserve the full story length before the app resolves any deep link. */
-@media (prefers-reduced-motion:no-preference) and (min-height:555px) and (min-width:330px){
-  #home #challenge{width:100%;max-width:none;padding:0;display:block;align-content:normal;height:calc(308svh - var(--head))}
-  #challenge>.whyCopy,#challenge>.whyActions,#challenge>#stopChart{display:none}
+/* Production time and output remain visible together at every scroll position. */
+#home #challenge{
+ display:grid;grid-template-areas:"picture narrative" "picture chart";
+ grid-template-columns:minmax(0,1.31fr) minmax(0,1fr);gap:clamp(18px,3svh,36px) 4.6vw;
+ grid-template-rows:auto auto;align-content:center;
+ padding:clamp(40px,7svh,104px) 0;min-height:calc(100svh - var(--head))
 }
-.reelStory{position:sticky;top:var(--head);height:calc(100svh - var(--head));isolation:isolate;overflow:clip}
-.reelStory .changeoverPicture,.reelVeil{position:absolute;inset:0;pointer-events:none}
-.reelStory .changeoverPicture{margin:0;height:100%;min-height:0;z-index:-2}
-.reelStory #changeover{inset:0;width:100%;height:100%;object-position:50% 60%;mask-image:none}
-.reelVeil{z-index:-1;background:
-  linear-gradient(90deg,#060b15 16%,#060b15eb 27%,#060b1594 43%,#060b151c 56%,transparent 69%),
-  linear-gradient(180deg,#060b15 0,transparent 11% 72%,#060b15 97%)}
-.reelInside{position:relative;height:100%;display:grid;align-items:center;grid-template-columns:48fr 52fr;gap:4vw;padding-bottom:8svh}
-.reelCaption .overline{width:max-content;color:#d2ddf2;margin:0 0 clamp(17px,3.2svh,44px)}
-.reelCaption .overline svg,.reelCaption .link svg,.reelCaption a:hover{color:var(--glow)}
-.reelCaption .link{margin-top:2em;padding:5px 0}
-.reelSlides{display:grid}
-.reelSlides>div{grid-area:1/1}
-.reelSlides>div[hidden]{display:block!important;visibility:hidden}
-.reelSlides>div[hidden]>*{animation:none}
-.reelSlides h2{font:760 clamp(34px,min(5.24vw,8.75svh),110px)/1.1 Manrope,sans-serif;letter-spacing:-.056em;
-  /* Leave the Manrope descenders inside the reveal even at fractional zoom. */
-  padding-bottom:.16em;margin-bottom:-.16em;overflow:visible}
-.reelSlides p{font-size:clamp(15px,min(1.35vw,2.5svh),25px);line-height:1.57;color:#d7e2f4;max-width:29em;margin-top:clamp(18px,3.2svh,40px)}
-.reelSlides>div h2,.reelSlides>div p,.reelTimes,.reelChart,.reelCaption .link{animation:unfoldCopy .54s var(--timing) both}
-.reelSlides>div p,.reelChart{animation-delay:.06s}
-.reelTimes,.reelCaption .link{animation-delay:.13s}
-@keyframes unfoldCopy{
-  from{opacity:0;transform:translateY(.52em);clip-path:inset(0 0 65% 0)}
-  to{opacity:1;transform:translateY(0);clip-path:inset(-.12em -.16em -.22em -.12em)}
+#challenge .cableScene{grid-area:picture;margin:0;min-width:0;align-self:center}
+#challenge .changeoverPicture{position:relative;aspect-ratio:16/10;inset:auto;min-height:0;width:100%;height:auto;margin:0;border-radius:12px;overflow:hidden;z-index:auto;box-shadow:0 18px 36px -22px color-mix(in srgb,var(--shadow) 70%,#1e3047),0 0 0 1px var(--edge-light)}
+#challenge .changeoverPicture:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 1px #ffffff54}
+#challenge #changeover{position:absolute;inset:0;max-width:none;width:100%;height:100%;mask-image:none;object-fit:cover;object-position:50% 52%;transform:none}
+#challenge figcaption,#challenge .cableLinks{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:var(--small);color:var(--muted)}
+#challenge figcaption{margin:1em 0 0}
+#challenge figcaption a{display:inline-flex;gap:.75em;align-items:center;color:var(--ink);font-weight:600}
+#challenge figcaption a:hover,#challenge figcaption svg{color:var(--glow)}
+#challenge .cableCopy{grid-area:narrative;align-self:end}
+#challenge .cableCompare{grid-area:chart;align-self:start;position:relative}
+#home #challenge h2{font-size:clamp(30px,min(2.97vw,5.5svh),70px)}
+#challenge .cableCopy p{font-size:var(--text);max-width:48ch;margin-top:1em}
+#challenge #stopChart{padding-top:0;font-size:clamp(13px,.97vw,20px)}
+#challenge .stopRow{min-height:4.3em;grid-template-columns:6.3em minmax(0,1fr) 6em;column-gap:1.1em}
+#challenge .stopRow.stopLabels{min-height:2.55em}
+#challenge .stopLabels span{font-size:.89em}
+#challenge .stopRow strong{font-size:1.45em}
+#challenge .stopRow b{font-weight:660}
+#challenge .stopRow b:first-child{font-size:1.13em}
+#challenge .stopRow:nth-child(2) strong,#challenge .restart svg{color:var(--glow)}
+#challenge .timeKey{color:var(--pale);font-size:.9em;margin:.3em 0 .86em}
+#challenge .timeBar{height:.83em;background:transparent}
+#challenge .timeBar i:first-child,#challenge .timeKey span:first-child:before{background:var(--track)}
+#challenge .timeBar i:nth-child(2),#challenge .timeKey span:nth-child(2):before{background:repeating-linear-gradient(120deg,var(--mist) 0 2px,var(--ink) 2px 4px)}
+#challenge .cableLinks button{color:var(--ink);font-size:var(--small);padding:.5em 0;min-width:0;gap:.68em;min-height:38px}
+#challenge .cableLinks button:hover{color:var(--glow)}
+#challenge #scrapNote[aria-expanded=true] svg{transform:rotate(180deg)}
+#home #challenge #scrapText{font-size:var(--small);position:absolute;top:100%;padding:.7em 0 0}
+@media(max-width:1120px){
+ #home #challenge{gap:17px 3.6vw;grid-template-columns:1.05fr 1fr}
+ #challenge .stopRow{column-gap:.55em;grid-template-columns:5.8em 1fr 6em}
+ #challenge .timeKey{gap:.38em}
+ #challenge .timeKey span{margin-right:.55em}
+ #challenge figcaption span{display:none}
 }
-.reelTimes{display:flex;margin-top:clamp(16px,3.6svh,46px);gap:clamp(32px,4vw,85px)}
-.reelTimes small{display:block;letter-spacing:.055em;color:#c1d2ec}
-.reelTimes strong{display:block;font-weight:710;font-size:min(4.55vw,7.5svh,86px);letter-spacing:-.055em;line-height:1.3}
-.reelTimes span{font-size:.68em;color:#ff8d58}
-.reelChart{align-self:center;font-size:clamp(12.5px,1.12vw,22px)}
-.reelChart .stopRow{min-height:4.8em;border-color:#aabde843;grid-template-columns:6.2em 1fr 6em}
-.reelChart .stopRow.stopLabels{min-height:2.9em}
-.reelChart .stopRow strong{font-size:1.72em}
-.reelChart .timeKey{margin:1em 0 1.2em}
-.reelChart .timeBar{height:.85em}
-.reelChart p{color:#c2cfe5;font-size:.95em}
-.reelSteps{position:absolute;bottom:4svh;left:0;width:100%;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #c0d6ff47;font-size:clamp(12px,1.07vw,20px)}
-.reelSteps button{justify-self:start;padding:1.05em 0 .7em;line-height:1.2;color:#a0b1ce;font-weight:610}
-.reelSteps button:nth-of-type(2){justify-self:center}
-.reelSteps button:last-child{justify-self:end}
-.reelSteps button[aria-pressed=true]{color:white}
-.reelSteps button:hover{color:#ff8e5a}
-.reelSteps i{position:absolute;inset:-1px 0 auto;height:2px;background:var(--glow);transform-origin:0 50%}
-.reelSteps i:after{content:"";position:absolute;inset:-3px -4px auto auto;background:var(--glow);width:8px;height:8px;rotate:45deg}
-@media (max-aspect-ratio:11/10),(max-width:760px){
-  .reelInside{padding:2.4svh 0 0;display:block;width:min(calc(100% - var(--edge)*2),68svh)}
-  .reelCaption .overline{margin-bottom:1.7svh}
-  .reelSlides h2{font-size:min(9.4vw,6.3svh)}
-  .reelSlides p{font-size:clamp(13px,min(3.78vw,2.14svh),22px);margin-top:1.7svh;line-height:1.49;max-width:32em}
-  .reelCaption .link{margin-top:1.5svh}
-  .reelSlides>div[hidden]{display:none!important}
-  .reelTimes{gap:14vw;margin-top:2.4svh}
-  .reelTimes strong{font-size:min(10vw,6svh)}
-  .reelStory #changeover{height:65%;top:23%}
-  .reelVeil{background:linear-gradient(180deg,#060b15 0 34%,#060b15cd 44%,transparent 61% 69%,#060b15 93%)}
-  .reelChart{width:100%;margin:4svh 0 0;font-size:clamp(11px,min(3.5vw,2.18svh),20px)}
-  .reelChart .stopRow{min-height:4.05em;column-gap:.6em;grid-template-columns:6.7em 1fr 5.6em}
-  .reelChart .stopRow strong{font-size:1.49em}
-  .reelChart .timeKey{margin:.55em 0 .3em}
-  .reelSteps{bottom:2.8svh;font-size:min(3.1vw,2.3svh)}
+@media(max-width:900px),(max-aspect-ratio:9/10){
+ #home #challenge{grid-template-areas:"narrative" "picture" "chart";grid-template-columns:100%;grid-template-rows:auto auto auto;gap:22px;max-width:690px;padding:7svh 0}
+ #home #challenge h2{font-size:var(--h2)}
+ #home #challenge .overline{margin-bottom:13px}
+ #challenge .cableCopy p{margin-top:.72em;max-width:54ch}
+ #challenge #stopChart{font-size:clamp(12px,2.9vw,15px)}
+ #challenge .changeoverPicture{aspect-ratio:16/9}
+ #challenge figcaption{margin-top:.75em;font-size:12px}
+ #challenge .stopRow{min-height:3.65em}
+ #challenge .timeKey{margin:.25em 0}
+ #home #challenge #scrapText{position:static}
 }
-@media(max-height:640px) and (max-width:760px){
-  .reelChart{margin-top:1.8svh}
-  .reelChart .timeKey{margin:0;min-height:2.9em}
-  .reelChart .stopRow{min-height:3.35em}
-}
+@media(max-width:400px){#challenge .stopRow{font-size:11px}#challenge .stopRow strong{font-size:1.3em}}

@@ -8,7 +8,7 @@ function checkTop(){
  const y=scrollY,h=innerHeight
  // Read positions first. A route highlight only changes at a chapter boundary.
  if(!sub){
-  if(y+h>=document.documentElement.scrollHeight-2)at='citation'
+  if(y+h>=document.documentElement.scrollHeight-2)at=hash()==='models'?'models':'citation'
   else{
    at='cover'
    for(const n of sections){if(n.getBoundingClientRect().top>=h*.38)break;at=n.id}
@@ -29,15 +29,25 @@ function setup(){
  observer=watchMedia()
 }
 function show(h,st,soft=false){
+ if(h==='families'||h==='paper'){
+  h=h==='families'?'overview':'research'
+  history.replaceState({...history.state,h},'',pathTo(h))
+ }
+ const layer=['workcell','process','acceptance'].indexOf(h)
+ if(layer!==-1)h='workcell'
  if(h!=='cover')endOpening()
- if(useOpening&&h==='film'){location.replace(location.pathname.split('/').pop()+'?intro=0#film');return}
- renderRoute(h,st,soft)
+ if(h==='film'&&!$('#film')){const dest=new URL(location.href);dest.searchParams.set('intro','0');dest.hash='film';location.replace(dest.href);return}
+ renderRoute(h,st,soft,layer)
 }
-function renderRoute(h,st,soft){
+function renderRoute(h,st,soft,conceptStep=-1){
  unmountFactory()
  if(h==='gallery'){h='list';listGroup='*';query='';history.replaceState({...history.state,h,group:listGroup,query},'',pathTo(h))}
  if(h==='cite'){h='citation';history.replaceState({...history.state,h},'',pathTo(h))}
  const pre=sub, [root,key]=h.split('/'),c=cell(key)
+ if(root==='list'){
+  listGroup=key&&/^[A-F]$/.test(key)?key:st?.group||'*'
+  query=st?.query||''
+ }
  if($('#menu').open)$('#menu').close()
  $('#movie')?.pause()
  sub=['poster','cell'].includes(root)&&c?h:['list','bench','factory'].includes(root)?root:''
@@ -49,7 +59,6 @@ function renderRoute(h,st,soft){
   const turning=root==='poster'&&pre.startsWith('poster/')
   if(!turning)o.innerHTML=root==='factory'?factoryPage():root==='poster'?poster():root==='cell'?detail(c):root==='list'?list():bench()
   if(root==='poster')mountPoster(c)
-  if(root==='cell'&&typeof clipBank!=='undefined')clipBank.show(c)
   if(root==='list'){mountTiles();$('#search').value=query}
   if(root==='factory')mountFactory()
   o.focus({preventScroll:true})
@@ -57,45 +66,35 @@ function renderRoute(h,st,soft){
  }else{
   o.innerHTML=''
   at=h==='example'?'metrics':Object.hasOwn(menuNames(),h)?h:'cover'
-  document.title='WorkcellBench · Robot productivity in dynamic workcells'
+  document.title='WorkcellBench'
  }
- const anchor=$('#'+(h==='example'?'example':at))
- const y=st?.y??(sub?0:Math.max(0,anchor.getBoundingClientRect().top+scrollY-((at==='cover'||at==='aisle')&&h!=='example'?0:parseFloat(getComputedStyle(anchor).scrollMarginTop)||0)))
+ const anchor=$('#'+at)
+ const offset=conceptStep>0?conceptScrollOffset(conceptStep):0
+ const y=st?.y??(sub?0:Math.max(0,anchor.getBoundingClientRect().top+scrollY+offset-((at==='cover'||at==='aisle')&&h!=='example'?0:parseFloat(getComputedStyle(anchor).scrollMarginTop)||0)))
  const smooth=soft&&!prefers.matches&&!pre&&!sub&&Math.abs(scrollY-y)>1
  window.scrollTo({top:y,behavior:smooth?'smooth':'instant'})
  checkTop();demandRoute(at,!smooth)
+ actualMedia.route(h)
  if(typeof clipBank!=='undefined')clipBank.route(h)
  if(st?.focus){const a=$$('a').find(a=>a.hash===st.focus&&a.getClientRects().length&&!a.classList.contains('off'));a?.focus({preventScroll:true})}
 }
-function go(h,focus,source,group='*'){
- const prev=sub||source||at
+function go(h,focus,source){
+ const from=source||at
+ const prev=sub||(from==='workcell'?conceptRoute():from)
  if(h===prev&&!sub){show(h,null,true);return}
  history.replaceState({...history.state,h:prev,y:scrollY,focus,group:listGroup,query},'',pathTo(prev))
  history.pushState({h,back:true},'',pathTo(h))
- if(h==='list'){listGroup=group;query=''}
  show(h,null,true)
-}
-function chooseGroup(k){
- if(selectedGroup===k)return
- selectedGroup=k
- $$('[data-group]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group===k)))
- stopMedia($('.familyArt video'))
- $('#familyPanel').innerHTML=familyPanel();scheduleMedia('families',true)
 }
 function click(e){
  const a=e.target.closest('a[href^="#"]')
  if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
   e.preventDefault()
-  if(a.hash==='#list'&&sub==='list'){
-   listGroup='*';query='';show('list');return
-  }
   if(a.hasAttribute('data-back')&&history.state?.back){history.back();return}
   go(a.hash.slice(1),a.hash,a.closest('section')?.id);return
  }
  const b=e.target.closest('button');if(!b)return
  const d=b.dataset
- if(d.group){chooseGroup(d.group);return}
- if(d.explore){go('list',null,'families',d.explore);return}
  if(d.case){
   exampleKey=d.case;retest=false
   updateExample();return
@@ -127,7 +126,13 @@ async function copyDraft(){
 document.addEventListener('click',click)
 document.addEventListener('change',e=>{
  const {id,value}=e.target
- if(id==='listGroup'){listGroup=value;$('#tiles').innerHTML=tiles();mountTiles()}
+ if(id==='listGroup'){
+  listGroup=value
+  sub=value==='*'?'list':'list/'+value
+  history.replaceState({...history.state,h:sub,group:value,query},'',pathTo(sub))
+  $('#listHeading').innerHTML=listHeading()
+  $('#tiles').innerHTML=tiles();mountTiles()
+ }
  if(id==='chooseCell'){benchCell=value;history.replaceState({...history.state,h:'bench'},'',pathTo('bench'));sub='bench'}
  if(id==='chooseLevel')benchLevel=value
  if(id==='chooseClock')clock=value
@@ -142,7 +147,6 @@ document.addEventListener('keydown',e=>{
 })
 window.addEventListener('scroll',()=>{markScroll();if(!tracker)tracker=requestAnimationFrame(()=>{tracker=0;checkTop()})},{passive:true})
 window.addEventListener('popstate',e=>{
- if(e.state?.h==='list'){listGroup=e.state.group||'*';query=e.state.query||''}
  show(hash(),e.state)
 })
 document.addEventListener('visibilitychange',syncMedia)

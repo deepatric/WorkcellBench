@@ -1,0 +1,64 @@
+/* Keep the opening edge to edge, independent of the editorial grid. */
+#opening.liveFilm{
+ color:var(--ink);
+ --opening-type:min(4.85vw,7.8svh,96px);
+}
+#opening .liveQuestion{
+ padding-top:21svh;
+ font-size:var(--opening-type);
+ line-height:1.15;
+ letter-spacing:-.046em;
+ font-weight:720
+}
+#opening .liveQuestion .liveCut{
+ padding:.09em .09em .21em;
+ margin:-.09em -.09em -.21em
+}
+#opening .liveQuestion em{color:var(--glow)}
+#opening .livePlate{background:var(--page)}
+#opening .liveProjection{
+ width:100%;
+ max-width:none;
+ aspect-ratio:var(--aspect);
+ overflow:visible
+}
+#opening .liveProjection video{position:absolute;inset:0;object-fit:fill}
+#opening .liveStatement strong{
+ font-size:min(4.8vw,7.8svh,96px);
+ letter-spacing:-.044em;
+ font-weight:700;
+ line-height:1.18;
+ color:var(--ink)
+}
+#opening .liveStatement .period{color:var(--glow)}
+#opening .livePulse i{width:min(70vw,1420px);background:linear-gradient(90deg,transparent,var(--glow) 43% 57%,transparent)}
+#opening .livePulse b{background:var(--glow);width:clamp(11px,1.1vw,23px);box-shadow:0 0 20px 2px #ff823e6b}
+#opening .arrivalSeal{
+ position:absolute;left:50%;top:50%;width:37.5%;height:auto;
+ aspect-ratio:100/76;translate:-50% -50%;opacity:0
+}
+#opening .upright .arrivalSeal{width:53.25%}
+#opening #introSkip{
+ right:max(env(safe-area-inset-right),clamp(17px,2.4vw,56px));top:max(env(safe-area-inset-top),calc(var(--head) / 2 - 20px));
+ min-height:40px;
+ background:var(--page);color:var(--ink);box-shadow:none;
+ border-color:var(--line);
+ font-size:clamp(12px,.92vw,15px);
+ font-weight:650;letter-spacing:0;gap:.7em;
+ padding:0 14px 0 18px
+}
+#opening #introSkip:hover,#opening #introSkip:focus-visible{
+ background:var(--surface);border-color:var(--glow)
+}
+@media (max-aspect-ratio:11/10){
+ #opening .liveStatement :is(strong,p){flex-direction:row}
+ #opening .liveStatement strong{font-size:min(7.2vw,5.6svh,60px)}
+ #opening .liveQuestion{font-size:min(6.9vw,7svh,68px);padding-top:24svh}
+}
+@media(max-width:640px){
+ #opening #introSkip{min-height:36px;padding-inline:13px 10px;gap:.4em}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #opening #introSkip{min-height:32px;top:5px;font-size:12px;right:4vw}
+ #opening .liveQuestion{padding-top:18svh}
+}

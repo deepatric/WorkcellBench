@@ -9,7 +9,7 @@
  background:transparent;overflow:hidden
 }
 #aisleTour:fullscreen{--head:0px;background:#060a12;height:100dvh}
-#aisleTour .walkScene{mask-image:linear-gradient(transparent,#000 15% 89%,transparent)}
+#aisleTour .walkBackdrop{mask-image:linear-gradient(transparent,#000 15% 89%,transparent)}
 #aisleTour :is(.walkScene,.walkCell){touch-action:pan-y pinch-zoom}
 #aisleTour.walkActive .walkScene.walkCenter{cursor:ns-resize}
 #aisleTour .walkMobile,#aisleTour .walkFull,#aisleTour:fullscreen .walkInstruction>:not(.walkFull){display:none}
@@ -29,18 +29,7 @@
 #aisleTour:fullscreen .walkHead{padding-top:2svh}
 #aisleTour .walkBadge{top:93%}
 #aisleTour .walkArm{object-fit:fill;image-rendering:auto}
-/* The base shadows are already painted on each station. Keep the large
-   animated WebPs out of the drop-shadow pass except on direct hover. */
-#aisleTour .walkCell:not(:hover):not(:focus-visible) .walkArm,
-#aisleTour.walking .walkCell .walkArm{filter:none;transition:none}
 #aisleTour .walkCell{transform-origin:center}
-#aisleTour.walking .walkTrack,#aisleTour:not(.walkOffstage) .walkPlate{transform:translateZ(0)}
-#aisleTour.walkOffstage .walkScene,#aisleTour.walkOffstage .walkAtmos i,
-#aisleTour.walking .walkAtmos i{animation-play-state:paused}
-@media(prefers-reduced-motion:no-preference){
- #aisleTour .walkAtmos i:nth-child(4){height:calc(100% + 29px);animation-name:aisleDust}
-}
-@keyframes aisleDust{to{transform:translateY(-29px)}}
 #aisleTour .walkArea:before{opacity:.55}
 #aisleTour .walkFoot button:focus-visible,#aisleTour a:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 #aisleTour .walkCell:focus-visible{outline:0}
@@ -108,9 +97,5 @@
 
 }
 @media(min-width:901px) and (max-height:830px){.cellBody .watch{position:relative;top:auto}}
-/* The blur and colour grade are baked into the small background. */
-#aisleTour .walkPlate{filter:none}
-#aisleTour .walkCell:not(:hover) .walkArm{filter:none;transition:none}
-#aisleTour .walkCell:hover .walkArm{filter:brightness(1.07)}
 #aisleTour .walkScene{contain:layout style paint}
 #aisleTour .walkCell .walkArm{contain:strict}

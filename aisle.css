@@ -6,47 +6,61 @@ body:has(.isAisle) header{display:none}
 .walkHead,.walkFoot,.walkHead>a,.walkHead>button,.walkNav,.walkStops,.walkFoot button,.walkHint{display:flex;align-items:center}
 .walkHead,.walkFoot{padding:0 var(--pad);position:relative;z-index:10;text-shadow:0 2px 7px #020918}
 .walkHead{grid-row:1;gap:clamp(18px,2.14vw,47px);min-height:clamp(56px,8.8svh,95px)}
+.walkHead .walkAll{grid-column:-2 / -1}
 .walkHead>a,.walkHead>button{gap:.55em;min-height:40px}
 .walkHead>:not(:first-child){color:#cfdbeb}
 .walkHead>a:not(:first-child):hover,.walkHead>button:hover,.walkFoot button:hover:enabled{color:var(--glow)}
 #other.isAisle .walkHead h1{font:550 clamp(13px,1.13vw,23px)/1.4 Manrope,sans-serif;letter-spacing:-.02em;color:#c5d2e4;border-left:1px solid #61728d82;padding-left:2.1vw;margin:0}
 .walkOverview{margin-left:auto}
-.walkScene{overflow:hidden;position:absolute;inset:0;isolation:isolate;cursor:default}
-.walkScene{background:radial-gradient(ellipse at 50% 42%,#162846 10%,#0b1427 56%,#060a12 92%)}
+/* A focus move must never scroll the camera layer inside the aisle. */
+#home #aisle #aisleTour{overflow:clip}
+.walkScene{overflow:clip;position:absolute;inset:0;isolation:isolate;cursor:default}
+.walkBackdrop{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,#162846 10%,#0b1427 56%,#060a12 92%)}
 .walkPlate,.walkTrack,.walkDepth,.walkAtmos,.walkAtmos i{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
-.walkPlate{width:106%;left:-3%;height:109%;top:-8%;max-width:none;object-fit:fill;filter:blur(clamp(1.6px,.2vw,4px)) saturate(.8) brightness(.82);mask-image:linear-gradient(#0000 6%,#0008 16%,#000 27%,#000c 65%,#0000 94%)}
+.walkPlate{width:106%;left:-3%;height:109%;top:-8%;max-width:none;object-fit:fill;mask-image:linear-gradient(#0000 6%,#0008 16%,#000 27%,#000c 65%,#0000 94%)}
 .walkDepth{background:radial-gradient(ellipse 80% 69% at 50% 45%,transparent 20%,#09122a38 63%,#060a12cc),linear-gradient(0deg,#060a12bd 2%,#06132a30 38%,#1126472b 70%,#060a126b)}
 .walkAtmos{overflow:hidden}
 .walkAtmos i:nth-child(1){background:radial-gradient(ellipse 29% 30% at 50% 26%,#b9d7ff1d,#709fd719 44%,transparent 92%)}
 .walkAtmos i:nth-child(2){background:radial-gradient(ellipse 25% 54% at 18% 39%,#416bb329,transparent 90%)}
 .walkAtmos i:nth-child(3){background:radial-gradient(ellipse 20% 39% at 86% 37%,#4a86d034,transparent 87%),radial-gradient(ellipse 7% 11% at 50% 27%,#a9ccff2b,transparent 89%)}
-.walkAtmos i:nth-child(4){background-image:radial-gradient(#c2dcff35 .85px,transparent 1px);background-size:29px 29px;mask-image:radial-gradient(ellipse 29% 40% at 82% 18%,black,transparent)}
-@media(prefers-reduced-motion:no-preference){
- .walkScene{animation:walkArrive .95s var(--timing) both}
- .walkAtmos i:nth-child(1){animation:walkArch 6.2s ease-in-out infinite alternate}
- .walkAtmos i:nth-child(2){animation:walkWash 10s ease-in-out -2s infinite alternate}
- .walkAtmos i:nth-child(3){animation:walkArch 4.4s ease-in-out -2s infinite alternate-reverse}
- .walkAtmos i:nth-child(4){animation:walkDust 14s linear infinite}
-}
-@keyframes walkArrive{from{opacity:.02;transform:scale(1.023)}to{opacity:1;transform:scale(1)}}
-@keyframes walkArch{from{opacity:.42;transform:scale(.986)}to{opacity:1;transform:scale(1.027)}}
-@keyframes walkWash{from{opacity:.5;transform:translateX(-8%)}to{opacity:1;transform:translateX(15%)}}
-@keyframes walkDust{to{background-position:0 -29px}}
-.walkCell{pointer-events:none;position:absolute;display:block;left:0;top:0;isolation:isolate;transition:none!important;outline-offset:-1.5em;cursor:pointer}
+.walkCell{width:var(--bw);height:var(--bh);pointer-events:none;position:absolute;display:block;left:0;top:0;isolation:isolate;transition:none!important;outline-offset:-1.5em;cursor:pointer}
 .walkArea{position:absolute;inset:12% 9% 10%}
+.walkArea::after{
+ content:'';position:absolute;pointer-events:none;z-index:-2;inset:-16% -12% -8%;
+ background:radial-gradient(ellipse closest-side at 50% 50%,color-mix(in srgb,var(--track) 52%,transparent),color-mix(in srgb,var(--track) 26%,transparent) 52%,transparent),
+            radial-gradient(ellipse 43% 13% at 50% 81%,color-mix(in srgb,var(--track) 42%,transparent),transparent);
+ opacity:0;transition:opacity .22s ease-out
+}
+[data-skin="white"] .walkArea::after{--track:#72aae4}
+.walkPreview .walkArea::after{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ /* Let the glow settle after the hover cue so the 120 Hz preview is
+    the only surface still changing throughout the loop. */
+ .walkPreview .walkArea::after{animation:walkHalo .42s ease-out}
+}
+@keyframes walkHalo{
+ from{transform:translate3d(-2%,1%,0) scale(.94)}
+ to{transform:none}
+}
 .walkCell .walkArea:before{content:'';position:absolute;pointer-events:none;z-index:-1;width:75%;height:29%;left:12.5%;top:72%;transform:rotate(calc(var(--side)*5deg));background:radial-gradient(ellipse farthest-side,#010814bc 0%,#0006148c 31%,#00071244 57%,transparent 100%)}
 #aisleTour:not(.walking) :is(.walkArea,.walkBadge){pointer-events:auto}
 /* Align contact shadows with the two projected PiPER base castings. */
 .walkCell:before,.walkCell:after{content:'';position:absolute;z-index:-1;width:30%;height:15%;pointer-events:none;transform:translate(-50%,-50%);background:radial-gradient(ellipse farthest-side,#000611ed 0%,#000812e0 15%,#00081497 31%,#000b204e 52%,transparent 100%)}
 .walkCell:before{left:21.13%;top:calc(78.64% - var(--side)*5.92%)}
 .walkCell:after{left:78.87%;top:calc(78.64% + var(--side)*5.92%)}
-.walkArm{position:absolute;pointer-events:none;display:block;max-width:none;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 3px #07102177);transition:filter .37s}
+.walkArm{position:absolute;pointer-events:none;display:block;max-width:none;inset:0;width:100%;height:100%;object-fit:fill}
 .walkBadge{position:absolute;top:91%;left:50%;width:max-content;max-width:88%;transform:translate(-50%,-50%);display:flex;align-items:baseline;justify-content:center;gap:.72em;font-size:clamp(13px,calc(var(--bw)*.032),27px);font-weight:650;line-height:1.3;color:#fbfdff;text-shadow:0 1px 3px #03091b,0 0 10px #000b19,0 0 20px #000b19;text-align:center;transition:color .25s,opacity .25s}
 .walkBadge b{color:#ff985c;letter-spacing:.03em;font:700 .9em/1.35 Consolas,monospace}
 .walkCell:focus-visible .walkBadge,.walkCell:hover .walkBadge{color:#ffb47d}
-.walkCell:focus-visible .walkArm,.walkCell:hover .walkArm{filter:brightness(1.09) drop-shadow(0 0 10px #78bcff50)}
-.walking .walkCell{pointer-events:none;will-change:transform}
-.walking .walkBadge{opacity:.25}
+#aisle #aisleTour .walkCell .walkArm{filter:none}
+#aisle #aisleTour .walkMotion{background:transparent;pointer-events:none}
+/* Get the four visible layers ready before the first wheel tick. */
+#aisleTour:is(.walkActive,.walking) .walkCell:not([hidden]){will-change:transform,opacity}
+#aisleTour.walkActive .walkBadge{will-change:opacity}
+.walking .walkCell:not([hidden]){
+ width:var(--front-w);height:var(--front-h);pointer-events:none
+}
+.walking .walkBadge{opacity:0;transition:opacity 85ms ease-out}
 .walkFoot{grid-row:3;display:grid;grid-template-columns:1fr auto 1fr;min-height:clamp(58px,8.8svh,96px);color:#cad9ea;background:linear-gradient(0deg,#060a12b3,transparent)}
 [data-walk=full]{justify-self:end}
 [data-walk=full],.walkNav>[data-walk]{width:clamp(38px,3.3vw,60px);aspect-ratio:1;justify-content:center}

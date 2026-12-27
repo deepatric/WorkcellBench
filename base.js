@@ -7,7 +7,6 @@ const groupName=c=>groups()[abc.indexOf(c.group)]
 const cell=id=>CELLS.find(c=>c.id===id)
 const local=c=>c.en
 const actionPath=c=>(c.id==='D02'?'assets/english/':'assets/actions/')+c.id
-const fullPath=c=>location.protocol==='file:'?'assets/full/'+c.t+'.mp4':'assets/runs/'+c.id+'.mp4'
 const stepPath=c=>(c.id==='D02'?'assets/english/':'assets/steps/')+c.t
 const shot=c=>c.id==='D02'?'assets/english/T09-still.jpg':'assets/stills/'+c.t+'.jpg'
 const symbol={

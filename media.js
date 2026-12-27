@@ -2,8 +2,8 @@
 // a decoder. In particular, file: URLs don't need fetch or service workers.
 let lastScroll=-Infinity
 function markScroll(){lastScroll=performance.now()}
-const limitFor=id=>id==='cover'?.25:id==='aisle'?.24:.13
-const panelFor=id=>$(id==='families'?'#familyPanel':id==='challenge'?'.changeoverPicture':id==='film'?'#trailer':'#'+id)
+const limitFor=id=>id==='cover'?.25:id==='aisle'?.08:.13
+const panelFor=id=>$(id==='challenge'?'.changeoverPicture':id==='film'?'#trailer':'#'+id)
 const onStage=new Set(),pendingMedia=new Map(),releaseTimers=new WeakMap()
 const compactScreen=()=>innerWidth<=1536||matchMedia('(max-aspect-ratio: 1/1)').matches
 const useStream=()=>typeof webDelivery==='function'&&webDelivery()
@@ -29,10 +29,10 @@ function runMedia(v){
    clipBank.apply(v,v.dataset.src,actionPath(cell(v.dataset.src.split('/').pop().slice(0,3)))+'.mp4')
    return
   }
-  if(v.id==='robot'&&useStream()&&relay&&!prefers.matches){
+  if(v.id==='robot'&&relay&&v.dataset.fallback&&!prefers.matches){
    v.preload='auto'
    v.dataset.buffering='1'
-   v.src='assets/stream/relay.webm'
+   v.src=v.dataset.src
    const prepared=()=>{
     if(!v.dataset.buffering)return
     const seconds=v.buffered.length?v.buffered.end(0):0
@@ -46,7 +46,7 @@ function runMedia(v){
    for(const ev of events)v.addEventListener(ev,prepared)
    v.addEventListener('error',()=>{
     delete v.dataset.buffering
-    if(v.isConnected){v.src=v.dataset.src;robot()}
+    if(v.isConnected){v.src=v.dataset.fallback;robot()}
    },{once:true})
    return
   }
@@ -61,7 +61,7 @@ function runMedia(v){
     if(v.isConnected)robot()
    }
    v.addEventListener('loadeddata',()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    if(v.dataset.src.includes('relay-60-'))setTimeout(ready,110)
+    if(v.dataset.fallback)setTimeout(ready,110)
     else ready()
    })),{once:true})
    setTimeout(ready,850)
@@ -83,25 +83,12 @@ function loadAisle(){
  $('#aisle').innerHTML=aislePage()
  mountAisle()
 }
-function familyVideo(){
- const img=$('[data-family-img]'),c=cell(img.dataset.familyImg)
- let v=$('.familyArt video')
- if(!v){
-  v=document.createElement('video')
-  v.className='actionView';v.muted=v.loop=v.playsInline=v.disablePictureInPicture=true
-  v.tabIndex=-1;v.setAttribute('aria-hidden','true')
-  v.dataset.src=previewPath(c)+'.mp4'
-  img.src=useStream()?stillFor(c,'main'):actionPath(c)+'.jpg'
-  img.after(v)
- }
- return v
-}
 function activateMedia(id){
  if(!canShow()||!onStage.has(id))return
  if(id==='cover')return robot()
  if(id==='aisle')return loadAisle()
- if(id==='process'){$('#process').classList.add('inView');return}
- const v=id==='families'?familyVideo():id==='challenge'?$('#changeover'):$('#trailer')
+ if(id==='workcell'){$('#workcell').classList.add('inView');syncConceptPlayback();return}
+ const v=id==='challenge'?$('#changeover'):$('#trailer')
  runMedia(v)
 }
 function scheduleMedia(id,immediate=false){
@@ -111,13 +98,13 @@ function scheduleMedia(id,immediate=false){
   clearTimeout(queued);pendingMedia.delete(id)
  }
  if(!live){
-  if(id==='process')$('#process').classList.remove('inView')
+  if(id==='workcell'){$('#workcell').classList.remove('inView');syncConceptPlayback()}
   if(id==='aisle')aisleRefresh?.()
   if(id==='cover')robot()
-  if(id==='families'||id==='challenge'||id==='film')stopMedia($('#'+id+' video'),true)
+  if(id==='challenge'||id==='film')stopMedia($('#'+id+' video'),true)
   return
  }
- if(immediate||id==='cover'||id==='process'){activateMedia(id);return}
+ if(immediate||id==='cover'||id==='workcell'){activateMedia(id);return}
  // A quick pass on the way to a different chapter should not start a movie.
  const delay=id==='aisle'?68:95
  pendingMedia.set(id,setTimeout(()=>{
@@ -130,12 +117,12 @@ function scheduleMedia(id,immediate=false){
  },delay))
 }
 function syncMedia(){
- for(const id of ['cover','challenge','families','film','aisle','process'])scheduleMedia(id)
+ for(const id of ['cover','challenge','film','aisle','workcell'])scheduleMedia(id)
  aisleRefresh?.()
 }
 function watchMedia(){
  onStage.clear()
- const watched=['cover','challenge','families','film','process','aisle']
+ const watched=['cover','challenge','film','workcell','aisle']
  const obs=new IntersectionObserver(entries=>{
   for(const e of entries){
    const id=e.target.closest('section').id,seen=e.isIntersecting&&e.intersectionRatio>=limitFor(id)
@@ -143,7 +130,7 @@ function watchMedia(){
    if(seen)onStage.add(id);else onStage.delete(id)
    scheduleMedia(id)
   }
- },{threshold:[0,.13,.24,.25]})
+ },{threshold:[0,.08,.13,.25]})
  for(const id of watched){const node=panelFor(id);if(node)obs.observe(node)}
  return obs
 }
@@ -151,7 +138,7 @@ function demandRoute(id,instant){
  if(!canShow()){syncMedia();return}
  if(!instant)return
  // Direct links must be usable before the first observer callback.
- for(const k of ['cover','challenge','film','families','aisle','process']){
+ for(const k of ['cover','challenge','film','aisle','workcell']){
   const n=panelFor(k)
   if(!n)continue
   const r=n.getBoundingClientRect()

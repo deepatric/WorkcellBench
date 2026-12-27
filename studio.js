@@ -2,14 +2,14 @@
 function relayCover(){
  const stage=document.documentElement.dataset.opening==='live'
  const quality=innerWidth<=680?'mobile':compactScreen()?'compact':'wide'
- const src=stage?'assets/english/relay-60-'+quality:compactScreen()?'assets/english/relay-light':'assets/relay'
+ const src=stage?'handoff-120-'+quality:compactScreen()?'assets/english/relay-light':'assets/relay'
  return `<div class="handoff">
    <div class="relayIntro" lang="en">
-    <h1><img class="titleMark" src="assets/brand/mark.svg" alt=""><span class="titleWord">WorkcellBench</span></h1>
+    <h1><img class="titleMark" src="${markPath()}" alt=""><span class="titleWord">WorkcellBench</span></h1>
     <p>Robot productivity in dynamic workcells.</p>
    </div>
    <div class="bridge">
-    <video id="robot" aria-label="Two PiPER arms pass a workpiece left to right, then right to left." data-src="${src}.webm" data-poster="${stage||compactScreen()?src+'.webp':src+'-still.png'}" preload="none" playsinline muted loop disablepictureinpicture></video>
+    <video id="robot" aria-label="Two PiPER arms pass a workpiece left to right, then right to left." data-src="${src}.webm" data-fallback="assets/english/relay-60-${quality}.webm" data-poster="${stage||compactScreen()?src+'.webp':src+'-still.png'}" preload="none" playsinline muted loop disablepictureinpicture></video>
    </div>
    <div class="relayFoot">
     <div class="entryLinks">${jump('aisle','Walk the aisle','go')}${jump('factory','Factory floor','box')}</div>
@@ -72,7 +72,7 @@ function infoCard(c){
  const d=local(c)
  return `<div class="infoTitle"><small>${c.id} / ${groupName(c)}</small>${tool('clear','Overview','cross')}</div>
   <h2>${d.title}</h2>
-  <a class="infoClip" href="#poster/${c.id}" aria-label="View poster"><video muted loop playsinline autoplay disablepictureinpicture ${useStream()?'preload="auto"':`src="${actionPath(c)}.mp4"`} poster="${useStream()?stillFor(c,'main'):actionPath(c)+'.jpg'}"></video>${ic('go',20)}</a>
+  <a class="infoClip" href="#poster/${c.id}" aria-label="View poster"><video muted loop playsinline autoplay disablepictureinpicture ${useStream()?'preload="auto"':`src="${tourClip(c)}"`} poster="${useStream()?stillFor(c,'main'):actionPath(c)+'.jpg'}"></video>${ic('go',20)}</a>
   <div class="infoMetric"><small>Evaluation target</small><b>${d.unit}</b></div>
   <p>${d.criterion}</p>
   <div class="infoButtons">${jump('poster/'+c.id,'Open poster','go','primary')}${tool('previous','Previous cell','left')}${tool('next','Next cell','right')}</div>`
@@ -134,7 +134,7 @@ function mountFactory(){
   hall.classList.toggle('selected',!!current)
   info.hidden=!current
   info.innerHTML=current?infoCard(current):''
-  if(current&&useStream())clipBank.apply($('.infoClip video',info),clipBank.main(current.id),actionPath(current)+'.mp4')
+  if(current&&useStream())clipBank.apply($('.infoClip video',info),clipBank.main(current.id),tourClip(current))
   if(current){
    const [x,y,w]=map[current.id]
    stage.style.setProperty('--aimX',100*x+'%')
@@ -246,3 +246,5 @@ function mountFactory(){
  })
  factoryResize.observe(view)
 }
+
+function tourClip(c){return familyExamples.some(([id])=>id===c.id)?actionPath(c)+'.mp4':clipBank.main(c.id)}

@@ -1,0 +1,277 @@
+/* Desktop guides from the review image. Offset the rails optically to the right
+   to account for the asymmetric side insets in the reference. */
+@media(min-width:1121px){
+ html[data-skin]{
+  --start:9.55vw;
+  --end:7.95vw;
+  --text:clamp(16px,1.06vw,23px);
+  --small:clamp(13px,.87vw,18px);
+  --label:clamp(11px,.735vw,16px);
+  --h2:clamp(36px,min(3.14vw,6.25svh),78px);
+ }
+ body>header,body>header.frost,body #menu{padding-inline:var(--start) var(--end)}
+ #home>section.wrap:is(#overview,#workcell,#challenge,#metrics,#models,#citation),body #other.wrap{
+   margin-inline:var(--start) var(--end)
+ }
+ body>header nav a,body .link,body .primary{font-size:clamp(14px,.94vw,19px)}
+ body>header .brand,body #menu .brand,body footer .brand{font-size:clamp(17px,1.23vw,25px)}
+ body #menu .chapterGrid{max-width:none}
+ #home .handoff .bridge video{width:min(98vw,184svh);mask-image:linear-gradient(90deg,transparent,#000 7% 93%,transparent)}
+}
+/* Chapter 02. One live representative per category, on the same rails as the header. */
+#home #overview{
+ display:grid;align-items:center;align-content:center;justify-items:stretch;
+ grid-template-columns:minmax(0,32fr) minmax(0,63fr);
+ column-gap:4vw;max-width:none;text-align:left;
+}
+#overview .scopeSide{align-self:stretch;display:grid;grid-template-rows:auto 1fr}
+#home #overview .chapterMark{margin:0 0 clamp(14px,2.8svh,42px)}
+#overview .scopeLine{display:grid;align-self:center;justify-items:start}
+#overview .scopeLine a{
+ display:flex;align-items:center;gap:.46em;font-weight:660;
+ font-size:clamp(22px,min(2.36vw,4.32svh),54px);line-height:1.24;
+ letter-spacing:-.036em;color:var(--muted);padding:.21em 0;min-height:41px;
+}
+#overview .scopeLine a[aria-current]{color:var(--ink)}
+#overview .scopeLine a svg{width:.65em;height:.65em;color:var(--glow);opacity:0;transform:translate(-.16em,.12em)}
+#overview .scopeLine a[aria-current] svg{opacity:1;transform:none}
+#overview .scopePreview{display:block;min-width:0}
+#overview .scopePreview video{
+ display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;
+ background:var(--surface);box-shadow:0 12px 28px -16px #0a234978;
+}
+#overview .scopeCaption{display:flex;justify-content:space-between;align-items:center;gap:1.8vw;padding-top:clamp(13px,2svh,25px)}
+#overview .scopeCaption p{margin:0;font-size:var(--text);line-height:1.54;max-width:41ch;min-height:3.08em;color:var(--pale);text-wrap:pretty}
+#overview .scopeCaption .link{white-space:nowrap;color:var(--ink)}
+#overview .scopeCaption .link svg{color:var(--glow)}
+#overview .scopePreview:is(:hover,:focus-visible) .link{color:var(--glow)}
+@media(prefers-reduced-motion:no-preference){
+ #overview .scopeLine a,#overview .scopeLine a svg{transition:opacity .17s,transform .17s,color .17s}
+}
+@media(max-width:1000px) and (min-height:521px){
+ #home #overview{column-gap:3vw;grid-template-columns:minmax(0,31fr) minmax(0,66fr)}
+ #overview .scopeCaption{align-items:flex-start;flex-direction:column;gap:.65em}
+ #overview .scopeCaption p{max-width:none}
+}
+@media(max-width:760px) and (min-height:521px),(max-width:1000px) and (orientation:portrait){
+ #home #overview{grid-template-columns:minmax(0,1fr);row-gap:clamp(22px,3.3svh,37px)}
+ #overview .scopeLine{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:3.2vw;justify-items:stretch}
+ #overview .scopeLine a{border-bottom:1px solid var(--line);font-size:clamp(16px,2.8vw,22px);min-height:clamp(44px,5.4svh,62px)}
+ #overview .scopeLine a[aria-current]{border-color:var(--glow)}
+ #overview .scopeLine a svg{width:.86em;height:.86em}
+}
+@media(max-width:585px){
+ #home #overview{grid-template-columns:minmax(0,1fr);row-gap:clamp(17px,3svh,30px)}
+ #overview .scopeLine{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4vw}
+ #overview .scopeCaption{align-items:flex-start;flex-direction:column;gap:.72em}
+ #overview .scopeCaption p{font-size:14px;max-width:none}
+}
+@media(min-width:586px) and (max-height:520px) and (orientation:landscape){
+ #home #overview{grid-template-columns:minmax(0,36fr) minmax(0,64fr);column-gap:3vw}
+ #home #overview .chapterMark{margin-bottom:9px}
+ #overview .scopeLine a{font-size:clamp(16px,2.3vw,22px);padding:.13em 0;min-height:clamp(28px,8.1svh,38px)}
+ #overview .scopeCaption{gap:7px;padding-top:10px}
+ #overview .scopeCaption p{font-size:13px}
+ #overview .scopeCaption .link{font-size:11px;gap:.4em}
+}
+#home #metrics{display:grid;grid-template-columns:minmax(0,.81fr) minmax(0,1.19fr);align-content:center;align-items:center;gap:6vw;min-height:calc(100svh - var(--head));padding:6.6svh 0}
+#home #metrics #example{display:block;margin:0;min-width:0;scroll-margin-top:var(--head)}
+#home #metrics #example .selectCase{gap:1.8vw;margin-bottom:clamp(18px,3.4svh,40px)}
+#home #metrics #example .selectCase button{font-size:clamp(17px,1.32vw,30px)}
+#metrics .productivityCopy p{max-width:38ch;margin-top:1.2em}
+#metrics .demoBrief{margin-top:2.45em}
+#home #metrics .demoBrief .kicker{font-size:var(--label);color:var(--pale);letter-spacing:.055em;line-height:1.55;display:inline-flex;align-items:center;gap:.7em}
+#home #metrics .demoBrief .kicker svg,#home #metrics .demoBrief .kicker:hover{color:var(--glow)}
+#home #metrics .demoBrief .definition{font-size:var(--text);margin-top:.65em;border:0;padding:0;text-wrap:pretty;line-height:1.56;width:min(100%,39ch)}
+#home #metrics #rates{padding:clamp(20px,2vw,54px)}
+#metrics #rates .runHead,#metrics #rates .factor,#metrics #rates .changeOrder{font-size:clamp(14px,.98vw,20px)}
+#metrics #rates .process li:lang(en){font-size:clamp(10px,.79vw,17px)}
+#metrics #rates .runLane{margin:clamp(22px,3.2svh,44px) 0}
+#metrics #rates .factor{padding:1.2em 0 .84em}
+#home #metrics #rates .outcome strong{font-size:clamp(25px,2.2vw,50px)}
+#home #models{padding:10svh 0}
+#home #citation{padding:7svh 0 0}
+#home #citation footer{margin-top:10svh}
+@media(max-width:1120px){
+ #home #metrics{gap:3vw;grid-template-columns:minmax(0,.71fr) minmax(0,1fr)}
+ #home #metrics #rates{padding:17px}
+ #home #metrics .runCaption{gap:6px}
+ #home #metrics #rates .process{gap:3px}
+ #metrics #rates .process li:lang(en){font-size:10px}
+}
+@media(max-width:1000px){
+ #home #metrics{grid-template-columns:100%;align-content:center;gap:5svh}
+ #home #metrics .demoBrief{margin-top:1.25em}
+ #home #metrics .productivityCopy p,#home #metrics .demoBrief .definition{max-width:64ch;width:auto}
+ #home #metrics .productivityCopy p{margin-top:.75em}
+ #home #metrics .productivityCopy h2 br{display:initial}
+ #home #metrics #example .selectCase button{flex-direction:row;gap:.5em}
+}
+@media(max-width:760px){
+ #home #metrics{gap:25px}
+ #home #metrics .productivityCopy p{font-size:14px}
+ #home #metrics #example .selectCase button{font-size:clamp(15px,4.5vw,21px);flex-direction:column-reverse;gap:.2em}
+ #home #metrics .demoBrief{margin-top:1.05em}
+ #home #metrics .demoBrief .definition{font-size:14px;margin-top:.3em}
+ #home #metrics #rates{padding:14px 12px}
+ #home #metrics #rates .runLane{margin:1.1em 0}
+ #home #metrics #rates .outcome strong{font-size:20px}
+ #home #metrics #rates .factor{padding:.82em 0 .7em}
+ #metrics #rates .runHead,#metrics #rates .factor,#metrics #rates .changeOrder{font-size:13px}
+}
+@media(max-height:520px) and (orientation:landscape){
+}
+/* Compact laptop, tablet and phone layouts keep one example together. */
+@media(max-width:1000px) and (min-width:761px) and (max-height:960px){
+ #home #metrics{grid-template-columns:minmax(0,.7fr) minmax(0,1fr);gap:3vw}
+ #home #metrics .productivityCopy h2{font-size:clamp(24px,3.28vw,32px)}
+ #home #metrics .demoBrief .kicker{letter-spacing:.02em}
+ #home #metrics #example .selectCase button{font-size:16px}
+ #home #metrics .productivityCopy p,#home #metrics .demoBrief .definition{font-size:14px}
+ #home #metrics #rates .process{display:grid;grid-template-columns:repeat(3,1fr)}
+ #home #metrics #rates .process li{min-height:28px;padding:5px 0}
+ #home #metrics #rates .runCaption{font-size:11px;flex-wrap:wrap}
+ #home #metrics #rates .runLane{margin:1.1em 0}
+ #home #metrics #rates .outcome strong{font-size:21px}
+}
+@media(min-width:680px) and (max-width:900px) and (min-height:521px){
+ #home #challenge{max-width:min(66svh,86vw);gap:16px;padding-block:4svh}
+ #home #challenge .changeoverPicture{aspect-ratio:1.91}
+ #home #challenge .cableCopy p{font-size:14px;line-height:1.44}
+ #home #challenge #stopChart{font-size:13px}
+}
+@media(max-width:760px) and (max-height:800px) and (orientation:portrait){
+ #home #metrics,#home #challenge{padding-block:4svh;gap:16px}
+ #home #metrics h2,#home #challenge h2{font-size:clamp(25px,7vw,32px)}
+ #home #metrics .overline,#home #challenge .overline{margin-bottom:9px}
+ #home #challenge .cableCopy p,#home #metrics .productivityCopy p{font-size:14px;line-height:1.4;margin-top:.64em}
+ #home #challenge .changeoverPicture{width:min(100%,47svh);margin-inline:auto}
+ #home #challenge figcaption{margin-top:.5em}
+ #home #metrics .demoBrief{margin-top:1em}
+ #home #metrics .demoBrief .kicker{font-size:11px;letter-spacing:.04em}
+ #home #metrics .demoBrief .definition{display:none}
+ #home #metrics #example .selectCase{margin-bottom:12px}
+ #home #metrics #example .selectCase button{gap:.32em;flex-direction:row;font-size:15px;align-items:center}
+ #home #metrics #example .selectCase button small{display:none}
+ #home #metrics #rates .runLane{margin:12px 0}
+ #home #metrics #rates .factor{padding:.6em 0}
+ #home #metrics #rates .outcome{margin-top:4px}
+ #home #metrics #rates .process li{min-height:25px;padding:5px 0}
+ #home #challenge .stopRow{min-height:3.2em}
+ #home #challenge .stopLabels{min-height:2.3em}
+}
+@media(max-width:370px) and (max-height:690px){
+ #home #challenge,#home #metrics{padding-block:3svh;gap:12px}
+ #home #challenge .cableCopy p{font-size:13px}
+ #home #challenge .changeoverPicture{width:min(100%,43svh)}
+ #home #challenge figcaption{font-size:11px}
+ #home #metrics #rates{padding:10px}
+ #home #metrics #rates .runCaption{font-size:10.8px}
+}
+@media(min-width:620px) and (max-height:520px) and (orientation:landscape){
+ #home #challenge{display:grid;grid-template-areas:"picture narrative" "picture chart";grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto auto;gap:6px 3vw;padding-block:6svh;max-width:none}
+ #home #challenge figcaption span,#home #challenge .overline,#home #metrics .overline{display:none}
+ #home #challenge h2,#home #metrics .productivityCopy h2{font-size:clamp(20px,2.8vw,30px)}
+ #home #challenge .cableCopy p,#home #metrics .productivityCopy p,#home #metrics .demoBrief .definition{font-size:13px;line-height:1.35;margin-top:.5em}
+ #home #challenge #stopChart{font-size:11px}
+ #home #challenge .stopRow{min-height:3.2em}
+ #home #challenge .stopLabels{min-height:2.25em}
+ #home #challenge .cableLinks button{padding:.25em 0;min-height:30px;font-size:12px}
+ #home #challenge .timeKey{margin:0;min-height:2.7em}
+ #home #metrics{grid-template-columns:minmax(0,.72fr) minmax(0,1.24fr);gap:3vw;padding-block:4svh}
+ #home #metrics #example .selectCase{margin-bottom:8px}
+ #home #metrics #example .selectCase button{font-size:14px;gap:.4em;flex-direction:row}
+ #home #metrics #example .selectCase button small{display:none}
+ #home #metrics #rates{padding:11px 13px}
+ #home #metrics #rates .runHead,#home #metrics #rates .factor,#home #metrics #rates .changeOrder{font-size:12px}
+ #home #metrics #rates .runLane{margin:7px 0}
+ #home #metrics #rates .outcome{margin-top:1px}
+ #home #metrics #rates .process{display:flex}
+ #home #metrics #rates .process li{min-height:24px;font-size:9px;padding-block:4px}
+ #home #metrics #rates .runCaption{font-size:11px}
+ #home #metrics #rates .outcome strong{font-size:17px}
+ #home #metrics #rates .factor{padding:.5em 0}
+}
+/* A short, independent manuscript section. No links point at unreleased work. */
+#home #research{
+ width:var(--width);max-width:none;min-height:0;display:grid;align-content:center;justify-items:center;
+ margin-inline:auto;padding:clamp(52px,9svh,134px) 0 clamp(28px,5.1svh,74px)
+}
+#research .paperStub{position:relative;width:100%;text-align:center;isolation:isolate;padding:0}
+#research .paperStub:before{
+ content:"";position:absolute;inset:-12% 0 -15%;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse 48% 64% at 50% 46%,color-mix(in srgb,var(--mist) 40%,transparent),transparent)
+}
+#home .paperStub .overline{margin:0 0 clamp(12px,1.9svh,20px);justify-content:center}
+#home .paperStub h2{font-size:clamp(36px,min(3.56vw,6.5svh),80px);font-weight:750;letter-spacing:-.052em;line-height:1.14}
+#home .paperStub .paperByline{margin:.85em 0 0;color:var(--muted);font-size:var(--small);letter-spacing:.006em}
+#home .paperStub .abstractPreview{max-width:67ch;margin:1.3em auto;font-size:var(--text);line-height:1.58;text-wrap:balance}
+#research .paperLinks{
+ display:flex;align-items:center;justify-content:center;gap:clamp(18px,2.5vw,54px);
+ list-style:none;padding:0;margin:clamp(20px,3.3svh,40px) auto 0;font-size:var(--small)
+}
+#research .paperLinks li{display:inline-flex;align-items:center;gap:.58em;color:var(--ink);font-weight:620}
+#research .paperLinks svg{width:1.24em;height:1.24em;color:var(--pale)}
+#home #overview,#home #challenge,#home #metrics{min-height:0;padding-block:clamp(33px,5.6svh,88px)}
+#home #models,#home #citation{min-height:0;padding-top:clamp(38px,6.7svh,90px)}
+#home #models{padding-bottom:clamp(20px,3.7svh,55px)}
+#home #citation footer{margin-top:clamp(45px,6svh,100px)}
+#home #metrics{padding-bottom:clamp(36px,6svh,90px)}
+#home #challenge:has(#scrapText:not([hidden])){padding-bottom:clamp(70px,9svh,107px)}
+@media(min-width:1121px){
+ #home #research{margin-inline:var(--start) var(--end)}
+}
+@media(max-width:760px){
+ #home #research{padding:clamp(45px,7svh,66px) 0 4svh}
+ #home #research .paperStub h2{font-size:clamp(28px,8.35vw,38px)}
+ #home #research .abstractPreview{font-size:14px;line-height:1.53;text-wrap:pretty;margin:1.08em auto}
+ #home #research .paperLinks{font-size:12px}
+ #home #overview,#home #challenge,#home #metrics{padding-block:clamp(26px,4.3svh,49px)}
+ #home #challenge:has(#scrapText:not([hidden])){padding-bottom:4.3svh}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #home #research{padding-block:30px}
+ #home #overview,#home #challenge,#home #metrics{padding-block:5.7svh}
+ #home #research .abstractPreview{font-size:14px}
+}
+/* Section identifiers stay with the content, never in a separate index. */
+#home .chapterMark.overline{
+ display:flex;align-items:center;gap:.75em;font-weight:600;line-height:1.5;
+ color:var(--pale);font-size:clamp(12px,.83vw,18px);letter-spacing:.087em
+}
+#home .overline.chapterMark:before{display:none}
+#home .chapterMark>span{
+ display:inline-flex;align-items:center;gap:.78em;
+ color:var(--glow);letter-spacing:.055em;font-size:1.09em;font-weight:690
+}
+#home .chapterMark>span:after{content:"";width:1.9em;height:1px;background:var(--glow);opacity:.8}
+#home #metrics{padding-top:clamp(28px,5.2svh,78px);padding-bottom:clamp(20px,3.8svh,67px)}
+#home #challenge{padding-top:clamp(22px,4.3svh,70px)}
+#home #challenge .cableCopy .overline{display:none}
+#home #aisle #aisleTour .walkHead .chapterMark{margin:0;line-height:1.24;color:var(--ink);justify-self:start}
+#home #models .rankingIntro{display:flex;align-items:center;justify-content:space-between;gap:22px}
+#home #models .rankingIntro .deck{margin-bottom:0}
+#home #models .rankingIntro .primary{flex-shrink:0}
+#home #models .rankingIntro .overline,#home #citation .overline{margin-bottom:1em}
+
+@media(max-width:760px){
+ #home .chapterMark.overline{letter-spacing:.055em;font-size:11px;gap:.6em}
+ #home .chapterMark>span{gap:.56em}
+ #home .chapterMark>span:after{width:1.1em}
+ #home #models .rankingIntro{align-items:flex-start;flex-direction:column}
+ #home #aisle #aisleTour .walkHead .chapterMark{font-size:10.5px;white-space:nowrap;letter-spacing:.03em;gap:.32em}
+ #home #aisle .walkHead .chapterMark>span:after{display:none}
+ #home #aisle #aisleTour .walkHead .chapterMark>span{gap:0}
+}
+@media(max-width:400px){
+ #home #aisle #aisleTour .walkHead .chapterMark{flex-direction:column;align-items:flex-start;font-size:10px}
+ #home #aisle #aisleTour .walkHead .walkAll{font-size:10px}
+}
+@media(max-width:1180px) and (max-height:520px) and (orientation:landscape){
+ #home .chapterMark.overline{font-size:10px;letter-spacing:.035em;margin-bottom:7px}
+ #home #metrics{padding-block:4.8svh}
+}
+/* Avoid showing the next chapter's two floating labels at this anchor. */
+@media(min-width:981px) and (min-height:521px){
+ #home #overview{min-height:calc(89svh - var(--head))}
+}

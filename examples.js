@@ -2,34 +2,30 @@
 // not scores from a pair of models.
 const examples={
  dock:{id:'B05',title:'Sequence',minutes:3,n:6,unit:'accepted',
-  prompt:'Both runs include the same six steps. Which port test checks the finished dock?',
-  rule:'Inspect the port after tightening both screws. An earlier test checks an unfinished assembly.',
-  labels:['Test after tightening','Test before tightening'],result:'B tests the port too early. The finished dock reaches the output tray without a valid inspection.',
-  fix:'Test B after tightening',fixed:'The same six steps now include a valid final inspection. Both docks pass.'},
+  rule:'Test the port after tightening both screws.',
+  labels:['Test after tightening','Test before tightening'],result:'B tests the port before the dock is complete.',
+  fix:'Move the test after both screws',fixed:'Both docks now pass inspection.'},
  clip:{id:'B03',title:'Stability',minutes:5,n:10,unit:'secured',
-  prompt:'Both runs place ten cable ends into clips. How many stay in place when the grippers open?',
-  rule:'Each end must stay in a separate clip after release. The full order requires all ten.',
-  labels:['All ten stay clipped','Three spring free'],result:'Three cables spring free in B. Seven remain secure and three still need attention.',
-  fix:'Secure all ten in B',fixed:'All ten ends stay in place after release. Both orders pass.'},
+  rule:'Each cable must stay in its own clip after release.',
+  labels:['All ten stay clipped','Three spring free'],result:'Only seven cable ends stay secure in B.',
+  fix:'Secure all ten in B',fixed:'Both orders now pass.'},
  sort:{id:'C01',title:'Sorting',minutes:1,n:10,unit:'net score',
-  prompt:'Ten parcels reach a basket in each run. Did every parcel reach the right basket?',
-  rule:'Each correct delivery earns one point. A misroute costs one point. Divide the total by the number of parcels released.',
-  labels:['Ten correct','Nine correct, one misrouted'],result:'B sends a bottle to the clothing basket. Nine correct deliveries and one error give a net score of (9 − 1) / 10 = 0.80.',
-  fix:'Route the bottle correctly',fixed:'All ten parcels reach their assigned baskets. Both runs score 1.00.'}
+  rule:'Each correct delivery earns a point. Each misroute costs one.',
+  labels:['Ten correct','One misrouted'],result:'B scores (9 − 1) / 10 = 0.80.',
+  fix:'Correct the misroute',fixed:'All ten parcels reach the right basket.'}
 }
 function compareOperations(){
  return `<div class="selectCase" role="group" aria-label="Compare production outcomes">${Object.entries(examples).map(([key,x])=>`<button data-case="${key}" aria-pressed="${exampleKey===key}"><span>${x.title}</span><small>${x.id}</small></button>`).join('')}</div>
- <div class="demoBrief">${caseBrief()}</div><div id="rates" aria-live="polite">${rates()}</div>`
+ <div id="rates" aria-live="polite">${rates()}</div>`
 }
 function caseBrief(){
  const x=examples[exampleKey],c=cell(x.id)
  return `<a class="kicker" href="#poster/${c.id}">Illustration · ${c.id} ${local(c).title} ${ic('go',15)}</a>
- <h3>Same actions. <br>Same time.<br><span>Same output?</span></h3>
- <p>${x.prompt}</p><div class="definition">${x.rule}</div>`
+ <div class="definition">${x.rule}</div>`
 }
 function updateExample(){
  $$('[data-case]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.case===exampleKey)))
- $('#example .demoBrief').innerHTML=caseBrief()
+ $('#metrics .demoBrief').innerHTML=caseBrief()
  $('#rates').innerHTML=rates()
 }
 function casePicture(pass,x){

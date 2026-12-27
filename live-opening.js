@@ -10,15 +10,23 @@ function startOpening(){
  const word=$('.titleWord'),sign=$('.titleMark'),subline=$('.relayIntro p'),bridge=$('.bridge'),links=$('.relayFoot')
  const abort=new AbortController()
  const on=(el,ev,f,opt={})=>el.addEventListener(ev,f,{...opt,signal:abort.signal})
- const portrait=innerWidth/innerHeight<.88,ratio=portrait?.75:16/9
+ const aspect=innerWidth/innerHeight,portrait=aspect<1.12,phone=aspect<.62
+ const ratio=phone?6/13:portrait?.75:16/9
  const stage=document.documentElement.dataset.opening==='live'
- // Keyframes use the exact frame numbers of the silent source. Only the
- // workcell imagery comes from the media stream. All text and timing are live.
+ // The silent masters carry 2,136 frames over 17.8 seconds. Use the
+ // actual media clock, so a 60 Hz display still lands on the same pose.
+ const frameMS=1000/120
+ const camera={belts:864,grid:1052,close:1630,turn:1782,mark:2050}
  const cues=stage
-  ?{length:1068,belts:432,grid:526,last:824,zoom:955,second:3420,exit:2710,close:6570,pulse:3000}
-  :{length:1035,belts:623.4,grid:717,last:807.6,zoom:921.6,second:5290,exit:4450,close:9730,pulse:4780}
+  ?{second:3420,exit:2710,close:6570,pulse:3000}
+  :{second:5290,exit:4450,close:9730,pulse:4780}
  const streaming=stage&&useStream()
- const file=streaming?'assets/stream/'+(portrait?'portrait':'stage')+'.mp4?v=2':'assets/english/'+(stage?'stage-':'flow-')+(portrait?'portrait':compactScreen()?'compact':'wide')+'.mp4'
+ const white=document.documentElement.dataset.skin==='white'
+ const sigil=white?'mark-ink.svg':'assets/brand/mark.svg'
+ // Every master uses the same camera clock and a fresh transparent PiPER
+ // render composited onto its own backdrop. Play just one decoder.
+ const file=white?(phone?'arrival-white-phone.mp4':portrait?'arrival-white-portrait.mp4':'arrival-white.mp4')
+                 :(phone?'arrival-steel-phone.mp4':portrait?'arrival-steel-portrait.mp4':'arrival-steel.mp4')
  const punctuate=text=>stage?text.replace(/\./g,'<span class="period">.</span>'):text
  const pair=(a,b)=>`<span class="liveCut"><b>${punctuate(a)}</b></span> <span class="liveCut"><b>${punctuate(b)}</b></span>`
  const layer=document.createElement('div')
@@ -26,19 +34,19 @@ function startOpening(){
  layer.innerHTML=`
   <div class="liveQuestion">${pair('How much can two arms','deliver in 20 minutes<em>?</em>')}</div>
   <div class="livePlate">
-   <div class="liveProjection"><video muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Sixteen industrial workcells merge into four views, then one. The two arms form the WorkcellBench mark."></video></div>
-   <div class="liveTint"></div>
-   <div class="liveStatement">
-    <strong>${pair('Long runs.','Changing conditions.')}</strong>
-    <p>${pair('Two robot arms work together across','a range of industrial workcells.')}</p>
+   <div class="liveProjection ${portrait?'upright':'wide'}">
+    <video muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Sixteen industrial workcells merge into four views, then one. The two arms form the WorkcellBench mark."></video>
+    <img class="arrivalSeal" src="${sigil}" alt="">
    </div>
    <div class="liveStatement">
-    <strong>${pair('From actions','to products.')}</strong>
-    <p>${pair('We measure productivity by how much','work passes inspection per unit of time.')}</p>
+    <strong>${pair('Workcells','in motion.')}</strong>
+   </div>
+   <div class="liveStatement">
+    <strong>${pair('Six task','families.')}</strong>
    </div>
    <div class="livePulse" aria-hidden="true"><i></i><b></b></div>
   </div>
-  <img class="liveMark" src="assets/brand/mark.svg" alt="" hidden>`
+  <img class="liveMark" src="${sigil}" alt="" hidden>`
  if(stage){
   const skip=document.createElement('button')
   skip.type='button'
@@ -59,7 +67,7 @@ function startOpening(){
  const questions=$$('.liveQuestion b',layer),statements=$$('.liveStatement',layer)
  const intro=[],timeline=[],landing=[]
  const ease='cubic-bezier(.2,.76,.22,1)',smooth='cubic-bezier(.33333,0,.66667,1)'
- let camera=null,preload=0,stall=0,startY=null,done=false,launched=false,armed=false
+ let preload=0,stall=0,startY=null,done=false,launched=false,armed=false
  let composed=false,asked=false,readyTimer=0
  film.muted=true
  function motion(group,element,frames,duration,delay=0,easing=ease){
@@ -133,10 +141,10 @@ function startOpening(){
  on(window,'scroll',()=>{if(scrollY>24)finish()},{passive:true})
  on(prefers,'change',()=>{if(prefers.matches)finish()})
 
- // Offload text positions and the camera to browser animation tracks. Only
+ // Offload text positions and the logo handoff to the compositor. Only
  // transport events (seek, stall, tab visibility) need to resync the clock.
  function syncFilm(){
-  if(layer.dataset.phase!=='film'||done)return
+  if(layer.dataset.phase!=='film'||done||switching)return
   const t=film.currentTime*1000
   const running=!document.hidden&&!film.paused&&!film.seeking&&film.readyState>=3
   for(const animation of timeline){
@@ -147,32 +155,37 @@ function startOpening(){
    else if(!active&&animation.playState==='running')animation.pause()
   }
  }
- function size(){
-  if(layer.dataset.phase==='landing'){finish();return}
-  const width=layer.clientWidth,height=layer.clientHeight
-  if(!width||!height)return
-  const fit=Math.min(width,height*ratio)
-  projection.style.aspectRatio=String(ratio);projection.style.width=fit+'px'
-  projection.dataset.edges=fit/ratio<height-1?'horizontal':fit<width-1?'vertical':'none'
-  if(camera){camera.cancel();timeline.splice(timeline.indexOf(camera),1);camera=null}
-  const fixed=!portrait&&width/height>=1.32&&width/height<=2.08
-  const start=fixed?1:Math.max(1,height*ratio/fit)
-  const end=stage||portrait||fixed?1:Math.min(1.48,Math.max(width,height*ratio)/fit)
-  if(start!==1||end!==1){
-   const key=(frame,k)=>({offset:frame/cues.length,transform:'scale('+k+')',easing:smooth})
-   camera=motion(timeline,projection,[key(0,start),key(cues.belts,start),key(cues.grid,1),key(cues.last,1),key(cues.zoom,end),key(cues.length,end)],cues.length*1000/60,0,'linear')
-   syncFilm()
-  }
+ // Frame the entire cell from edge to edge. Preserve the physical camera's
+ // aspect ratio and the exact final mark position through viewport resizes.
+ projection.style.setProperty('--aspect',ratio)
+ // Pan just enough to reach the top and bottom edges at 16:10 and 3:4.
+ // Return to the physical camera before the robot bases enter the frame.
+ let lens
+ function lensKeys(){
+  const fit=ratio*plate.clientHeight/Math.max(1,plate.clientWidth)
+  const framing=available=>Math.max(1,Math.min(1.29,fit/available))
+  const beltView=framing(phone?1:portrait?.918:.934)
+  const gridView=framing(phone?1:portrait?.738:1)
+  const key=(zoom,frame)=>({transform:'scale('+zoom+')',offset:frame/camera.turn,easing:smooth})
+  return [key(beltView,0),key(beltView,camera.belts),key(gridView,camera.grid),key(gridView,camera.close),key(1,camera.turn)]
  }
- size();on(window,'resize',size)
+ on(window,'resize',()=>{
+  if(layer.dataset.phase==='landing')finish()
+  else lens?.effect.setKeyframes(lensKeys())
+ })
  const fromBelow={opacity:0,transform:'translateY(104%)'},atRest={opacity:1,transform:'translateY(0)'},above={opacity:0,transform:'translateY(-104%)'}
  function compose(){
   if(composed||done)return
   composed=true
+  lens=motion(timeline,film,lensKeys(),camera.turn*frameMS,0,'linear')
+  // The vector mark resolves over the physical silhouette before the film
+  // fades. No backdrop filter or independently timed footage can drift.
+  const markAt=camera.mark*frameMS
+  motion(timeline,$('.arrivalSeal',projection),[{opacity:0},{opacity:1}],410,markAt,smooth)
+  motion(timeline,film,[{opacity:1},{opacity:0}],380,markAt+288,smooth)
   if(!stage)motion(timeline,plate,[{opacity:0},{opacity:1}],310,0,smooth).onfinish=()=>{
    if(!done&&layer.dataset.phase==='film')arms.pause()
   }
-  motion(timeline,$('.liveTint',layer),[{opacity:1},{opacity:0}],(cues.grid-cues.belts)*1000/60,cues.belts*1000/60,smooth)
   if(!stage)for(const [index,el] of questions.entries())motion(timeline,el,[atRest,above],285,index*65,smooth)
   for(const [index,statement] of statements.entries()){
    // In V3 move two whole lines per statement. A word crossing a clip
@@ -212,9 +225,65 @@ function startOpening(){
    {opacity:0,transform:'rotate(-45deg) scale(.05)'},{opacity:1,offset:.43,transform:'rotate(45deg) scale(1)'},{opacity:0,transform:'rotate(135deg) scale(.1)'}
   ],stage?602:580,cues.pulse+20,smooth)
  }
- function guard(){
+ // A busy decoder or a suspended tab can deliver a waiting event and its
+ // recovery far apart. Keep playing while the media clock still advances.
+ let retriedAt=-1,recovering=false,switching=false,heldFrame=null
+ let lastWait=-1,waitCost=0,underruns=0
+ function reduceDecodeLoad(){
+  if(recovering||done||document.hidden||film.currentTime>film.duration-1.5)return false
+  const resume=film.currentTime
+  if(film.readyState<2||!film.videoWidth)return false
+  // Keep this exact frame visible while seeking the lower-rate copy.
+  const still=document.createElement('canvas')
+  still.width=film.videoWidth;still.height=film.videoHeight
+  const painter=still.getContext('2d')
+  if(!painter)return false
+  painter.drawImage(film,0,0)
+  still.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
+  still.setAttribute('aria-hidden','true')
+  film.after(still);heldFrame=still
+  recovering=switching=true
   clearTimeout(stall)
-  if(!document.hidden)stall=setTimeout(finish,6500)
+  for(const animation of timeline)animation.pause()
+  film.pause()
+  on(film,'loadedmetadata',()=>{
+   film.currentTime=resume
+   on(film,'seeked',()=>{
+    clearTimeout(stall)
+    switching=false
+    if(!document.hidden)play()
+   },{once:true})
+  },{once:true})
+  film.src=file.replace('arrival-','recovery-')
+  film.load()
+  stall=setTimeout(()=>{if(switching&&!document.hidden)finish()},10000)
+  return true
+ }
+ function guard(underflow=false){
+  clearTimeout(stall)
+  if(document.hidden||done)return
+  if(switching)return
+  const previous=film.currentTime
+  // Chrome can report a decode underflow even with the entire stream local.
+  // Avoid waiting for a network timeout when the next frames are in memory.
+  const cached=underflow&&Math.abs(retriedAt-previous)>=.04&&
+   Array.from({length:film.buffered.length},(_,i)=>i).some(i=>
+    film.buffered.start(i)<=previous+.02&&film.buffered.end(i)>=Math.min(previous+.4,film.duration-.01))
+  if(cached&&!recovering){
+   lastWait=performance.now()
+   underruns++
+  }
+  stall=setTimeout(()=>{
+   if(done||document.hidden||layer.dataset.phase!=='film')return
+   if(film.ended){land();return}
+   if(film.currentTime>previous+.04){syncFilm();guard();return}
+   if(cached&&underruns>1&&reduceDecodeLoad())return
+   if(film.error||Math.abs(retriedAt-previous)<.04){finish();return}
+   retriedAt=previous
+   // Re-prime a truly stalled decoder once at its existing position.
+   if(film.readyState>=1)film.currentTime=previous
+   play()
+  },cached?180:6500)
  }
  let firstRequest=0,questionComplete=false,dissolving=false
  function revealReady(){
@@ -232,9 +301,8 @@ function startOpening(){
  }
  if(streaming){
   for(const ev of ['loadeddata','progress','canplaythrough','suspend'])on(film,ev,revealReady)
-  on(film,'progress',()=>{
-   if(film.buffered.length&&film.buffered.end(0)>=film.duration-.08)clipBank.setup()
-  })
+  // Delay background catalogue transfers until the heavy mosaics are gone.
+  on(film,'ended',()=>clipBank.setup(),{once:true})
  }
  function prepare(){
   if(done||film.hasAttribute('src')||document.hidden)return
@@ -242,9 +310,13 @@ function startOpening(){
   film.src=file
  }
  function play(){
-  if(done||document.hidden||layer.dataset.phase!=='film')return
+  if(done||switching||document.hidden||layer.dataset.phase!=='film')return
   guard();prepare()
-  film.play().catch(()=>{if(!document.hidden&&!done)finish()})
+  film.play().catch(e=>{
+   if(document.hidden||done||layer.dataset.phase!=='film')return
+   if(e.name==='AbortError')guard()
+   else finish()
+  })
  }
  function begin(){
   if(done||launched)return
@@ -256,12 +328,23 @@ function startOpening(){
   layer.dataset.phase='film'
   play()
  }
- on(film,'playing',()=>{clearTimeout(stall);syncFilm()})
- on(film,'waiting',()=>{guard();syncFilm()})
+ on(film,'playing',()=>{
+  if(switching)return
+  clearTimeout(stall)
+  if(heldFrame){heldFrame.remove();heldFrame=null}
+  if(lastWait>=0&&!recovering){
+   waitCost+=performance.now()-lastWait
+   lastWait=-1
+   if(underruns>=3&&waitCost>210&&reduceDecodeLoad())return
+  }
+  syncFilm()
+ })
+ on(film,'waiting',()=>{guard(true);syncFilm()})
  for(const ev of ['pause','ratechange','seeking','seeked'])on(film,ev,syncFilm)
  on(film,'ended',land)
  on(document,'visibilitychange',()=>{
   if(layer.dataset.phase==='film'){
+   lastWait=-1
    if(document.hidden){clearTimeout(stall);arms.pause();film.pause();syncFilm()}
    else play()
   }else{
