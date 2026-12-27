@@ -6,44 +6,69 @@
 <title>WorkcellBench · Robot productivity in dynamic workcells</title>
 <meta name="description" content="Explore 16 simulated industrial workcells and evaluate how two robot arms turn individual operations into accepted output.">
 <meta name="theme-color" content="#f6f8fc">
+<script>// Direct chapter links can start warming video while the styles and scripts arrive.
+// The eventual players adopt these exact nodes, so the browser keeps its buffered frames.
+const earlyPreviews=new Map()
+;(()=>{
+ const aisle=location.hash==='#aisle'
+ if(!aisle&&!['#overview','#families'].includes(location.hash))return
+ if(!/^https?:$/.test(location.protocol)||document.hidden||navigator.connection?.saveData||
+    ['slow-2g','2g'].includes(navigator.connection?.effectiveType)||!matchMedia('(any-hover: hover)').matches)return
+ if(aisle&&(history.state?.aisleStop||matchMedia('(prefers-reduced-motion: reduce)').matches||
+    !document.createElement('video').canPlayType('video/webm; codecs="vp9"')))return
+ const ids=aisle?['A01','A02','A03','B01']:['B05','A03','C02','D01','E01','F01']
+ for(const id of ids){
+  const src=aisle?'bay-'+id+'.webm':'assets/actions/'+id+'.mp4'
+  const video=document.createElement('video')
+  video.muted=video.playsInline=true
+  video.preload=aisle?'auto':'metadata'
+  earlyPreviews.set(src,video)
+  video.src=src
+ }
+ document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{
+  for(const v of earlyPreviews.values()){v.removeAttribute('src');v.load()}
+  earlyPreviews.clear()
+ },2000),{once:true})
+})()
+</script>
 <link rel="icon" type="image/svg+xml" href="mark-ink.svg">
 <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Manrope.ttf" crossorigin>
-<link rel="stylesheet" href="main.css?v=white-hover-02">
-<link rel="stylesheet" href="gallery.css?v=white-hover-02">
-<link rel="stylesheet" href="details.css?v=white-hover-02">
-<link rel="stylesheet" href="studio.css?v=white-hover-02">
-<link rel="stylesheet" href="feature.css?v=white-hover-02">
-<link rel="stylesheet" href="aisle.css?v=white-hover-02">
-<link rel="stylesheet" href="live-opening.css?v=white-hover-02">
-<link rel="stylesheet" href="tour.css?v=white-hover-02">
-<link rel="stylesheet" href="challenge.css?v=white-hover-02">
-<link rel="stylesheet" href="story.css?v=white-hover-02">
-<link rel="stylesheet" href="scroll.css?v=white-hover-02">
-<link rel="stylesheet" href="study.css?v=white-hover-02">
-<link rel="stylesheet" href="concept.css?v=white-hover-02">
-<link rel="stylesheet" href="secondary.css?v=white-hover-02">
-<link rel="stylesheet" href="layout.css?v=white-hover-02">
-<link rel="stylesheet" href="arrival.css?v=white-hover-02">
-<script defer src="assets/cells.js?v=white-hover-02"></script>
-<script defer src="assets/actions.js?v=white-hover-02"></script>
-<script defer src="assets/levels.js?v=white-hover-02"></script>
-<script defer src="base.js?v=white-hover-02"></script>
-<script defer src="challenge.js?v=white-hover-02"></script>
-<script defer src="examples.js?v=white-hover-02"></script>
-<script defer src="unit-track.js?v=white-hover-02"></script>
-<script defer src="concept.js?v=white-hover-02"></script>
-<script defer src="home.js?v=white-hover-02"></script>
-<script defer src="details.js?v=white-hover-02"></script>
-<script defer src="floor-map.js?v=white-hover-02"></script>
-<script defer src="floor-mobile.js?v=white-hover-02"></script>
-<script defer src="studio.js?v=white-hover-02"></script>
-<script defer src="aisle.js?v=white-hover-02"></script>
-<script defer src="live-opening.js?v=white-hover-02"></script>
-<script defer src="video-bank.js?v=white-hover-02"></script>
-<script defer src="actual.js?v=white-hover-02"></script>
-<script defer src="media.js?v=white-hover-02"></script>
-<script defer src="app.js?v=white-hover-02"></script>
-<script defer src="scroll.js?v=white-hover-02"></script>
+<link rel="stylesheet" href="main.css?v=white-hover-03">
+<link rel="stylesheet" href="gallery.css?v=white-hover-03">
+<link rel="stylesheet" href="details.css?v=white-hover-03">
+<link rel="stylesheet" href="studio.css?v=white-hover-03">
+<link rel="stylesheet" href="feature.css?v=white-hover-03">
+<link rel="stylesheet" href="aisle.css?v=white-hover-03">
+<link rel="stylesheet" href="live-opening.css?v=white-hover-03">
+<link rel="stylesheet" href="tour.css?v=white-hover-03">
+<link rel="stylesheet" href="challenge.css?v=white-hover-03">
+<link rel="stylesheet" href="story.css?v=white-hover-03">
+<link rel="stylesheet" href="scroll.css?v=white-hover-03">
+<link rel="stylesheet" href="study.css?v=white-hover-03">
+<link rel="stylesheet" href="concept.css?v=white-hover-03">
+<link rel="stylesheet" href="secondary.css?v=white-hover-03">
+<link rel="stylesheet" href="layout.css?v=white-hover-03">
+<link rel="stylesheet" href="arrival.css?v=white-hover-03">
+<script defer src="assets/cells.js?v=white-hover-03"></script>
+<script defer src="assets/actions.js?v=white-hover-03"></script>
+<script defer src="assets/levels.js?v=white-hover-03"></script>
+<script defer src="base.js?v=white-hover-03"></script>
+<script defer src="challenge.js?v=white-hover-03"></script>
+<script defer src="examples.js?v=white-hover-03"></script>
+<script defer src="unit-track.js?v=white-hover-03"></script>
+<script defer src="concept.js?v=white-hover-03"></script>
+<script defer src="home.js?v=white-hover-03"></script>
+<script defer src="details.js?v=white-hover-03"></script>
+<script defer src="floor-map.js?v=white-hover-03"></script>
+<script defer src="floor-mobile.js?v=white-hover-03"></script>
+<script defer src="studio.js?v=white-hover-03"></script>
+<script defer src="aisle.js?v=white-hover-03"></script>
+<script defer src="live-opening.js?v=white-hover-03"></script>
+<script defer src="video-bank.js?v=white-hover-03"></script>
+<script defer src="actual.js?v=white-hover-03"></script>
+<script defer src="media.js?v=white-hover-03"></script>
+<script defer src="app.js?v=white-hover-03"></script>
+<script defer src="scroll.js?v=white-hover-03"></script>
 </head><body>
 <div id="atmosphere" aria-hidden="true"><div></div><div></div><div></div></div>
 <header></header><main id="home"></main><main id="other" tabindex="-1" hidden></main>

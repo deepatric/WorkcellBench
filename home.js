@@ -98,7 +98,7 @@ function overviewInteractions(){
  function prepare(link){
   const id=link.dataset.model
   if(players.has(id))return players.get(id)
-  const v=hoverClip(),src=actionPath(cell(id))
+  const src=actionPath(cell(id)),v=hoverClip(src+'.mp4')
   players.set(id,v)
   v.dataset.model=id
   v.onloadeddata=()=>reveal(v)
@@ -108,7 +108,7 @@ function overviewInteractions(){
    reveal(v)
   }
   stage.append(v)
-  v.src=src+'.mp4'
+  if(!v.hasAttribute('src'))v.src=src+'.mp4'
   return v
  }
  function clear(){
@@ -163,7 +163,7 @@ function overviewInteractions(){
  const approach=new IntersectionObserver(([entry])=>{
   near=entry.isIntersecting
   sync()
- },{rootMargin:Math.round(innerHeight*.9)+'px 0px'})
+ },{rootMargin:Math.round(innerHeight*1.2)+'px 0px'})
  const observer=new IntersectionObserver(([entry])=>{
   visible=entry.isIntersecting&&entry.intersectionRatio>=.1
   sync()

@@ -169,15 +169,26 @@ function mountAisle(){
  const vp9=!!document.createElement('video').canPlayType('video/webm; codecs="vp9"')
  function prepareClip(s){
   if(s.clip||s.noClip||!vp9)return s.clip
-  const clip=s.clip=hoverClip()
+  const clip=s.clip=hoverClip(s.base+'.webm')
   clip.className='walkArm walkMotion'
   clip.style.opacity='0'
   clip.onerror=()=>fallback(s,clip)
   const start=cue[s.el.dataset.station]
-  if(start)clip.onloadedmetadata=()=>{clip.currentTime=start}
+  if(start){
+   // WebM seeks can require the index at the very end. Only cue a paused,
+   // fully buffered loop so a hover never waits for a second network request.
+   const cueWhenReady=()=>{
+    if(!clip.paused||clip.currentTime>0){clip.onsuspend=null;return}
+    if(!Number.isFinite(clip.duration)||!clip.buffered.length||clip.buffered.end(0)<clip.duration-.01)return
+    clip.onsuspend=null
+    clip.currentTime=start
+   }
+   clip.onsuspend=cueWhenReady
+   cueWhenReady()
+  }
   clip.onloadeddata=clip.onseeked=()=>reveal(s,clip)
   s.img.after(clip)
-  clip.src=s.base+'.webm'
+  if(!clip.hasAttribute('src'))clip.src=s.base+'.webm'
   return clip
  }
  function primeBay(){
@@ -185,7 +196,10 @@ function mountAisle(){
   const here=wrap(stop)
   for(const s of sheets)if(s.bay!==here)dropClip(s)
   if(!warmHover())return
-  for(const s of sheets)if(s.bay===here)prepareClip(s)
+  for(const s of sheets)if(s.bay===here){
+   const clip=prepareClip(s)
+   if(clip&&visibleNow&&clip.preload!=='auto')clip.preload='auto'
+  }
  }
  function showPreview(s,mode){
   if(!visibleNow||moving||!s.on||s.el.inert)return
@@ -196,6 +210,7 @@ function mountAisle(){
   if(reduced||navigator.connection?.saveData)return
   const clip=current.clip=prepareClip(s)
   if(!clip)return originalMotion(current)
+  clip.onsuspend=null
   reveal(s,clip)
   clip.play().catch(()=>{if(preview===current&&current.clip===clip)fallback(s,clip)})
  }
@@ -550,7 +565,7 @@ function mountAisle(){
   clearTimeout(releaseTimer)
   if(near&&canShow())primeBay()
   else releaseTimer=setTimeout(release,1800)
- },{rootMargin:Math.round(innerHeight*.9)+'px 0px'})
+ },{rootMargin:Math.round(innerHeight*1.55)+'px 0px'})
  approach.observe(root)
  const view=new IntersectionObserver(refresh,{threshold:[0,.5,.72,.96]});view.observe(root)
  const obs=new ResizeObserver(()=>{resize();refresh()});obs.observe(scene)

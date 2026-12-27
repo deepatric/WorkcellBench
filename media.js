@@ -14,17 +14,19 @@ function warmHover(){
  return !navigator.connection?.saveData&&!['slow-2g','2g'].includes(navigator.connection?.effectiveType)
   &&matchMedia('(any-hover: hover)').matches
 }
-function hoverClip(){
- const v=document.createElement('video')
+function hoverClip(src){
+ const early=typeof earlyPreviews!=='undefined'&&earlyPreviews.get(src)
+ if(early)earlyPreviews.delete(src)
+ const v=early&&!early.error?early:document.createElement('video')
  v.muted=v.playsInline=v.loop=true
  v.disablePictureInPicture=v.disableRemotePlayback=true
  v.setAttribute('aria-hidden','true')
  v.tabIndex=-1
- v.preload='metadata'
+ if(v!==early)v.preload='metadata'
  return v
 }
 function disposeHover(v){
- v.onloadeddata=v.onerror=v.onloadedmetadata=v.onseeked=null
+ v.onloadeddata=v.onerror=v.onsuspend=v.onseeked=null
  v.pause()
  v.remove()
  v.removeAttribute('src')
@@ -156,7 +158,7 @@ function watchMedia(){
  // Allow the first bay to prepare while the preceding illustration is in view.
  const approach=new IntersectionObserver(([entry])=>{
   if(entry.isIntersecting&&canShow()&&warmHover())loadAisle()
- },{rootMargin:Math.round(innerHeight*.9)+'px 0px'})
+ },{rootMargin:Math.round(innerHeight*1.55)+'px 0px'})
  approach.observe(panelFor('aisle'))
  return {disconnect(){obs.disconnect();approach.disconnect()}}
 }
