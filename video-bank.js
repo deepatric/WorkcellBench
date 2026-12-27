@@ -20,12 +20,8 @@ const clipBank=(()=>{
  function setup(){
   if(started||!enabled)return
   started=true
-  const first=['C02','B05','A03','D01','E01','F01']
-  const order=[...new Set(['B05','A01','F01',...CELLS.map(c=>c.id)])]
-  // Cache the compressed files in the background, with no decoder per tile.
-  for(const file of (sub==='factory'?order:first).map(main)){
-   if(!ready.has(file)&&!requests.has(file))queue.add(file)
-  }
+  // The overview and the aisle have their own full-resolution media.
+  // The small catalogue clips are only used on the factory floor.
   // Once the opening is buffered, the same sixteen images serve the whole
   // grid and poster reader. Defer this work on metered connections.
   if(sharedSheets&&!slow())posterTimer=setTimeout(()=>{
@@ -103,6 +99,12 @@ const clipBank=(()=>{
   if(!enabled||section==='poster'||section==='cell')return
   if(section==='challenge')clearTimeout(posterTimer)
 
+  if(section==='factory'){
+   for(const c of CELLS){
+    const file=main(c.id)
+    if(!ready.has(file)&&!requests.has(file))queue.add(file)
+   }
+  }else queue.clear()
   if(section==='list'||section==='factory')setup()
   if(started)pump()
  }

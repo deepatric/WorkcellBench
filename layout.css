@@ -36,10 +36,12 @@
 #overview .scopeLine a svg{width:.65em;height:.65em;color:var(--glow);opacity:0;transform:translate(-.16em,.12em)}
 #overview .scopeLine a[aria-current] svg{opacity:1;transform:none}
 #overview .scopePreview{display:block;min-width:0}
-#overview .scopePreview video{
- display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;
+#overview .scopeStage{
+ position:relative;width:100%;aspect-ratio:16/9;border-radius:9px;overflow:hidden;
  background:var(--surface);box-shadow:0 12px 28px -16px #0a234978;
 }
+#overview .scopeStage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
+#overview .scopeStage video[data-visible]{opacity:1}
 #overview .scopeCaption{display:flex;justify-content:space-between;align-items:center;gap:1.8vw;padding-top:clamp(13px,2svh,25px)}
 #overview .scopeCaption p{margin:0;font-size:var(--text);line-height:1.54;max-width:41ch;min-height:3.08em;color:var(--pale);text-wrap:pretty}
 #overview .scopeCaption .link{white-space:nowrap;color:var(--ink)}

@@ -40,7 +40,7 @@ function mountAisle(){
 
  const wrap=(n,m=total)=>(n%m+m)%m
  let stop=wrap(history.state?.aisleStop??aisleStop),pos=stop
- let visibleNow=false,offstage=true,moving=false,reported=-1
+ let visibleNow=false,offstage=true,near=false,moving=false,reported=-1
  const full=()=>document.fullscreenElement===root
  function bounds(){return root.getBoundingClientRect()}
  function centered(){return full()||Math.abs(bounds().top)<Math.max(5,innerHeight*.058)}
@@ -109,26 +109,31 @@ function mountAisle(){
  }
  function release(){
   clearTimeout(warmTimer);clearTimeout(releaseTimer)
-  for(const s of sheets)s.img.removeAttribute('src')
+  for(const s of sheets){
+   s.img.removeAttribute('src')
+   dropClip(s)
+  }
  }
  let preview=null
  function stopPreview(){
   if(!preview)return
-  const {sheet,clip,timer,frame,alternate}=preview
+  const {sheet,clip,alternate}=preview
   preview=null
-  clearTimeout(timer)
   sheet.el.classList.remove('walkPreview')
   sheet.img.hidden=false
   if(alternate){
    alternate.onload=null;alternate.remove();alternate.removeAttribute('src')
   }
-  if(!clip)return
-  if(frame!=null)clip.cancelVideoFrameCallback(frame)
-  clip.onplaying=clip.onerror=null
-  clip.pause()
-  clip.remove()
-  clip.removeAttribute('src')
-  clip.load()
+  if(clip){
+   clip.pause()
+   clip.style.opacity='0'
+  }
+ }
+ function dropClip(s){
+  if(!s.clip)return
+  if(preview?.sheet===s)stopPreview()
+  disposeHover(s.clip)
+  s.clip=null
  }
  // A browser without transparent VP9 can still play the original animation.
  function originalMotion(current){
@@ -141,6 +146,47 @@ function mountAisle(){
   }
   img.src='assets/aisle/small/'+s.el.dataset.station+'-arms.webp'
  }
+ function reveal(s,clip){
+  if(preview?.clip!==clip||clip.readyState<2||clip.seeking)return
+  s.img.hidden=true
+  clip.style.opacity='1'
+ }
+ function fallback(s,clip){
+  if(s.clip!==clip)return
+  const current=preview?.clip===clip?preview:null
+  if(clip.error?.code===4)s.noClip=true
+  s.clip=null
+  disposeHover(clip)
+  if(current){
+   current.clip=null
+   s.img.hidden=false
+   originalMotion(current)
+  }
+ }
+ // Four loops have a stationary lead-in. Cue just before the first movement
+ // in the preview only. The complete loop and real-time recordings are intact.
+ const cue={A02:.20,B02:.85,B05:.16,C01:.07}
+ const vp9=!!document.createElement('video').canPlayType('video/webm; codecs="vp9"')
+ function prepareClip(s){
+  if(s.clip||s.noClip||!vp9)return s.clip
+  const clip=s.clip=hoverClip()
+  clip.className='walkArm walkMotion'
+  clip.style.opacity='0'
+  clip.onerror=()=>fallback(s,clip)
+  const start=cue[s.el.dataset.station]
+  if(start)clip.onloadedmetadata=()=>{clip.currentTime=start}
+  clip.onloadeddata=clip.onseeked=()=>reveal(s,clip)
+  s.img.after(clip)
+  clip.src=s.base+'.webm'
+  return clip
+ }
+ function primeBay(){
+  if(reduced||!vp9||!canShow())return
+  const here=wrap(stop)
+  for(const s of sheets)if(s.bay!==here)dropClip(s)
+  if(!warmHover())return
+  for(const s of sheets)if(s.bay===here)prepareClip(s)
+ }
  function showPreview(s,mode){
   if(!visibleNow||moving||!s.on||s.el.inert)return
   if(preview?.sheet===s){preview.mode=mode;return}
@@ -148,40 +194,10 @@ function mountAisle(){
   s.el.classList.add('walkPreview')
   const current=preview={sheet:s,mode}
   if(reduced||navigator.connection?.saveData)return
-  // Never play four videos at once or expose an empty video rectangle.
-  current.timer=setTimeout(()=>{
-   const clip=document.createElement('video')
-   if(s.noClip||!clip.canPlayType('video/webm; codecs="vp9"'))return originalMotion(current)
-   current.clip=clip
-   clip.className='walkArm walkMotion'
-   clip.muted=clip.playsInline=clip.loop=true
-   clip.disablePictureInPicture=clip.disableRemotePlayback=true
-   clip.setAttribute('aria-hidden','true')
-   clip.tabIndex=-1
-   clip.style.opacity='0'
-   const reveal=()=>{
-    if(preview!==current)return
-    current.frame=null
-    s.img.hidden=true
-    clip.style.opacity='1'
-   }
-   const fail=()=>{
-    if(preview!==current||current.alternate)return
-    if(clip.error?.code===4)s.noClip=true
-    if(current.frame!=null)clip.cancelVideoFrameCallback(current.frame)
-    clip.onplaying=clip.onerror=null
-    current.frame=current.clip=null
-    clip.pause();clip.remove();clip.removeAttribute('src');clip.load()
-    s.img.hidden=false
-    originalMotion(current)
-   }
-   clip.onerror=fail
-   s.img.after(clip)
-   if(clip.requestVideoFrameCallback)current.frame=clip.requestVideoFrameCallback(reveal)
-   else clip.onplaying=reveal
-   clip.src=s.base+'.webm'
-   clip.play().catch(fail)
-  },36)
+  const clip=current.clip=prepareClip(s)
+  if(!clip)return originalMotion(current)
+  reveal(s,clip)
+  clip.play().catch(()=>{if(preview===current&&current.clip===clip)fallback(s,clip)})
  }
  for(const s of sheets){
   // The bay can move underneath a stationary pointer. Only deliberate
@@ -274,6 +290,7 @@ function mountAisle(){
    q('.walkAnnounce').textContent=CELLS.slice(section*4,section*4+4).map(c=>c.id+' '+local(c).title).join(' · ')
   }
   if(!moving)warm()
+  if(!offstage||near)primeBay()
  }
  function settle(){
   cancelFlight();cancelAnimationFrame(dragFrame)
@@ -292,7 +309,7 @@ function mountAisle(){
   if(changed){
    offstage=!!hidden
    clearTimeout(releaseTimer)
-   if(offstage)releaseTimer=setTimeout(release,1800)
+   if(offstage&&(!near||blocked))releaseTimer=setTimeout(release,1800)
    root.classList.toggle('walkOffstage',offstage)
   }
   if(root.classList.contains('walkActive')!==centeredNow)root.classList.toggle('walkActive',centeredNow)
@@ -527,6 +544,14 @@ function mountAisle(){
  const menuState=new MutationObserver(refresh)
  menuState.observe(menu,{attributes:true,attributeFilter:['open']})
  listen(root,'click',e=>{if(full()&&e.target.closest('a'))document.exitFullscreen().catch(()=>{})},{capture:true})
+ const approach=new IntersectionObserver(([entry])=>{
+  near=entry.isIntersecting
+  if(!offstage||abort.signal.aborted)return
+  clearTimeout(releaseTimer)
+  if(near&&canShow())primeBay()
+  else releaseTimer=setTimeout(release,1800)
+ },{rootMargin:Math.round(innerHeight*.9)+'px 0px'})
+ approach.observe(root)
  const view=new IntersectionObserver(refresh,{threshold:[0,.5,.72,.96]});view.observe(root)
  const obs=new ResizeObserver(()=>{resize();refresh()});obs.observe(scene)
  refresh();resize();sync()
@@ -534,7 +559,7 @@ function mountAisle(){
  aisleExit=()=>{
   stopPreview()
   cancelFlight();cancelAnimationFrame(dragFrame);release()
-  menuState.disconnect();obs.disconnect();view.disconnect();abort.abort()
+  menuState.disconnect();obs.disconnect();view.disconnect();approach.disconnect();abort.abort()
   root.classList.add('walkOffstage')
   root.classList.remove('walkActive','walking')
   for(const s of sheets)if(s.on){

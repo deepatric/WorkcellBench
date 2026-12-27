@@ -77,7 +77,7 @@ function overview(){
   </div>
  </div>
  <a class="scopePreview" href="#list/B">
-  <video muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback></video>
+  <div class="scopeStage"></div>
   <div class="scopeCaption"><p></p><span class="link">View workcells${ic('right',18)}</span></div>
  </a>`
 }
@@ -85,31 +85,73 @@ let releaseOverview
 function overviewInteractions(){
  releaseOverview?.()
  const links=$$('#overview .scopeLine a'),preview=$('#overview .scopePreview')
- const movie=$('video',preview),caption=$('p',preview),menu=$('#menu')
- let chosen,visible=false
- // One decoder for all six 1080p examples. Keep the current frame on a short
- // detour into the catalogue, and never load the reel before it comes into view.
- function sync(){
-  if(!visible||!canShow()){movie.pause();return}
-  const id=chosen.dataset.model
-  if(movie.dataset.model!==id){
-   const src=actionPath(cell(id))
-   movie.dataset.model=id
-   movie.poster=src+'.jpg'
-   movie.src=src+'.mp4'
+ const stage=$('.scopeStage',preview),caption=$('p',preview),menu=$('#menu')
+ const players=new Map()
+ let chosen,active,shown,releaseTimer,near=false,visible=false
+ function reveal(v){
+  if(v!==active)return
+  if(shown!==v)shown?.removeAttribute('data-visible')
+  v.setAttribute('data-visible','')
+  shown=v
+  caption.textContent=familyExamples[links.indexOf(chosen)][1]
+ }
+ function prepare(link){
+  const id=link.dataset.model
+  if(players.has(id))return players.get(id)
+  const v=hoverClip(),src=actionPath(cell(id))
+  players.set(id,v)
+  v.dataset.model=id
+  v.onloadeddata=()=>reveal(v)
+  v.onerror=()=>{
+   if(v!==active)return
+   v.poster=src+'.jpg'
+   reveal(v)
   }
-  if(movie.paused)movie.play().catch(()=>{})
+  stage.append(v)
+  v.src=src+'.mp4'
+  return v
+ }
+ function clear(){
+  clearTimeout(releaseTimer)
+  active=shown=null
+  for(const v of players.values())disposeHover(v)
+  players.clear()
+ }
+ function sync(){
+  clearTimeout(releaseTimer)
+  const live=canShow()
+  if(!live||!visible)active?.pause()
+  if(!live||(!visible&&!near)){
+   if(players.size)releaseTimer=setTimeout(clear,3000)
+   return
+  }
+  if(!visible&&!warmHover())return
+  const v=prepare(chosen)
+  if(active!==v){
+   active?.pause()
+   active=v
+   // Keep the previous frame on screen during a genuinely cold network request.
+   if(!shown||v.readyState>=2||v.error){
+    if(v.readyState<2)v.poster=actionPath(cell(v.dataset.model))+'.jpg'
+    reveal(v)
+   }
+  }
+  if(visible&&v.paused&&!v.error)v.play().catch(()=>{})
+  if(warmHover()){
+   const fast=!['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType)
+   for(const link of links){
+    const item=prepare(link)
+    if(fast&&visible)item.preload='auto'
+   }
+  }
  }
  function select(link){
   if(chosen===link)return
   chosen?.removeAttribute('aria-current')
   chosen=link
   chosen.setAttribute('aria-current','true')
-  const c=cell(link.dataset.model)
   preview.href=link.hash
-  preview.setAttribute('aria-label','View '+groupName(c).toLowerCase()+' workcells')
-  movie.setAttribute('aria-label',local(c).title)
-  caption.textContent=familyExamples[links.indexOf(link)][1]
+  preview.setAttribute('aria-label','View '+groupName(cell(link.dataset.model)).toLowerCase()+' workcells')
   sync()
  }
  links.forEach(link=>{
@@ -117,19 +159,25 @@ function overviewInteractions(){
   link.onfocus=()=>select(link)
  })
  select(links[1])
+ caption.textContent=familyExamples[1][1]
+ const approach=new IntersectionObserver(([entry])=>{
+  near=entry.isIntersecting
+  sync()
+ },{rootMargin:Math.round(innerHeight*.9)+'px 0px'})
  const observer=new IntersectionObserver(([entry])=>{
   visible=entry.isIntersecting&&entry.intersectionRatio>=.1
   sync()
  },{threshold:[0,.1]})
- observer.observe(movie)
+ approach.observe(stage)
+ observer.observe(stage)
  const dialog=new MutationObserver(sync)
  dialog.observe(menu,{attributes:true,attributeFilter:['open']})
  document.addEventListener('visibilitychange',sync)
  releaseOverview=()=>{
-  observer.disconnect()
+  observer.disconnect();approach.disconnect()
   dialog.disconnect()
   document.removeEventListener('visibilitychange',sync)
-  movie.pause()
+  clear()
  }
 }
 function film(){

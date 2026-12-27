@@ -9,6 +9,27 @@ const compactScreen=()=>innerWidth<=1536||matchMedia('(max-aspect-ratio: 1/1)').
 const useStream=()=>typeof webDelivery==='function'&&webDelivery()
 const previewPath=c=>useStream()?'assets/stream/'+c.id+'-main':innerWidth<=2020?'assets/thumbs/'+c.id:actionPath(c)
 const canShow=()=>!sub&&!document.hidden&&!$('#menu').open
+// Prime only the next interactive section, using the same URL and decoder as playback.
+function warmHover(){
+ return !navigator.connection?.saveData&&!['slow-2g','2g'].includes(navigator.connection?.effectiveType)
+  &&matchMedia('(any-hover: hover)').matches
+}
+function hoverClip(){
+ const v=document.createElement('video')
+ v.muted=v.playsInline=v.loop=true
+ v.disablePictureInPicture=v.disableRemotePlayback=true
+ v.setAttribute('aria-hidden','true')
+ v.tabIndex=-1
+ v.preload='metadata'
+ return v
+}
+function disposeHover(v){
+ v.onloadeddata=v.onerror=v.onloadedmetadata=v.onseeked=null
+ v.pause()
+ v.remove()
+ v.removeAttribute('src')
+ v.load()
+}
 function stopMedia(v,release=false){
  if(!v)return
  if(!v.paused)v.pause()
@@ -132,7 +153,12 @@ function watchMedia(){
   }
  },{threshold:[0,.08,.13,.25]})
  for(const id of watched){const node=panelFor(id);if(node)obs.observe(node)}
- return obs
+ // Allow the first bay to prepare while the preceding illustration is in view.
+ const approach=new IntersectionObserver(([entry])=>{
+  if(entry.isIntersecting&&canShow()&&warmHover())loadAisle()
+ },{rootMargin:Math.round(innerHeight*.9)+'px 0px'})
+ approach.observe(panelFor('aisle'))
+ return {disconnect(){obs.disconnect();approach.disconnect()}}
 }
 function demandRoute(id,instant){
  if(!canShow()){syncMedia();return}
