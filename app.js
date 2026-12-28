@@ -36,7 +36,6 @@ function show(h,st,soft=false){
  const layer=['workcell','process','acceptance'].indexOf(h)
  if(layer!==-1)h='workcell'
  if(h!=='cover')endOpening()
- if(h==='film'&&!$('#film')){const dest=new URL(location.href);dest.searchParams.set('intro','0');dest.hash='film';location.replace(dest.href);return}
  renderRoute(h,st,soft,layer)
 }
 function renderRoute(h,st,soft,conceptStep=-1){
@@ -47,6 +46,7 @@ function renderRoute(h,st,soft,conceptStep=-1){
   listGroup=key&&/^[A-F]$/.test(key)?key:st?.group||'*'
   query=st?.query||''
  }
+ if($('#filmPlayer').open){$('#trailer').pause();$('#filmPlayer').close()}
  if($('#menu').open)$('#menu').close()
  $('#movie')?.pause()
  sub=['poster','cell'].includes(root)&&c?h:['list','bench'].includes(root)?root:''

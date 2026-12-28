@@ -3,7 +3,7 @@
 let lastScroll=-Infinity
 function markScroll(){lastScroll=performance.now()}
 const limitFor=id=>id==='cover'?.25:id==='aisle'?.08:.13
-const panelFor=id=>$(id==='challenge'?'.changeoverPicture':id==='film'?'#trailer':'#'+id)
+const panelFor=id=>$(id==='challenge'?'.changeoverPicture':'#'+id)
 const onStage=new Set(),pendingMedia=new Map(),releaseTimers=new WeakMap()
 const compactScreen=()=>innerWidth<=1536||matchMedia('(max-aspect-ratio: 1/1)').matches
 const useStream=()=>typeof webDelivery==='function'&&webDelivery()
@@ -173,8 +173,9 @@ function activateMedia(id){
  if(id==='cover')return robot()
  if(id==='aisle')return loadAisle()
  if(id==='workcell'){$('#workcell').classList.add('inView');syncConceptPlayback();return}
- const v=id==='challenge'?$('#changeover'):$('#trailer')
- if(id==='challenge'&&v&&!v.hasAttribute('data-bridge')){
+ if(id!=='challenge')return
+ const v=$('#changeover')
+ if(v&&!v.hasAttribute('data-bridge')){
   v.setAttribute('data-bridge','')
   bridgePlayback(v)
  }
@@ -190,7 +191,7 @@ function scheduleMedia(id,immediate=false){
   if(id==='workcell'){$('#workcell').classList.remove('inView');syncConceptPlayback()}
   if(id==='aisle')aisleRefresh?.()
   if(id==='cover')robot()
-  if(id==='challenge'||id==='film')stopMedia($('#'+id+' video'),true)
+  if(id==='challenge')stopMedia($('#'+id+' video'),true)
   return
  }
  if(immediate||id==='cover'||id==='workcell'){activateMedia(id);return}
@@ -206,12 +207,12 @@ function scheduleMedia(id,immediate=false){
  },delay))
 }
 function syncMedia(){
- for(const id of ['cover','challenge','film','aisle','workcell'])scheduleMedia(id)
+ for(const id of ['cover','challenge','aisle','workcell'])scheduleMedia(id)
  aisleRefresh?.()
 }
 function watchMedia(){
  onStage.clear()
- const watched=['cover','challenge','film','workcell','aisle']
+ const watched=['cover','challenge','workcell','aisle']
  const obs=new IntersectionObserver(entries=>{
   for(const e of entries){
    const id=e.target.closest('section').id,seen=e.isIntersecting&&e.intersectionRatio>=limitFor(id)
@@ -232,7 +233,7 @@ function demandRoute(id,instant){
  if(!canShow()){syncMedia();return}
  if(!instant)return
  // Direct links must be usable before the first observer callback.
- for(const k of ['cover','challenge','film','aisle','workcell']){
+ for(const k of ['cover','challenge','aisle','workcell']){
   const n=panelFor(k)
   if(!n)continue
   const r=n.getBoundingClientRect()
