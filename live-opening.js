@@ -65,7 +65,6 @@ function startOpening(){
   })
  }
  document.body.append(layer)
- window.cellSound?.opening(layer)
  document.body.classList.add('openingLive')
  homeRoot.inert=head.inert=true
  const film=$('video',layer),projection=$('.liveProjection',layer),plate=$('.livePlate',layer),mark=$('.liveMark',layer)
@@ -77,9 +76,7 @@ function startOpening(){
  film.defaultMuted=film.muted=film.playsInline=true
  film.setAttribute('webkit-playsinline','')
  const tap=$('#introPlay',layer)
- const chime=key=>window.cellSound?.play(key)
- let playingCue=0,questionTimer=0,filmTimer=0,tryTimer=0
- const beats=[[0,'belt'],[3000,'pulse'],[7700,'grid'],[10700,'four'],[13100,'one'],[17084,'mark']]
+ let questionTimer=0,filmTimer=0,tryTimer=0
  // Each letter occupies its final position from the outset. Only the newly
  // typed character and the amber insertion point change on a keystroke.
  function typeLine(group,start,pace,pause){
@@ -95,7 +92,7 @@ function startOpening(){
     span.textContent=char
     span.setAttribute('aria-hidden','true')
     line.append(span)
-    glyphs.push({span,at:cursor,char})
+    glyphs.push({span,at:cursor})
     cursor+=pace*(char===' '?1.45:/[.,?]/.test(char)?2.3:1)
    }
    cursor+=pause
@@ -109,7 +106,6 @@ function startOpening(){
    }
    if(last){
     if(shown<glyphs.length)last.span.classList.add('typing')
-    if(t-last.at<110&&last.char!==' ')chime(last.char==='?'?'question':'type')
    }
    return shown<glyphs.length
   }
@@ -126,11 +122,7 @@ function startOpening(){
   const t=film.currentTime*1000
   if(appleWebKit)syncFilm()
   if(t<7400)for(const write of beltWriters)write(t)
-  while(playingCue<beats.length&&beats[playingCue][0]<=t){
-   const [at,key]=beats[playingCue++]
-   if(t-at<240)chime(key)
-  }
-  if(appleWebKit||playingCue<beats.length)filmTimer=requestAnimationFrame(clockFilm)
+  if(appleWebKit||t<7400)filmTimer=requestAnimationFrame(clockFilm)
  }
  function askToPlay(){
   if(done||document.hidden||film.ended||layer.dataset.phase==='landing')return
@@ -473,7 +465,6 @@ function startOpening(){
   const scale=target.width/initial,delta=cx+initial/2-target.right
   mark.style.width=initial+'px'
   mark.hidden=false
-  after(landing,800,()=>chime('title'))
   const enter=150,duration=1040
   const fade=motion(landing,plate,[{opacity:1},{opacity:0}],enter,0,'linear')
   if(stage)fade.onfinish=releasePlate
