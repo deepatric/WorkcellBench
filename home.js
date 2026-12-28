@@ -231,7 +231,7 @@ function mountFilm(){
   video.poster=$('img',trigger).currentSrc||$('img',trigger).src
   trigger.hidden=true
   player.hidden=false
-  video.src=compact?'film-compact.mp4?v=six-10':'film-hd.mp4?v=six-10'
+  video.src=compact?'film-compact.mp4?v=soft-11':'film-hd.mp4?v=soft-11'
   video.muted=false
   // Safari requires inline media playback to start in the original click event.
   video.play().catch(e=>{
