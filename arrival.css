@@ -82,7 +82,10 @@
  font-weight:650;box-shadow:0 8px 30px #0b295c18
 }
 #introPlay svg{color:var(--glow)}
-#introPlay[hidden],#home .armLoop + #robot{display:none}
+#introPlay[hidden],#home .armLoop[data-src] + #robot{display:none}
+/* Keep the first pose in the same plane as both motion formats. */
+#home .bridge :is(.armLoop,#robot){transition:none;aspect-ratio:72/19}
+#home .bridge .armPose ~ :is(.armLoop,#robot){opacity:0}
 @media(max-aspect-ratio:11/10){
  #opening.liveFilm .liveStatement strong{font-size:min(5.96vw,5.6svh,60px)}
 }

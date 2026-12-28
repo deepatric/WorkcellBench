@@ -92,17 +92,38 @@ function robot(){
  const v=$('#robot')
  if(!v)return
  const opening=$('#opening')
- const still=$('.armLoop')
+ // During the opening the question owns a single, already-painted pose.
+ // Do not start the WebKit image animation or the alpha-video decoder behind it.
+ if(waitingForFilm||opening?.dataset.phase==='film')return
+ if(opening?.dataset.phase==='question'&&document.documentElement.dataset.opening==='live')return
+ const still=$('.armLoop[data-src]'),pose=$('.armPose')
+ if(pose&&prefers.matches)return
  if(still){
   if(!still.hasAttribute('src')&&canShow()&&(opening||onStage.has('cover'))){
+   if(pose){
+    const replace=()=>{if(still.isConnected&&still.naturalWidth)pose.remove()}
+    still.addEventListener('load',replace,{once:true})
+    still.onerror=()=>{still.onerror=null;still.hidden=true}
+   }else still.onerror=()=>{still.onerror=null;still.src=v.dataset.poster}
    still.src=prefers.matches?v.dataset.poster:still.dataset.src
-   still.onerror=()=>{still.onerror=null;still.src=v.dataset.poster}
   }
   return
  }
- if(waitingForFilm||opening?.dataset.phase==='film')return
  if(!canShow()||(!opening&&!onStage.has('cover')))stopMedia(v)
- else runMedia(v)
+ else{
+  if(pose&&!pose.dataset.bound){
+   pose.dataset.bound='1'
+   // Both media have identical framing. Keep the still through buffering,
+   // including when someone skips before the first frame has decoded.
+   const reveal=()=>requestAnimationFrame(()=>{
+    if(!v.isConnected||v.readyState<2)return
+    v.removeEventListener('playing',reveal)
+    pose.remove()
+   })
+   v.addEventListener('playing',reveal)
+  }
+  runMedia(v)
+ }
 }
 function loadAisle(){
  if(aisleRefresh||!canShow())return

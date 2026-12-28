@@ -285,6 +285,7 @@ function home(){
  header()
  const pages=[['cover',hero],['research',paper],['film',film],['metrics',metricPanel],['challenge',challenge],['overview',overview],['workcell',workcellConcept],['aisle',()=> ''],['models',models],['citation',citation]]
  $('#home').innerHTML=pages.map(([id,fn])=>`<section id="${id}" class="${id==='aisle'?'wide':'wrap'}">${fn()}</section>`).join('')
+ if(typeof entryPose!=='undefined'&&entryPose&&relay) $('.bridge').prepend(entryPose)
  mountFilm()
  initConcept()
  overviewInteractions()

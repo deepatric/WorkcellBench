@@ -6,7 +6,21 @@
 <title>WorkcellBench · Robot productivity in dynamic workcells</title>
 <meta name="description" content="Explore 16 simulated industrial workcells and evaluate how two robot arms turn individual operations into accepted output.">
 <meta name="theme-color" content="#293f59">
-<script>// Direct chapter links can start warming video while the styles and scripts arrive.
+<script>
+// Request the matching transparent pose before the deferred application runs.
+// Direct chapter links never fetch it.
+const entryPose=(()=>{
+ if(location.hash&&location.hash!=='#cover')return null
+ if(['dual','single'].includes(new URLSearchParams(location.search).get('arms')))return null
+ const tier=innerWidth<=680?'mobile':innerWidth<=1536||matchMedia('(max-aspect-ratio:1/1)').matches?'compact':'wide'
+ const img=new Image()
+ img.className='armLoop armPose'
+ img.alt=''
+ img.fetchPriority='high'
+ img.src='handoff-120-'+tier+'.webp'
+ return img
+})()
+// Direct chapter links can start warming video while the styles and scripts arrive.
 // The eventual players adopt these exact nodes, so the browser keeps its buffered frames.
 const earlyPreviews=new Map()
 ;(()=>{
@@ -33,43 +47,51 @@ const earlyPreviews=new Map()
 </script>
 <link rel="icon" type="image/svg+xml" href="assets/brand/mark.svg">
 <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Manrope.ttf" crossorigin>
-<link rel="stylesheet" href="main.css?v=white-soft-11">
-<link rel="stylesheet" href="gallery.css?v=white-soft-11">
-<link rel="stylesheet" href="details.css?v=white-soft-11">
-<link rel="stylesheet" href="studio.css?v=white-soft-11">
-<link rel="stylesheet" href="feature.css?v=white-soft-11">
-<link rel="stylesheet" href="aisle.css?v=white-soft-11">
-<link rel="stylesheet" href="live-opening.css?v=white-soft-11">
-<link rel="stylesheet" href="tour.css?v=white-soft-11">
-<link rel="stylesheet" href="challenge.css?v=white-soft-11">
-<link rel="stylesheet" href="story.css?v=white-soft-11">
-<link rel="stylesheet" href="scroll.css?v=white-soft-11">
-<link rel="stylesheet" href="study.css?v=white-soft-11">
-<link rel="stylesheet" href="concept.css?v=white-soft-11">
-<link rel="stylesheet" href="secondary.css?v=white-soft-11">
-<link rel="stylesheet" href="layout.css?v=white-soft-11">
-<link rel="stylesheet" href="arrival.css?v=white-soft-11">
-<script defer src="assets/cells.js?v=white-soft-11"></script>
-<script defer src="assets/actions.js?v=white-soft-11"></script>
-<script defer src="assets/levels.js?v=white-soft-11"></script>
-<script defer src="base.js?v=white-soft-11"></script>
-<script defer src="playback.js?v=white-soft-11"></script>
-<script defer src="challenge.js?v=white-soft-11"></script>
-<script defer src="examples.js?v=white-soft-11"></script>
-<script defer src="unit-track.js?v=white-soft-11"></script>
-<script defer src="concept.js?v=white-soft-11"></script>
-<script defer src="home.js?v=white-soft-11"></script>
-<script defer src="details.js?v=white-soft-11"></script>
-<script defer src="studio.js?v=white-soft-11"></script>
-<script defer src="aisle.js?v=white-soft-11"></script>
-<script defer src="live-opening.js?v=white-soft-11"></script>
-<script defer src="video-bank.js?v=white-soft-11"></script>
-<script defer src="actual.js?v=white-soft-11"></script>
-<script defer src="media.js?v=white-soft-11"></script>
-<script defer src="app.js?v=white-soft-11"></script>
-<script defer src="scroll.js?v=white-soft-11"></script>
+<link rel="stylesheet" href="main.css?v=white-pose-12">
+<link rel="stylesheet" href="gallery.css?v=white-pose-12">
+<link rel="stylesheet" href="details.css?v=white-pose-12">
+<link rel="stylesheet" href="studio.css?v=white-pose-12">
+<link rel="stylesheet" href="feature.css?v=white-pose-12">
+<link rel="stylesheet" href="aisle.css?v=white-pose-12">
+<link rel="stylesheet" href="live-opening.css?v=white-pose-12">
+<link rel="stylesheet" href="tour.css?v=white-pose-12">
+<link rel="stylesheet" href="challenge.css?v=white-pose-12">
+<link rel="stylesheet" href="story.css?v=white-pose-12">
+<link rel="stylesheet" href="scroll.css?v=white-pose-12">
+<link rel="stylesheet" href="study.css?v=white-pose-12">
+<link rel="stylesheet" href="concept.css?v=white-pose-12">
+<link rel="stylesheet" href="secondary.css?v=white-pose-12">
+<link rel="stylesheet" href="layout.css?v=white-pose-12">
+<link rel="stylesheet" href="arrival.css?v=white-pose-12">
+<script defer src="assets/cells.js?v=white-pose-12"></script>
+<script defer src="assets/actions.js?v=white-pose-12"></script>
+<script defer src="assets/levels.js?v=white-pose-12"></script>
+<script defer src="base.js?v=white-pose-12"></script>
+<script defer src="playback.js?v=white-pose-12"></script>
+<script defer src="challenge.js?v=white-pose-12"></script>
+<script defer src="examples.js?v=white-pose-12"></script>
+<script defer src="unit-track.js?v=white-pose-12"></script>
+<script defer src="concept.js?v=white-pose-12"></script>
+<script defer src="home.js?v=white-pose-12"></script>
+<script defer src="details.js?v=white-pose-12"></script>
+<script defer src="studio.js?v=white-pose-12"></script>
+<script defer src="aisle.js?v=white-pose-12"></script>
+<script defer src="live-opening.js?v=white-pose-12"></script>
+<script defer src="video-bank.js?v=white-pose-12"></script>
+<script defer src="actual.js?v=white-pose-12"></script>
+<script defer src="media.js?v=white-pose-12"></script>
+<script defer src="app.js?v=white-pose-12"></script>
+<script defer src="scroll.js?v=white-pose-12"></script>
 </head><body>
 <div id="atmosphere" aria-hidden="true"><div></div><div></div><div></div></div>
-<header></header><main id="home"></main><main id="other" tabindex="-1" hidden></main>
+<header></header><main id="home"></main>
+<script>
+if(entryPose){
+ const host=document.getElementById('home')
+ host.innerHTML='<section id="cover" class="wrap" aria-hidden="true"><div class="handoff"><div class="bridge"></div></div></section>'
+ host.querySelector('.bridge').append(entryPose)
+}
+</script>
+<main id="other" tabindex="-1" hidden></main>
 <dialog id="menu"></dialog>
 <noscript>Enable JavaScript to explore WorkcellBench.</noscript></body></html>

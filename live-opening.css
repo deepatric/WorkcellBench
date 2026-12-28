@@ -19,6 +19,7 @@
 /* Live edition. All animation elements exist only while the opening is on stage. */
 body.openingLive #home,body.openingLive>header{pointer-events:none}
 body.openingLive #cover :is(.relayIntro,.relayFoot,.bridge),body.openingLive>header{opacity:0;transition:none}
+html[data-opening=live] body.openingLive:not(.liveLanding) #cover .bridge,
 body.openingLive.liveLanding #cover .relayIntro{opacity:1}
 body.openingLive.liveLanding #cover .titleMark{visibility:hidden}
 #opening.liveFilm{

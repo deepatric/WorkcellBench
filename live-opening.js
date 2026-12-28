@@ -1,5 +1,5 @@
 // Live typography over one continuous, text-free workcell film.
-// The hero arms in the question are the same element that resumes at the title.
+// The question holds frame zero of the hero loop. Only the title plays that loop.
 let finishOpening=null
 let waitingForFilm=useOpening&&!prefers.matches&&(!location.hash||location.hash==='#cover')
 function endOpening(){finishOpening?.()}
@@ -71,12 +71,13 @@ function startOpening(){
  const questions=$$('.liveQuestion b',layer),statements=$$('.liveStatement',layer)
  const intro=[],timeline=[],landing=[]
  const ease='cubic-bezier(.2,.76,.22,1)',smooth='cubic-bezier(.33333,0,.66667,1)'
- let preload=0,stall=0,startY=null,done=false,launched=false,armed=false
+ let preload=0,stall=0,startY=null,done=false,launched=false
  let composed=false,asked=false,readyTimer=0
  film.defaultMuted=film.muted=film.playsInline=true
  film.setAttribute('webkit-playsinline','')
  const tap=$('#introPlay',layer)
  let questionTimer=0,filmTimer=0,tryTimer=0
+ let questionElapsed=0,lastTick=null,holding=false
  // Each letter occupies its final position from the outset. Only the newly
  // typed character and the amber insertion point change on a keystroke.
  function typeLine(group,start,pace,pause){
@@ -110,11 +111,23 @@ function startOpening(){
    return shown<glyphs.length
   }
  }
- const typeQuestion=typeLine(questions,85,32,115)
+ const typeQuestion=typeLine(questions,180,32,115)
  const beltWriters=statements.map((block,i)=>typeLine($$('b',block),i?cues.second+45:105,i?35:31,60))
- function clockQuestion(){
-  if(done||document.hidden||dissolving||launched)return
-  if(typeQuestion(intro[0]?.currentTime||0))questionTimer=requestAnimationFrame(clockQuestion)
+ function clockQuestion(now){
+  if(done||document.hidden||holding||dissolving||launched)return
+  // A delayed paint must never spend the whole first line at once.
+  if(lastTick!==null)questionElapsed+=Math.min(48,Math.max(0,now-lastTick))
+  lastTick=now
+  if(typeQuestion(questionElapsed)){
+   questionTimer=requestAnimationFrame(clockQuestion)
+   return
+  }
+  holding=true
+  after(intro,590,()=>{
+   questionComplete=true
+   readyTimer=setTimeout(askToPlay,9500)
+   revealReady()
+  })
  }
  function clockFilm(){
   filmTimer=0
@@ -438,7 +451,11 @@ function startOpening(){
   }else{
    if(streaming&&!document.hidden){
     prepare()
-    if(asked&&!questionComplete){cancelAnimationFrame(questionTimer);clockQuestion()}
+    if(asked&&!holding){
+     lastTick=null
+     cancelAnimationFrame(questionTimer)
+     questionTimer=requestAnimationFrame(clockQuestion)
+    }
     if(questionComplete&&!film.paused)expose()
     else revealReady()
    }
@@ -492,30 +509,23 @@ function startOpening(){
   if(stage)after(landing,430,robot)
   else robot()
  }
- // Start from the first decoded arm frame. The loop's static poster depicts a
- // different pose and must not appear for one frame before the opening.
- on(arms,'playing',()=>{
-  if(armed||launched||done)return
-  armed=true
-  if(streaming){revealReady();return}
-  if(stage)ask()
-  motion(intro,bridge,[{opacity:0},{opacity:1}],390)
- },{once:true})
- arms.muted=true;arms.preload='auto'
- if(!stage)arms.src=arms.dataset.src
- // On the production route robot() warms the first decoded frame before
- // playing, also when someone immediately skips the opening.
- robot()
- if(!stage)preload=setTimeout(prepare,690)
+ if(!stage){
+  on(arms,'playing',()=>{
+   if(launched||done)return
+   motion(intro,bridge,[{opacity:0},{opacity:1}],390)
+  },{once:true})
+  arms.muted=true;arms.preload='auto'
+  arms.src=arms.dataset.src
+  robot()
+  preload=setTimeout(prepare,690)
+ }
  function ask(){
   if(done||asked)return
   asked=true
   if(streaming){
-   for(const text of questions)motion(intro,text,[atRest,atRest],2350)
-   clockQuestion()
-   motion(intro,bridge,[{opacity:0},{opacity:1}],430)
+   for(const text of questions)text.style.opacity='1'
    compose();prepare()
-   after(intro,2280,()=>{questionComplete=true;revealReady()})
+   questionTimer=requestAnimationFrame(clockQuestion)
    return
   }
   if(stage){
@@ -544,12 +554,16 @@ function startOpening(){
    }
   }
  }
- // Start text on the warmed arm frame. A media error must not strand a visitor.
+ // The still was requested in the head. Complete its paint before starting
+ // the typewriter. A missing image or unresponsive font cannot lock the page.
  if(streaming){
-  readyTimer=setTimeout(askToPlay,9500)
   on(film,'playing',()=>clearTimeout(readyTimer),{once:true})
-  on(arms,'error',revealReady,{once:true})
-  Promise.race([document.fonts.ready,new Promise(ok=>setTimeout(ok,240))]).then(ask)
+  const pose=$('.armPose',bridge)
+  const decoded=pose?.decode?pose.decode().catch(()=>{}):Promise.resolve()
+  const font=document.fonts.load('720 48px Manrope').catch(()=>{})
+  const limit=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+  Promise.all([Promise.race([decoded,limit(3200)]),Promise.race([font,limit(520)])])
+   .then(()=>{if(!done)questionTimer=requestAnimationFrame(()=>{if(!done)questionTimer=requestAnimationFrame(ask)})})
  }else if(stage){
   readyTimer=setTimeout(ask,1050)
   on(arms,'error',ask,{once:true})
