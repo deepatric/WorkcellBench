@@ -46,7 +46,7 @@ function renderRoute(h,st,soft,conceptStep=-1){
   listGroup=key&&/^[A-F]$/.test(key)?key:st?.group||'*'
   query=st?.query||''
  }
- if($('#filmPlayer').open){$('#trailer').pause();$('#filmPlayer').close()}
+ if(root!=='film')$('#trailer').pause()
  if($('#menu').open)$('#menu').close()
  $('#movie')?.pause()
  sub=['poster','cell'].includes(root)&&c?h:['list','bench'].includes(root)?root:''
@@ -108,7 +108,7 @@ function click(e){
  }
  switch(b.id){
   case 'compareOutput':toggleOutput(b);break
-  case 'open':$('#menu').showModal();syncMedia();break
+  case 'open':$('#trailer').pause();$('#menu').showModal();syncMedia();break
   case 'close':$('#menu').close();break
   case 'copy':copyDraft();break
  }

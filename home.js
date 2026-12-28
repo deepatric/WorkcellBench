@@ -187,8 +187,8 @@ function overviewInteractions(){
  }
 }
 function film(){
- return `<button type="button" class="filmPoster" aria-haspopup="dialog" aria-controls="filmPlayer"
-   aria-label="Play From actions to products with sound, 1 minute">
+ return `<button type="button" class="filmPoster" aria-controls="trailer"
+   aria-label="Play From actions to products with sound, 49 seconds">
    <img src="film-frame.webp" srcset="film-frame-small.webp 960w, film-frame.webp 2400w"
      sizes="(max-width:760px) 90vw, 82vw" width="2400" height="1350" loading="lazy" decoding="async" alt="">
    <span class="filmCopy">
@@ -196,53 +196,67 @@ function film(){
     <span class="filmTitle">From actions<br>to products<span>.</span></span>
     <span class="filmPlay">
      <span class="filmDisc"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M6.5 4.6a1 1 0 0 1 1.53-.85l12 7.4a1 1 0 0 1 0 1.7l-12 7.4a1 1 0 0 1-1.53-.85Z"/></svg></span>
-     Play film <span class="filmTime">01:00</span>
+     Play film <span class="filmTime">00:49</span>
     </span>
    </span>
   </button>
-  <dialog id="filmPlayer" aria-labelledby="filmName">
-   <div class="filmBar"><strong id="filmName">From actions to products<span>.</span></strong>
-    <button type="button" aria-label="Close film" autofocus>${ic('cross',23)}</button>
-   </div>
-   <video id="trailer" controls preload="none" playsinline webkit-playsinline aria-label="WorkcellBench project film"></video>
-   <div class="filmProblem" hidden role="status">Film unavailable. <a href="film-compact.mp4">Open the mobile version</a></div>
-  </dialog>`
+  <div id="filmPlayer" hidden>
+   <video id="trailer" controls preload="none" playsinline webkit-playsinline disablepictureinpicture aria-label="From actions to products"></video>
+   <div class="filmProblem" hidden role="status">Film unavailable. <button type="button">Try again</button></div>
+  </div>`
 }
-// Only a direct user gesture may start this film. Keep it out of the muted preview scheduler.
+// Keep the film in the document flow and outside the muted preview scheduler.
 function mountFilm(){
  const trigger=$('.filmPoster'),player=$('#filmPlayer'),video=$('#trailer')
  const error=$('.filmProblem',player)
- const hide=()=>{
-  video.pause()
-  player.close()
+ const bar=$('header')
+ const fullscreen=()=>!!document.fullscreenElement||video.webkitDisplayingFullscreen
+ function fit(behavior){
+  const r=player.getBoundingClientRect()
+  if(r.top<bar.getBoundingClientRect().bottom||r.bottom>innerHeight){
+   player.scrollIntoView({block:'nearest',behavior})
+  }
  }
- trigger.onclick=()=>{
+ let watch
+ function observe(){
+  watch?.disconnect()
+  watch=new IntersectionObserver(entries=>{
+   const last=entries[entries.length-1]
+   if(!last.isIntersecting&&!fullscreen())video.pause()
+  },{rootMargin:'-'+Math.floor(bar.getBoundingClientRect().height)+'px 0px 0px'})
+  watch.observe(player)
+ }
+ function play(compact){
   error.hidden=true
   video.poster=$('img',trigger).currentSrc||$('img',trigger).src
-  player.showModal()
-  const compact=matchMedia('(max-width: 820px), (pointer: coarse) and (max-width: 1180px)').matches
-   ||navigator.connection?.saveData||['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType)
-  video.src=compact?'film-compact.mp4':'film-hd.mp4'
+  trigger.hidden=true
+  player.hidden=false
+  video.src=compact?'film-compact.mp4?v=inline-09':'film-hd.mp4?v=inline-09'
   video.muted=false
-  // Keep play() on the original click stack for iOS inline playback.
+  // Safari requires inline media playback to start in the original click event.
   video.play().catch(e=>{
-   if(!player.open||e.name==='AbortError')return
-   if(e.name==='NotAllowedError')video.focus()
-   else error.hidden=false
+   if(e.name==='AbortError'||e.name==='NotAllowedError')return
+   error.hidden=false
   })
+  video.focus({preventScroll:true})
+  fit(prefers.matches?'instant':'smooth')
+  observe()
  }
- $('button',player).onclick=hide
- player.onclick=e=>{if(e.target===player)hide()}
- player.oncancel=()=>video.pause()
- player.onclose=()=>{
-  if(player.open)return
-  video.pause()
-  video.removeAttribute('src')
-  video.load()
- }
- video.onerror=()=>{if(player.open&&video.hasAttribute('src'))error.hidden=false}
+ trigger.onclick=()=>play(matchMedia('(max-width:820px), (pointer:coarse) and (max-width:1180px)').matches
+   ||navigator.connection?.saveData||['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType))
+ $('button',error).onclick=()=>play(true)
+ video.onerror=()=>{error.hidden=false}
+ // Resizing the reading column can move the film out of view on rotation.
+ let width=innerWidth
+ window.addEventListener('resize',()=>{
+  if(width===innerWidth)return
+  width=innerWidth
+  if(player.hidden||fullscreen())return
+  if(!video.paused)fit('instant')
+  observe()
+ })
  document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause()})
- window.addEventListener('pagehide',()=>{if(player.open)hide()})
+ window.addEventListener('pagehide',()=>video.pause())
 }
 let exampleKey='dock',retest=false
 function metricPanel(){
