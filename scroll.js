@@ -11,7 +11,6 @@
  const approach=new IntersectionObserver(([entry])=>{
   if(!entry.isIntersecting||!canShow()||document.getElementById('opening'))return
   if(!movie.hasAttribute('src')){
-   movie.poster=movie.dataset.poster
    movie.preload='auto'
    movie.src=movie.dataset.src
   }

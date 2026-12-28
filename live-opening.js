@@ -20,13 +20,16 @@ function startOpening(){
  const cues=stage
   ?{second:3420,exit:2710,close:6570,pulse:3000}
   :{second:5290,exit:4450,close:9730,pulse:4780}
- const streaming=stage&&useStream()
+ const streaming=stage
  const white=document.documentElement.dataset.skin==='white'
  const sigil=white?'mark-ink.svg':'assets/brand/mark.svg'
  // Every master uses the same camera clock and a fresh transparent PiPER
  // render composited onto its own backdrop. Play just one decoder.
- const file=white?(phone?'arrival-white-phone.mp4':portrait?'arrival-white-portrait.mp4':'arrival-white.mp4')
+ const master=white?(phone?'arrival-white-phone.mp4':portrait?'arrival-white-portrait.mp4':'arrival-white.mp4')
                  :(phone?'arrival-steel-phone.mp4':portrait?'arrival-steel-portrait.mp4':'arrival-steel.mp4')
+ // Lighter H.264 on phones keeps the original camera timing. WebKit can
+ // decode the inline film without needing VP9 alpha or a second video.
+ const file=mobileFilm?master.replace('arrival-','recovery-'):master
  const punctuate=text=>stage?text.replace(/\./g,'<span class="period">.</span>'):text
  const pair=(a,b)=>`<span class="liveCut"><b>${punctuate(a)}</b></span> <span class="liveCut"><b>${punctuate(b)}</b></span>`
  const layer=document.createElement('div')
@@ -39,13 +42,14 @@ function startOpening(){
     <img class="arrivalSeal" src="${sigil}" alt="">
    </div>
    <div class="liveStatement">
-    <strong>${pair('Workcells','in motion.')}</strong>
+    <strong>${pair('Realistic industrial','workcells.')}</strong>
    </div>
    <div class="liveStatement">
-    <strong>${pair('Six task','families.')}</strong>
+    <strong>${pair('From actions','to products.')}</strong>
    </div>
    <div class="livePulse" aria-hidden="true"><i></i><b></b></div>
   </div>
+  <button id="introPlay" type="button" hidden><svg width="15" height="15" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M3 1.5L12 7 3 12.5Z"/></svg>Play intro</button>
   <img class="liveMark" src="${sigil}" alt="" hidden>`
  if(stage){
   const skip=document.createElement('button')
@@ -61,6 +65,7 @@ function startOpening(){
   })
  }
  document.body.append(layer)
+ window.cellSound?.opening(layer)
  document.body.classList.add('openingLive')
  homeRoot.inert=head.inert=true
  const film=$('video',layer),projection=$('.liveProjection',layer),plate=$('.livePlate',layer),mark=$('.liveMark',layer)
@@ -69,7 +74,75 @@ function startOpening(){
  const ease='cubic-bezier(.2,.76,.22,1)',smooth='cubic-bezier(.33333,0,.66667,1)'
  let preload=0,stall=0,startY=null,done=false,launched=false,armed=false
  let composed=false,asked=false,readyTimer=0
- film.muted=true
+ film.defaultMuted=film.muted=film.playsInline=true
+ film.setAttribute('webkit-playsinline','')
+ const tap=$('#introPlay',layer)
+ const chime=key=>window.cellSound?.play(key)
+ let playingCue=0,questionTimer=0,filmTimer=0,tryTimer=0
+ const beats=[[0,'belt'],[3000,'pulse'],[7700,'grid'],[10700,'four'],[13100,'one'],[17084,'mark']]
+ // Each letter occupies its final position from the outset. Only the newly
+ // typed character and the amber insertion point change on a keystroke.
+ function typeLine(group,start,pace,pause){
+  const glyphs=[]
+  let cursor=start,shown=0
+  for(const line of group){
+   const text=line.textContent
+   line.setAttribute('aria-label',text)
+   line.replaceChildren()
+   for(const char of text){
+    const span=document.createElement('span')
+    span.className='keyGlyph'
+    span.textContent=char
+    span.setAttribute('aria-hidden','true')
+    line.append(span)
+    glyphs.push({span,at:cursor,char})
+    cursor+=pace*(char===' '?1.45:/[.,?]/.test(char)?2.3:1)
+   }
+   cursor+=pause
+  }
+  return t=>{
+   let last
+   while(shown<glyphs.length&&glyphs[shown].at<=t){
+    if(shown)glyphs[shown-1].span.classList.remove('typing')
+    last=glyphs[shown++]
+    last.span.classList.add('typed')
+   }
+   if(last){
+    if(shown<glyphs.length)last.span.classList.add('typing')
+    if(t-last.at<110&&last.char!==' ')chime(last.char==='?'?'question':'type')
+   }
+   return shown<glyphs.length
+  }
+ }
+ const typeQuestion=typeLine(questions,85,32,115)
+ const beltWriters=statements.map((block,i)=>typeLine($$('b',block),i?cues.second+45:105,i?35:31,60))
+ function clockQuestion(){
+  if(done||document.hidden||dissolving||launched)return
+  if(typeQuestion(intro[0]?.currentTime||0))questionTimer=requestAnimationFrame(clockQuestion)
+ }
+ function clockFilm(){
+  filmTimer=0
+  if(done||document.hidden||switching||film.paused||layer.dataset.phase!=='film')return
+  const t=film.currentTime*1000
+  if(appleWebKit)syncFilm()
+  if(t<7400)for(const write of beltWriters)write(t)
+  while(playingCue<beats.length&&beats[playingCue][0]<=t){
+   const [at,key]=beats[playingCue++]
+   if(t-at<240)chime(key)
+  }
+  if(appleWebKit||playingCue<beats.length)filmTimer=requestAnimationFrame(clockFilm)
+ }
+ function askToPlay(){
+  if(done||document.hidden||film.ended||layer.dataset.phase==='landing')return
+  tap.hidden=false
+ }
+ on(tap,'click',()=>{
+  tap.hidden=true
+  if(film.error){film.src=master.replace('arrival-','recovery-');film.load()}
+  if(launched)play()
+  else tryInline()
+ })
+
  function motion(group,element,frames,duration,delay=0,easing=ease){
   const anim=element.animate(frames,{delay,duration,easing,fill:'both'})
   if(group===timeline||document.hidden){anim.pause();anim.currentTime=0}
@@ -106,6 +179,7 @@ function startOpening(){
   if(done)return
   done=true;finishOpening=null
   abort.abort();clearTimeout(preload);clearTimeout(stall);clearTimeout(readyTimer)
+  cancelAnimationFrame(questionTimer);cancelAnimationFrame(filmTimer);clearTimeout(tryTimer)
   for(const a of [...intro,...timeline,...landing])a.cancel()
   releasePlate()
   layer.remove()
@@ -115,13 +189,25 @@ function startOpening(){
   if(streaming)clipBank.setup()
  }
  finishOpening=finish
- on(film,'error',finish)
+ on(film,'error',()=>{
+  if(done||layer.dataset.phase==='landing')return
+  if(!recovering){
+   recovering=true
+   film.src=master.replace('arrival-','recovery-')
+   if(launched)play()
+   else if(questionComplete)tryInline()
+  }else askToPlay()
+ })
  on(window,'pagehide',finish)
  on(window,'keydown',e=>{
   if(stage&&e.key==='Tab'&&layer.dataset.phase!=='landing'){
-   e.preventDefault();$('#introSkip',layer).focus({preventScroll:true});return
+   e.preventDefault()
+   const controls=$$('button',layer).filter(b=>!b.hidden)
+   const index=controls.indexOf(document.activeElement)
+   controls[(index+(e.shiftKey?-1:1)+controls.length)%controls.length]?.focus({preventScroll:true})
+   return
   }
-  if(e.target.id==='introSkip'&&(e.key===' '||e.key==='Enter'))return
+  if(e.target.closest?.('button')&&(e.key===' '||e.key==='Enter'))return
   if(!['Escape',' ','Enter','ArrowDown','PageDown','Tab'].includes(e.key))return
   if(e.key!=='Tab')e.preventDefault()
   finish()
@@ -148,6 +234,13 @@ function startOpening(){
   const t=film.currentTime*1000
   const running=!document.hidden&&!film.paused&&!film.seeking&&film.readyState>=3
   for(const animation of timeline){
+   // WebKit may finish a delayed animation as soon as a paused effect
+   // is resumed. Let the media clock drive the effects directly there.
+   if(appleWebKit){
+    const time=Math.min(t,animation.effect.getComputedTiming().endTime)
+    if(animation.currentTime!==time)animation.currentTime=time
+    continue
+   }
    if(animation.playbackRate!==film.playbackRate)animation.playbackRate=film.playbackRate
    if(!running||animation.playState!=='running'||Math.abs(animation.currentTime-t)>45)animation.currentTime=t
    const active=running&&t<animation.effect.getComputedTiming().endTime
@@ -184,25 +277,13 @@ function startOpening(){
   motion(timeline,$('.arrivalSeal',projection),[{opacity:0},{opacity:1}],410,markAt,smooth)
   motion(timeline,film,[{opacity:1},{opacity:0}],380,markAt+288,smooth)
   if(!stage)motion(timeline,plate,[{opacity:0},{opacity:1}],310,0,smooth).onfinish=()=>{
-   if(!done&&layer.dataset.phase==='film')arms.pause()
+   if(!done&&layer.dataset.phase==='film')arms.pause?.()
   }
   if(!stage)for(const [index,el] of questions.entries())motion(timeline,el,[atRest,above],285,index*65,smooth)
   for(const [index,statement] of statements.entries()){
-   // In V3 move two whole lines per statement. A word crossing a clip
-   // boundary no longer repaints a separate layer or beats its neighbour.
    if(stage){
-    for(const [i,line] of [...statement.children].entries()){
-     const incoming=(index?cues.second:90)+i*112
-     const outgoing=(index?cues.close:cues.exit)+i*62
-     const length=outgoing+488-incoming
-     const stay={opacity:1,transform:'translate3d(0,0,0)'}
-     motion(timeline,line,[
-      {opacity:0,transform:'translate3d(0,.48em,0)',offset:0,easing:'cubic-bezier(.18,.7,.16,1)'},
-      {...stay,offset:714/length},
-      {...stay,offset:(outgoing-incoming)/length,easing:smooth},
-      {opacity:0,transform:'translate3d(0,-.32em,0)',offset:1}
-     ],length,incoming,'linear')
-    }
+    const outgoing=index?cues.close:cues.exit
+    motion(timeline,statement,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-.3em)'}],335,outgoing,smooth)
     continue
    }
    for(const [i,text] of statement.querySelectorAll('b').entries()){
@@ -227,7 +308,7 @@ function startOpening(){
  }
  // A busy decoder or a suspended tab can deliver a waiting event and its
  // recovery far apart. Keep playing while the media clock still advances.
- let retriedAt=-1,recovering=false,switching=false,heldFrame=null
+ let retriedAt=-1,recovering=mobileFilm,switching=false,heldFrame=null
  let lastWait=-1,waitCost=0,underruns=0
  function reduceDecodeLoad(){
   if(recovering||done||document.hidden||film.currentTime>film.duration-1.5)return false
@@ -285,28 +366,40 @@ function startOpening(){
    play()
   },cached?180:6500)
  }
- let firstRequest=0,questionComplete=false,dissolving=false
+ let questionComplete=false,dissolving=false,attempting=false
  function revealReady(){
-  if(done||document.hidden||!streaming||!questionComplete||dissolving||!armed||film.readyState<2)return
-  const seconds=film.buffered.length?film.buffered.end(0):0
-  const elapsed=(performance.now()-firstRequest)/1000
-  // On a slow connection keep the moving arms visible while the film
-  // builds a safe lead. Never start a dissolve onto an empty decoder.
-  if(seconds<film.duration-.16&&film.networkState!==1
-    &&(seconds<2.5||seconds<elapsed*1.16))return
+  if(done||document.hidden||!questionComplete||dissolving||attempting||launched||!tap.hidden)return
+  tryInline()
+ }
+ function tryInline(){
+  if(done||document.hidden||launched||attempting)return
+  prepare()
+  attempting=true
+  clearTimeout(tryTimer)
+  // Never wait for preload, for the arm decoder, or for canplaythrough.
+  // Mobile browsers may not fetch even the first byte until play() is called.
+  tryTimer=setTimeout(()=>{if(!launched){attempting=false;askToPlay()}},4200)
+  film.play().catch(e=>{
+   attempting=false
+   if(document.hidden||done||launched)return
+   if(e.name==='AbortError'&&!film.error)return
+   askToPlay()
+  })
+ }
+ function expose(){
+  if(done||dissolving||!questionComplete||film.paused)return
+  attempting=false
   dissolving=true
+  tap.hidden=true
+  clearTimeout(tryTimer)
   for(const [i,line] of questions.entries())
-   motion(intro,line,[atRest,{opacity:0,transform:'translateY(-74%)'}],340,i*40,smooth)
-  motion(intro,plate,[{opacity:0},{opacity:1}],380,0,smooth).onfinish=begin
+   motion(intro,line,[atRest,{opacity:0,transform:'translateY(-38%)'}],225,i*20,smooth)
+  motion(intro,plate,[{opacity:0},{opacity:1}],230,0,smooth)
+  begin()
  }
- if(streaming){
-  for(const ev of ['loadeddata','progress','canplaythrough','suspend'])on(film,ev,revealReady)
-  // Delay background catalogue transfers until the heavy mosaics are gone.
-  on(film,'ended',()=>clipBank.setup(),{once:true})
- }
+ if(streaming)on(film,'ended',()=>clipBank.setup(),{once:true})
  function prepare(){
   if(done||film.hasAttribute('src')||document.hidden)return
-  firstRequest=performance.now()
   film.src=file
  }
  function play(){
@@ -315,7 +408,7 @@ function startOpening(){
   film.play().catch(e=>{
    if(document.hidden||done||layer.dataset.phase!=='film')return
    if(e.name==='AbortError')guard()
-   else finish()
+   else askToPlay()
   })
  }
  function begin(){
@@ -324,12 +417,15 @@ function startOpening(){
   compose()
   // Preload has already decoded the first frame under the question.
   // Let the outgoing pose dissolve without running two clocks at once.
-  if(stage)arms.pause()
+  if(stage)arms.pause?.()
   layer.dataset.phase='film'
-  play()
+  if(film.paused)play()
  }
  on(film,'playing',()=>{
   if(switching)return
+  if(!launched&&streaming)expose()
+  tap.hidden=true
+  if(!filmTimer)clockFilm()
   clearTimeout(stall)
   if(heldFrame){heldFrame.remove();heldFrame=null}
   if(lastWait>=0&&!recovering){
@@ -345,10 +441,15 @@ function startOpening(){
  on(document,'visibilitychange',()=>{
   if(layer.dataset.phase==='film'){
    lastWait=-1
-   if(document.hidden){clearTimeout(stall);arms.pause();film.pause();syncFilm()}
+   if(document.hidden){clearTimeout(stall);arms.pause?.();film.pause();syncFilm()}
    else play()
   }else{
-   if(streaming&&!document.hidden){prepare();revealReady()}
+   if(streaming&&!document.hidden){
+    prepare()
+    if(asked&&!questionComplete){cancelAnimationFrame(questionTimer);clockQuestion()}
+    if(questionComplete&&!film.paused)expose()
+    else revealReady()
+   }
    const active=layer.dataset.phase==='question'?intro:landing
    for(const a of active){
     if(a.playState==='finished')continue
@@ -372,6 +473,7 @@ function startOpening(){
   const scale=target.width/initial,delta=cx+initial/2-target.right
   mark.style.width=initial+'px'
   mark.hidden=false
+  after(landing,800,()=>chime('title'))
   const enter=150,duration=1040
   const fade=motion(landing,plate,[{opacity:1},{opacity:0}],enter,0,'linear')
   if(stage)fade.onfinish=releasePlate
@@ -418,9 +520,10 @@ function startOpening(){
   if(done||asked)return
   asked=true
   if(streaming){
-   for(const [index,text] of questions.entries())motion(intro,text,[fromBelow,atRest],760,index*170)
+   for(const text of questions)motion(intro,text,[atRest,atRest],2350)
+   clockQuestion()
    motion(intro,bridge,[{opacity:0},{opacity:1}],430)
-   preload=setTimeout(()=>{compose();prepare()},370)
+   compose();prepare()
    after(intro,2280,()=>{questionComplete=true;revealReady()})
    return
   }
@@ -452,9 +555,9 @@ function startOpening(){
  }
  // Start text on the warmed arm frame. A media error must not strand a visitor.
  if(streaming){
-  readyTimer=setTimeout(finish,26500)
+  readyTimer=setTimeout(askToPlay,9500)
   on(film,'playing',()=>clearTimeout(readyTimer),{once:true})
-  on(arms,'error',()=>{armed=true;revealReady()},{once:true})
+  on(arms,'error',revealReady,{once:true})
   Promise.race([document.fonts.ready,new Promise(ok=>setTimeout(ok,240))]).then(ask)
  }else if(stage){
   readyTimer=setTimeout(ask,1050)

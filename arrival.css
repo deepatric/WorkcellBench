@@ -62,3 +62,27 @@
  #opening #introSkip{min-height:32px;top:5px;font-size:12px;right:4vw}
  #opening .liveQuestion{padding-top:18svh}
 }
+
+/* The full line is measured once. Revealing a glyph never moves the title. */
+#opening.liveFilm .liveStatement strong{opacity:1;font-size:min(4.5vw,7.1svh,88px)}
+#opening .keyGlyph{visibility:hidden}
+#opening .keyGlyph.typed{visibility:visible}
+#opening .keyGlyph.typing{position:relative}
+#opening .keyGlyph.typing::after{
+ content:"";position:absolute;left:calc(100% + .06em);width:max(2px,.048em);height:.86em;
+ top:50%;transform:translateY(-47%);background:var(--glow)
+}
+#opening .liveStatement .liveCut:last-child .keyGlyph:last-child,
+#opening .liveQuestion .liveCut:last-child .keyGlyph:last-child{color:var(--glow)}
+#introPlay{
+ position:absolute;left:50%;transform:translateX(-50%);bottom:max(env(safe-area-inset-bottom),14svh);
+ display:inline-flex;align-items:center;justify-content:center;z-index:5;gap:.7em;
+ min-height:46px;white-space:nowrap;padding:0 22px;border-radius:24px;
+ color:var(--ink);background:var(--page);border:1px solid var(--line);font-size:15px;
+ font-weight:650;box-shadow:0 8px 30px #0b295c18
+}
+#introPlay svg{color:var(--glow)}
+#introPlay[hidden],#home .armLoop + #robot{display:none}
+@media(max-aspect-ratio:11/10){
+ #opening.liveFilm .liveStatement strong{font-size:min(5.96vw,5.6svh,60px)}
+}

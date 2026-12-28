@@ -9,7 +9,8 @@ function relayCover(){
     <p>Robot productivity in dynamic workcells.</p>
    </div>
    <div class="bridge">
-    <video id="robot" aria-label="Two PiPER arms pass a workpiece left to right, then right to left." data-src="${src}.webm" data-fallback="assets/english/relay-60-${quality}.webm" data-poster="${stage||compactScreen()?src+'.webp':src+'-still.png'}" preload="none" playsinline muted loop disablepictureinpicture></video>
+    ${useImageAlpha?'<img class="armLoop" alt="Two robot arms exchanging a workpiece." decoding="async" data-src="handoff-alpha-mobile.webp">':''}
+    <video id="robot"  aria-label="Two PiPER arms pass a workpiece left to right, then right to left." data-src="${src}.webm" data-fallback="assets/english/relay-60-${quality}.webm" data-poster="${stage||compactScreen()?src+'.webp':src+'-still.png'}" preload="none" playsinline muted loop disablepictureinpicture></video>
    </div>
    <div class="relayFoot">
     <div class="entryLinks">${jump('aisle','Walk the aisle','go')}</div>

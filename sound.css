@@ -1,0 +1,50 @@
+/* The opening is outside the inert header. Both switches share a state. */
+.cellSound {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  padding:0;
+  border-radius:50%;
+  color:var(--pale);
+  touch-action:manipulation;
+  transition:color .16s, border-color .16s, background-color .16s;
+}
+.cellSound[aria-pressed="true"] .soundMuted,
+.cellSound[aria-pressed="false"] .soundWaves { display:none }
+.cellSound .soundWaves { stroke:var(--glow) }
+.cellSound:is(:hover,:focus-visible) { color:var(--glow) }
+#headerSound { width:38px; min-height:38px; margin-inline:-5px }
+#opening .introTools {
+  --diameter:40px;
+  position:absolute;
+  z-index:4;
+  top:max(env(safe-area-inset-top),calc(var(--head)/2 - 20px));
+  right:max(env(safe-area-inset-right),clamp(17px,2.4vw,56px));
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+#opening .introTools #introSkip { position:static }
+#introSound {
+  width:var(--diameter);
+  height:var(--diameter);
+  border:1px solid var(--line);
+  background:var(--page);
+}
+#introSound:is(:hover,:focus-visible) {
+  border-color:var(--glow);
+  background:var(--surface);
+}
+.liveLanding #introSound { animation:skipAway .2s 1.04s forwards }
+@media(max-width:640px) {
+  #opening .introTools { --diameter:36px; gap:8px }
+  .cellSound svg { width:19px; height:19px }
+}
+@media(max-width:380px) {
+  body>header .bar:has(#headerSound) { gap:10px }
+  body>header:has(#headerSound) .brand { font-size:16px }
+}
+@media(max-height:520px) and (orientation:landscape) {
+  #opening .introTools { --diameter:32px; top:5px; right:4vw }
+}

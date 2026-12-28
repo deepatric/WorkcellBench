@@ -34,8 +34,8 @@ function workcellConcept(){
   <div class="unitScore"><span>Passed</span><span>Delivered</span><strong><b>+1</b> accepted unit</strong></div>
  </div>
  <div class="unitDiagram" data-view="0">
-  <div class="unitModel"><img loading="lazy" decoding="async" src="unit-idle.webp" width="2592" height="1440" alt="Two robot arms beside an inspection fixture, with incoming parts on the left and finished units on the right.">
-   <video id="unitProcess" muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback aria-label="The two arms clear the fixture. A part advances and the inspection head lowers, scans the part, then rises."></video>
+  <div class="unitModel"><div class="unitVisual"><img class="unitStill" loading="lazy" decoding="sync" src="unit-idle.webp" width="2592" height="1440" alt="Two robot arms beside an inspection fixture, with incoming parts on the left and finished units on the right.">
+   <video class="unitLayer" id="unitProcess" muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback aria-label="The two arms clear the fixture. A part advances and the inspection head lowers, scans the part, then rises."></video></div>
    <svg viewBox="0 0 1000 556" aria-hidden="true" preserveAspectRatio="none">
    <g class="unitFlow"><path d="M124 331L271 352Q322 348 379 266L494 306L637 325Q693 368 856 380" /></g>
    <g class="unitAccept"><path d="M755 318l17 18 28-41"/></g>
@@ -69,6 +69,11 @@ function initConcept(){
   [first.slice(0,2),first.slice(2,4),[.402,.619],sensor(first)],
   [[first[4]-.032,first[5]+.012],first.slice(2,4),[.495,.561],[.785,.655]]
  ]
+ const visual=$('.unitVisual',model)
+ const ready=()=>visual.classList.add('ready')
+ if(idle.complete&&idle.naturalWidth)ready()
+ else idle.addEventListener('load',ready,{once:true})
+ let picture=null,frameSource='',startedAt=0,switchTimer=0
  const nativeFrames=typeof movie.requestVideoFrameCallback==='function'
  let view=0,active=-1,geometry=[],request=null,requested=false,failed=false,visibleFrame=false,lastPhase=''
  const pins=parts.map((b,i)=>{
@@ -96,8 +101,8 @@ function initConcept(){
  // The grippers and the inspection marker share the rendered frame clock.
  // Read the scan and pass cues from the same 6 s cycle as the renderer.
  function positionForTime(time){
-  if(view!==1||!visibleFrame||!geometry.length||!movie.duration)return
-  const progress=time/movie.duration
+  if(view!==1||!visibleFrame||!geometry.length)return
+  const progress=time/(picture?6:movie.duration||6)
   const frame=unitTrack[Math.round(progress*unitTrack.length)%unitTrack.length]
   point(0,frame[0],frame[1])
   point(1,frame[2],frame[3])
@@ -120,60 +125,122 @@ function initConcept(){
   })
   path.setAttribute('viewBox',`0 0 ${box.width} ${box.height}`)
   for(const [i,pos]of coords[view].entries())point(i,...pos)
-  positionForTime(movie.currentTime)
+  positionForTime(picture?(performance.now()-startedAt)/1000%6:movie.currentTime)
  }
  function eligible(){
   return view===1&&onStage.has('workcell')&&canShow()&&!failed
  }
+ // Keep an opaque contribution from the still until a decoded frame is
+ // on the compositor. The shadow and the labels stay outside this blend.
+ function changeLayer(show){
+  if(visibleFrame===show)return
+  visibleFrame=show
+  cancelAnimationFrame(switchTimer)
+  visual.classList.add('blending')
+  diagram.classList.toggle('hasMotion',show)
+  const settle=()=>{
+   if(show!==visibleFrame)return
+   const opacity=Number(getComputedStyle(idle).opacity)
+   if(show?opacity>.01:opacity<.99){
+    switchTimer=requestAnimationFrame(settle)
+    return
+   }
+   visual.classList.remove('blending')
+   if(visibleFrame||view===1)return
+   if(picture){
+    picture.removeAttribute('src')
+    startedAt=0
+   }else if(movie.readyState>=1&&movie.currentTime>.01)movie.currentTime=0
+  }
+  switchTimer=requestAnimationFrame(settle)
+ }
  function scheduleFrame(){
-  if(request!==null||!eligible()||movie.paused)return
-  request=nativeFrames?movie.requestVideoFrameCallback(didPaint):requestAnimationFrame(didPaint)
+  if(request!==null||!eligible()||(picture?!startedAt:movie.paused))return
+  request=nativeFrames&&!picture?movie.requestVideoFrameCallback(didPaint):requestAnimationFrame(didPaint)
  }
  function didPaint(now,meta){
   request=null
   if(!eligible())return
-  if(!visibleFrame&&movie.readyState>=2){
-   visibleFrame=true
-   diagram.classList.add('hasMotion')
-  }
-  positionForTime(meta?.mediaTime??movie.currentTime)
+  const time=picture?Math.max(0,now-startedAt)/1000%6:meta?.mediaTime??movie.currentTime
+  // Cover the loop seek with the matching rest pose while the video
+  // decoder queues the first sample of the new cycle.
+  if(!picture&&movie.duration-time<.15)changeLayer(false)
+  else if(picture||movie.readyState>=2&&!movie.seeking)changeLayer(true)
+  positionForTime(time)
   if(loupe)paintLens()
   scheduleFrame()
  }
  function rest(){
   if(request!==null){
-   if(nativeFrames)movie.cancelVideoFrameCallback(request)
+   if(nativeFrames&&!picture)movie.cancelVideoFrameCallback(request)
    else cancelAnimationFrame(request)
    request=null
   }
   if(!movie.paused)movie.pause()
   if(view!==1||failed){
-   visibleFrame=false
-   diagram.classList.remove('hasMotion')
+   changeLayer(false)
    delete diagram.dataset.check
    phases('')
   }
  }
+ function useFrames(){
+  if(picture)return
+  rest()
+  movie.style.display='none'
+  picture=new Image()
+  picture.className='unitLayer'
+  picture.alt=''
+  picture.decoding='async'
+  picture.onload=()=>{
+   if(!picture.hasAttribute('src')||!picture.naturalWidth)return
+   startedAt=performance.now()
+   scheduleFrame()
+  }
+  picture.onerror=()=>{
+   if(!picture.hasAttribute('src'))return
+   failed=true
+   diagram.classList.add('motionUnavailable')
+   rest()
+  }
+  visual.append(picture)
+  // Keep one compressed copy across scroll passes. Remounting the image
+  // restarts frame zero together with the inspection markers.
+  const src='unit-motion.webp'
+  if(location.protocol==='file:'){frameSource=src;return}
+  fetch(src,{cache:'force-cache'}).then(r=>{
+   if(!r.ok)throw Error('Motion not available')
+   return r.blob()
+  }).then(blob=>URL.createObjectURL(blob)).catch(()=>src).then(url=>{
+   frameSource=url
+   if(eligible())refresh()
+  })
+ }
  function refresh(){
   const nearby=onStage.has('workcell')&&canShow()
   if(nearby&&!requested&&!failed&&(view===1||!navigator.connection?.saveData)){
-   // A single transparent, muted loop fits both palettes. Start preparing
-   // it only as this section reaches the viewport.
    requested=true
-   movie.preload='auto'
-   movie.src='unit-process.webm'
+   if(useImageAlpha)useFrames()
+   else{
+    movie.preload='auto'
+    movie.src='unit-process.webm'
+   }
   }
   if(!eligible()){rest();return}
-  if(movie.paused)movie.play().then(scheduleFrame).catch(()=>{})
+  if(picture){
+   if(frameSource&&!picture.hasAttribute('src'))picture.src=frameSource
+   scheduleFrame()
+  }else if(movie.paused)movie.play().then(scheduleFrame).catch(e=>{
+   if(e.name!=='AbortError'&&eligible()){useFrames();refresh()}
+  })
   else scheduleFrame()
  }
  movie.addEventListener('playing',scheduleFrame)
- movie.addEventListener('error',()=>{failed=true;rest();leadLines()})
+ movie.addEventListener('error',()=>{useFrames();refresh();leadLines()})
  // The magnifier samples the displayed source. It never seeks or starts
  // another video, and only draws while the pointer is held down.
  let loupe=null,ctx=null
  function paintLens(){
-  const source=visibleFrame&&movie.readyState>=2?movie:idle
+  const source=visibleFrame?(picture||movie):idle
   if(!loupe||!ctx||(source===idle&&!idle.naturalWidth))return
   const {w,h,u,v}=loupe
   ctx.clearRect(0,0,lens.width,lens.height)
@@ -245,7 +312,6 @@ function initConcept(){
   parts.forEach((b,i)=>{$('span',b).textContent=info.notes[i][0]})
   annotate(-1)
   refresh()
-  if(n!==1&&movie.readyState>=1&&movie.currentTime>.01)movie.currentTime=0
   leadLines()
  }
  // Pin with CSS only. The first cycle starts when the lower viewport

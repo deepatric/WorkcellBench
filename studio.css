@@ -11,18 +11,18 @@
 .relayIntro .primary{gap:15px;min-height:clamp(42px,5.4svh,70px)}
 .relayIntro .primary svg{order:-1}
 .bridge{position:relative;width:100%;height:min(26.39vw,42svh);margin-top:0;display:grid;align-items:center;justify-items:center;pointer-events:none}
-.bridge video{position:absolute;left:50%;top:50%;width:100%;height:100%;max-width:none;object-fit:fill;transform:translate(-50%,-50%)}
+.bridge :is(video,.armLoop){position:absolute;left:50%;top:50%;width:100%;height:100%;max-width:none;object-fit:fill;transform:translate(-50%,-50%)}
 .relayFoot{display:flex;align-items:center;justify-content:center;width:100%;position:relative;height:clamp(42px,6svh,92px);margin-top:-1svh;padding-bottom:1.5svh}
 .relayIntro .line2{display:block;color:inherit}
 .toFloor svg{color:var(--glow)}
 @media(min-width:721px) and (min-aspect-ratio:16/9){
  .bridge{height:24vw;margin-block:-1vw}
- .bridge video{height:auto}
+ .bridge :is(video,.armLoop){height:auto}
  .relayIntro h1{font-size:min(5vw,8svh)}
 }
 @media(min-width:721px) and (max-aspect-ratio:1/1){
  .bridge{height:39vw;margin-top:5vw}
- .bridge video{width:148%;height:auto}
+ .bridge :is(video,.armLoop){width:148%;height:auto}
  .relayIntro p{width:76vw}
 }
 @media(max-width:720px){
@@ -34,7 +34,7 @@
  .relayIntro p br{display:none}
  .relayIntro .primary{gap:9px}
  .bridge{height:42vw;margin-block:6svh 5svh}
- .bridge video{width:158%;height:auto}
+ .bridge :is(video,.armLoop){width:158%;height:auto}
 
  .relayFoot{margin-bottom:2svh}
  .galleryTitle .bar{gap:10px}
@@ -56,7 +56,7 @@
  .relayIntro p{max-width:78vw;font-size:12px;line-height:1.45;margin:7px auto}
  .relayIntro .primary{min-height:32px;font-size:12px}
  .bridge{height:clamp(143px,45svh,30vw);margin:-.95vw 0}
- .bridge video{width:100%;height:auto}
+ .bridge :is(video,.armLoop){width:100%;height:auto}
  .relayFoot{height:33px;padding-bottom:0;margin:0}
 }
 @media(max-width:380px){.galleryTitle .link{font-size:11px;gap:3px}.galleryTitle .bar{gap:6px}.galleryTitle .link svg{width:14px}.galleryTitle .bar:lang(en) .link svg{display:none}}

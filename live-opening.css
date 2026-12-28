@@ -5,7 +5,7 @@
 .handoff .relayIntro h1 img{width:.966em;aspect-ratio:100/76;height:auto;transform:translateY(.035em)}
 .handoff .relayIntro p{max-width:none;width:100%;color:#cddaf0;font:500 min(2.54vw,4.22svh,62px)/1.28 Manrope,sans-serif;letter-spacing:-.025em;margin:clamp(11px,1.1vw,30px) auto 0;white-space:nowrap}
 .handoff .bridge{position:absolute;top:64%;margin:0;left:0;transform:translateY(-50%);height:min(28vw,46svh)}
-.handoff .bridge video{height:auto;width:min(104%,184svh)}
+.handoff .bridge :is(video,.armLoop){height:auto;width:min(104%,184svh)}
 .handoff .relayFoot{position:absolute;bottom:0;left:0;width:100%;display:flex;justify-content:center;align-items:center;margin:0;padding:0 var(--edge);height:clamp(54px,10svh,104px);z-index:3}
 .handoff .entryLinks{display:flex;align-items:center;gap:clamp(30px,3.8vw,90px)}
 .handoff .relayFoot .link{font-size:clamp(12px,1.02vw,20px);letter-spacing:.02em;font-weight:590;color:#e5efff}
@@ -79,7 +79,7 @@ html[data-opening="live"] .liveFilm video{transform:translateZ(0)}
  .liveFilm .liveStatement p{font-size:min(4.05vw,2.24svh)}
 }
 @media (min-aspect-ratio:46/25), (max-height:520px) and (orientation:landscape){
- .handoff .bridge video{mask-image:linear-gradient(90deg,transparent,#000 7% 93%,transparent)}
+ .handoff .bridge :is(video,.armLoop){mask-image:linear-gradient(90deg,transparent,#000 7% 93%,transparent)}
 }
 @media (max-aspect-ratio:2/3){
  #aisleTour .walkBadge{top:94%;transform:translate(-50%,0)}
@@ -89,7 +89,7 @@ html[data-opening="live"] .liveFilm video{transform:translateZ(0)}
  .handoff .relayIntro h1{font-size:10.48vw}
  .handoff .relayIntro p{font-size:3.64vw;margin-top:3.1vw}
  .handoff .bridge{height:50vw;top:60%}
- .handoff .bridge video{width:151%}
+ .handoff .bridge :is(video,.armLoop){width:151%}
 
 
 }
@@ -104,7 +104,7 @@ html[data-opening="live"] .liveFilm video{transform:translateZ(0)}
  .handoff .relayIntro h1{font-size:12svh}
  .handoff .relayIntro p{font-size:4.1svh;margin-top:1.6svh}
  .handoff .bridge{top:60%;height:46svh}
- .handoff .bridge video{width:min(96%,177svh)}
+ .handoff .bridge :is(video,.armLoop){width:min(96%,177svh)}
  .handoff .relayFoot{height:12svh}
 
 }
@@ -129,8 +129,8 @@ html[data-opening="live"] .liveFilm video{transform:translateZ(0)}
 @media(max-height:500px) and (orientation:landscape){
  .liveFilm #introSkip{top:8px;right:10px;min-height:38px;padding-inline:12px;gap:5px}
 }
-html[data-opening="live"] .handoff .bridge video[data-warming]{opacity:0}
-html[data-opening="live"] .handoff .bridge video{transition:opacity .32s ease;transform:translate3d(-50%,-50%,0)}
+html[data-opening="live"] .handoff .bridge :is(video,.armLoop)[data-warming]{opacity:0}
+html[data-opening="live"] .handoff .bridge :is(video,.armLoop){transition:opacity .32s ease;transform:translate3d(-50%,-50%,0)}
 html[data-opening="live"] #atmosphere div:last-child{animation:none}
 /* The V3 compositor moves the headline and supporting line as two surfaces. */
 html[data-opening="live"] .liveFilm .liveStatement :is(strong,p){

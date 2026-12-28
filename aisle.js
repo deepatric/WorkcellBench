@@ -198,7 +198,7 @@ function mountAisle(){
  // This is a starting position, not a trim. Playback keeps the whole cycle.
  const stillFrame={A01:204,A02:302,A03:234,B01:234,B02:227,B03:242,B04:219,B05:189,
   C01:287,C02:204,D01:234,D02:272,D03:219,E01:234,E02:234,F01:181}
- const vp9=!!document.createElement('video').canPlayType('video/webm; codecs="vp9"')
+ const vp9=!useImageAlpha&&!!document.createElement('video').canPlayType('video/webm; codecs="vp9"')
  function prepareClip(s){
   if(s.clip||s.noClip||!vp9)return s.clip
   const clip=s.clip=hoverClip(s.base+'.webm')

@@ -8,7 +8,11 @@
 #challenge .cableScene{grid-area:picture;margin:0;min-width:0;align-self:center}
 #challenge .changeoverPicture{position:relative;aspect-ratio:16/10;inset:auto;min-height:0;width:100%;height:auto;margin:0;border-radius:12px;overflow:hidden;z-index:auto;box-shadow:0 18px 36px -22px color-mix(in srgb,var(--shadow) 70%,#1e3047),0 0 0 1px var(--edge-light)}
 #challenge .changeoverPicture:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 1px #ffffff54}
-#challenge #changeover{position:absolute;inset:0;max-width:none;width:100%;height:100%;mask-image:none;object-fit:cover;object-position:50% 52%;transform:none}
+#challenge .changeoverPicture{background:url("data:image/webp;base64,UklGRqQCAABXRUJQVlA4IJgCAAAQDwCdASpIACgAPwl2sFIrpySirvkoAXAhCWMAxQyHb/7NtMV11fAmXBwk1DLTX+HDDBjTKBdDLtHrOlhEUs5QtdQAl5pmMeweYumd2c/uVkYZAhc+IUlJis1wQ5sFJZWgzcskE3Md9uPg5Muss4a1hD87VNZkXO2knI5g29HOMcAA/uPWe3uli5IJb+EJ6b1QSjifmJItVpJTdbLQq84wNmJrPwSI1mLID0xjKyP9pvKk/s3/uigvSBwwOXgAqhngjCWx87doURlf9A6mxCJprcA4zShg+jGv+97np3FoDC4Gu/Fs/cximpVWe+VZdvANUoqIs/qBZGBHJBOvdmmqytbYIOHcQdzPk8rn8JLgOcT2Lif2LLpO7WmYs+bkLMGZBrkbV+vmI4cJjK6f2qF/zFD4XF7InlOMKVtZEbhLiVc0j6kig/eII773nGEMY0j0parUIw7kio6iVwELh+WkGT18N5OxCF+oVa3ojYsqLSEBpAOKExOjBVfhe9vB9K2UB5MzXZqvwI69DrAw/gKTRd18Hf1sKhDGsgchuMR5dE4czj4ex/x94AdihxAf5MOBd/N/gB/rtoCEz053+SA+VG+QJ2vVVkNCfZPyg2DBdmTVAYk65j2zXAoBSC4W7mbv9YUDzwKSpOeC3z9QDIVEr2+RrCVhKVWEGv7/lZbIUuex3vlApty+YjE0fPV8xXIZE9C5OYqHiUImjIF4Mwn2FNkNL1qUmb/YBT4rtACs/oVg6Y2WhMfvnp+babZpbj1VhupQycFIOReLiS0FN5ZbUvhEPI6HeZx3cmK29ABBQXkfkZssUbPs6lMsEMTXOFKSAW8S3mW7LYM6b3KUEBET5fXwQTjrG3I1BAH+KI/HTBEvpm3YoAAA") 50% 52%/cover no-repeat}
+#challenge .changeoverPicture img,#challenge #changeover{position:absolute;inset:0;max-width:none;width:100%;height:100%;mask-image:none;object-fit:cover;object-position:50% 52%;transform:none}
+#challenge #changeover{opacity:0}
+#challenge #changeover[data-painted]{opacity:1;transition:opacity .1s ease-out}
+#challenge #changeover[data-tail]{opacity:0;transition:opacity var(--bridge-time) ease-in-out}
 #challenge figcaption,#challenge .cableLinks{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:var(--small);color:var(--muted)}
 #challenge figcaption{margin:1em 0 0}
 #challenge figcaption a{display:inline-flex;gap:.75em;align-items:center;color:var(--ink);font-weight:600}

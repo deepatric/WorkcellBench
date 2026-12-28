@@ -65,9 +65,24 @@ function overviewInteractions(){
  const stage=$('.scopeStage',preview),caption=$('p',preview),menu=$('#menu')
  const players=new Map()
  let chosen,active,shown,releaseTimer,near=false,visible=false
+ let below,fadeTimer,pickTimer,lastPick=-Infinity
+ function finishFade(){
+  clearTimeout(fadeTimer)
+  below?.parentElement?.removeAttribute('data-below')
+  below=null
+ }
  function reveal(v){
-  if(v!==active)return
-  if(shown!==v)shown?.removeAttribute('data-visible')
+  if(v!==active||v===shown||v.dataset.model!==chosen.dataset.model)return
+  finishFade()
+  if(shown){
+   // Only the incoming pane fades. The old pane stays fully opaque underneath.
+   below=shown
+   below.removeAttribute('data-visible')
+   below.parentElement.setAttribute('data-below','')
+   below.parentElement.removeAttribute('data-front')
+   fadeTimer=setTimeout(finishFade,145)
+  }
+  v.parentElement.setAttribute('data-front','')
   v.setAttribute('data-visible','')
   shown=v
   caption.textContent=familyExamples[links.indexOf(chosen)][1]
@@ -76,22 +91,30 @@ function overviewInteractions(){
   const id=link.dataset.model
   if(players.has(id))return players.get(id)
   const src=actionPath(cell(id)),v=hoverClip(src+'.mp4')
-  players.set(id,v)
+  const pane=document.createElement('div'),still=new Image()
+  pane.className='scopePane'
+  still.alt=''
+  still.decoding='async'
+  pane.append(still,v)
+  stage.append(pane)
+  players.set(id,{pane,v,still,dispose:bridgePlayback(v,()=>reveal(v))})
   v.dataset.model=id
-  v.onloadeddata=()=>reveal(v)
-  v.onerror=()=>{
-   if(v!==active)return
-   v.poster=src+'.jpg'
-   reveal(v)
-  }
-  stage.append(v)
+  v.onerror=()=>{if(still.naturalWidth)reveal(v)}
+  still.onload=()=>{if(v.error)reveal(v)}
   if(!v.hasAttribute('src'))v.src=src+'.mp4'
-  return v
+  return players.get(id)
  }
  function clear(){
   clearTimeout(releaseTimer)
+  clearTimeout(pickTimer)
+  finishFade()
   active=shown=null
-  for(const v of players.values())disposeHover(v)
+  for(const {pane,v,still,dispose} of players.values()){
+   dispose()
+   still.onload=null
+   disposeHover(v)
+   pane.remove()
+  }
   players.clear()
  }
  function sync(){
@@ -103,36 +126,42 @@ function overviewInteractions(){
    return
   }
   if(!visible&&!warmHover())return
-  const v=prepare(chosen)
+  const {v,still}=prepare(chosen)
   if(active!==v){
    active?.pause()
    active=v
-   // Keep the previous frame on screen during a genuinely cold network request.
-   if(!shown||v.readyState>=2||v.error){
-    if(v.readyState<2)v.poster=actionPath(cell(v.dataset.model))+'.jpg'
-    reveal(v)
-   }
+   if(!still.hasAttribute('src'))still.src=firstFrameURL(v.dataset.model)
+   if(!shown||v.error&&still.naturalWidth)reveal(v)
+  }else if(shown!==v&&v.hasAttribute('data-painted')&&!v.paused){
+   // A rapid sweep may return to a video which painted during the debounce.
+   reveal(v)
   }
   if(visible&&v.paused&&!v.error)v.play().catch(()=>{})
   if(warmHover()){
    const fast=!['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType)
    for(const link of links){
-    const item=prepare(link)
+    const item=prepare(link).v
     if(fast&&visible)item.preload='auto'
    }
   }
  }
- function select(link){
+ function select(link,hover=false){
   if(chosen===link)return
+  clearTimeout(pickTimer)
   chosen?.removeAttribute('aria-current')
   chosen=link
   chosen.setAttribute('aria-current','true')
   preview.href=link.hash
   preview.setAttribute('aria-label','View '+groupName(cell(link.dataset.model)).toLowerCase()+' workcells')
-  sync()
+  // Single deliberate hovers start immediately. Coalesce a continuous sweep
+  // across the list, without delaying the selected link or keyboard focus.
+  const now=performance.now()
+  if(hover&&now-lastPick<140)pickTimer=setTimeout(sync,82)
+  else sync()
+  if(hover)lastPick=now
  }
  links.forEach(link=>{
-  link.onpointerenter=e=>{if(e.pointerType!=='touch')select(link)}
+  link.onpointerenter=e=>{if(e.pointerType!=='touch')select(link,true)}
   link.onfocus=()=>select(link)
  })
  select(links[1])

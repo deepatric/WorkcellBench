@@ -38,10 +38,14 @@
 #overview .scopePreview{display:block;min-width:0}
 #overview .scopeStage{
  position:relative;width:100%;aspect-ratio:16/9;border-radius:9px;overflow:hidden;
- background:var(--surface);box-shadow:0 12px 28px -16px #0a234978;
+ background:var(--surface) url("data:image/webp;base64,UklGRnoCAABXRUJQVlA4IG4CAAAQDQCdASpIACgAPwl0tVQrpiUjLNVY4XAhCWMAxrBbiBpixdJD0ZLirZvkRARsB6e0BdRVW5pud7rxdxmo/9iz5bHcx2BKt7qksX4b/fOVqXeQESS6FEi2TPlgCJw4SiiYN9pmtdTw/ywZ53+2ljCuAAD+718iZOObyUbRC/MV6KkR6hxnN7IhC2wAxV2S0KFvPMVLw6n75QS2n2RzPOgXI1CWm9BBYpeVMgl0IAcUxhoZsVldzk5Cs7wTiwKVUXQgyB8blquK4Ll8/ZxvOm+f2v0KcrhCd/auLaisKWK/E3hF2aswsKw8AEO5Pypz5PaX3tMwi5Lob8j5zmwa/9r3QSeFTR7giZGVjeAx9RTR+yyymVAm/WlurPo+K/08cRSLC7CK70JPNZOUoYhaYu7RtvH8p7FqkTLhSZ9Nt5RJow7AojQDwP1upcg0Sq1rKxy+ky8KgCpxPPji2e5DyzHEQeEsFx7YiZFDxWx/fZVuksvDYxIU95zOMK9w9bSU3xfkN/ENE9cEmo6bXAPREpJSO05wFrJuzrUTdZxGzlVSSmDMHec2i8v8G2ftl3fUyPh3Yh3QKoNhSHFrCt3lEBm14rXimMsvsTmaCBXYvqKgWXlrrAWvJoMQ8cb14YU8lItMhnCUJXT7pEQirYyyhN7MRigUST3Gr+QB7l2xnt93MMt40r2zeJsV27QViguOzVzZx4k6e54lj6rs3xluQz4QAF3r7rAOnS57qJ90gUalJnXVeJPOsmbYHvhT0txou9oi/m+FvB+1ljwWrVvRmPpyzPZBqME014EL73UBZhoKOO1EmG5eWK2dV64rIAAA") center/cover no-repeat;box-shadow:0 12px 28px -16px #0a234978;
 }
-#overview .scopeStage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
-#overview .scopeStage video[data-visible]{opacity:1}
+#overview .scopeStage :is(.scopePane,img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
+#overview .scopeStage img{opacity:1}
+#overview .scopePane[data-below]{z-index:1;opacity:1}
+#overview .scopePane[data-front]{z-index:2;opacity:1;transition:opacity .11s ease-in-out}
+#overview .scopeStage video[data-painted]{opacity:1;transition:opacity .1s ease-out}
+#overview .scopeStage video[data-tail]{opacity:0;transition:opacity var(--bridge-time) ease-in-out}
 #overview .scopeCaption{display:flex;justify-content:space-between;align-items:center;gap:1.8vw;padding-top:clamp(13px,2svh,25px)}
 #overview .scopeCaption p{margin:0;font-size:var(--text);line-height:1.54;max-width:41ch;min-height:3.08em;color:var(--pale);text-wrap:pretty}
 #overview .scopeCaption .link{white-space:nowrap;color:var(--ink)}

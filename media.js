@@ -92,6 +92,14 @@ function robot(){
  const v=$('#robot')
  if(!v)return
  const opening=$('#opening')
+ const still=$('.armLoop')
+ if(still){
+  if(!still.hasAttribute('src')&&canShow()&&(opening||onStage.has('cover'))){
+   still.src=prefers.matches?v.dataset.poster:still.dataset.src
+   still.onerror=()=>{still.onerror=null;still.src=v.dataset.poster}
+  }
+  return
+ }
  if(waitingForFilm||opening?.dataset.phase==='film')return
  if(!canShow()||(!opening&&!onStage.has('cover')))stopMedia(v)
  else runMedia(v)
@@ -101,12 +109,75 @@ function loadAisle(){
  $('#aisle').innerHTML=aislePage()
  mountAisle()
 }
+function firstFrameURL(id){return 'first-'+id+'.webp'}
+// The still is permanently behind the movie. A decoded frame can precede
+// compositing by a full refresh, so wait for actual presentation to reveal it.
+// Near the loop seam a single timer wakes up to uncover the matching still.
+function bridgePlayback(v,presented){
+ let timer,frame,paint,backup,tail=false,waiting=false
+ const listeners=new AbortController()
+ function reset(){
+  clearTimeout(timer)
+  clearTimeout(backup)
+  cancelAnimationFrame(paint)
+  if(frame!=null)v.cancelVideoFrameCallback?.(frame)
+  frame=null
+  waiting=false
+ }
+ function hide(){
+  reset()
+  tail=false
+  v.removeAttribute('data-painted')
+  v.removeAttribute('data-tail')
+ }
+ function plan(){
+  if(v.paused||v.seeking||!v.isConnected||!Number.isFinite(v.duration))return
+  clearTimeout(timer)
+  const left=1000*(v.duration-v.currentTime)/v.playbackRate
+  if(left>160){
+   timer=setTimeout(plan,left-149)
+   return
+  }
+  if(tail)return
+  tail=true
+  v.style.setProperty('--bridge-time',Math.max(0,Math.min(145,left-10))+'ms')
+  v.setAttribute('data-tail','')
+ }
+ function show(){
+  reset()
+  if(v.paused||v.seeking||v.readyState<2||!v.isConnected)return
+  tail=false
+  v.removeAttribute('data-tail')
+  v.setAttribute('data-painted','')
+  presented?.()
+  plan()
+ }
+ function ready(){
+  if(waiting||v.paused||v.seeking||v.readyState<2)return
+  if(tail&&v.duration-v.currentTime<.2){plan();return}
+  waiting=true
+  if(v.requestVideoFrameCallback){
+   frame=v.requestVideoFrameCallback(()=>{paint=requestAnimationFrame(show)})
+   // A backgrounded compositor may omit callbacks for a transparent video.
+   backup=setTimeout(show,150)
+  }else paint=requestAnimationFrame(()=>{paint=requestAnimationFrame(show)})
+ }
+ const events={playing:ready,seeked:ready,pause:reset,waiting:reset,
+  timeupdate:()=>{if(tail&&v.currentTime<.5)ready()},
+  emptied:hide,error:hide}
+ for(const [event,fn] of Object.entries(events))v.addEventListener(event,fn,{signal:listeners.signal})
+ return ()=>{listeners.abort();reset()}
+}
 function activateMedia(id){
  if(!canShow()||!onStage.has(id))return
  if(id==='cover')return robot()
  if(id==='aisle')return loadAisle()
  if(id==='workcell'){$('#workcell').classList.add('inView');syncConceptPlayback();return}
  const v=id==='challenge'?$('#changeover'):$('#trailer')
+ if(id==='challenge'&&v&&!v.hasAttribute('data-bridge')){
+  v.setAttribute('data-bridge','')
+  bridgePlayback(v)
+ }
  runMedia(v)
 }
 function scheduleMedia(id,immediate=false){
