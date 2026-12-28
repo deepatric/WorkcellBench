@@ -48,6 +48,7 @@ body:has(.isAisle) header{display:none}
 .walkCell:before,.walkCell:after{content:'';position:absolute;z-index:-1;width:30%;height:15%;pointer-events:none;transform:translate(-50%,-50%);background:radial-gradient(ellipse farthest-side,#000611ed 0%,#000812e0 15%,#00081497 31%,#000b204e 52%,transparent 100%)}
 .walkCell:before{left:21.13%;top:calc(78.64% - var(--side)*5.92%)}
 .walkCell:after{left:78.87%;top:calc(78.64% + var(--side)*5.92%)}
+.walkArt{position:absolute;inset:0;isolation:isolate;pointer-events:none}
 .walkArm{position:absolute;pointer-events:none;display:block;max-width:none;inset:0;width:100%;height:100%;object-fit:fill}
 .walkBadge{position:absolute;top:91%;left:50%;width:max-content;max-width:88%;transform:translate(-50%,-50%);display:flex;align-items:baseline;justify-content:center;gap:.72em;font-size:clamp(13px,calc(var(--bw)*.032),27px);font-weight:650;line-height:1.3;color:#fbfdff;text-shadow:0 1px 3px #03091b,0 0 10px #000b19,0 0 20px #000b19;text-align:center;transition:color .25s,opacity .25s}
 .walkBadge b{color:#ff985c;letter-spacing:.03em;font:700 .9em/1.35 Consolas,monospace}

@@ -25,7 +25,7 @@ function hoverClip(src){
  return v
 }
 function disposeHover(v){
- v.onloadeddata=v.onerror=v.onsuspend=v.onseeked=null
+ v.onloadeddata=v.onerror=v.onsuspend=v.onprogress=v.onplaying=v.onseeked=null
  v.pause()
  v.remove()
  v.removeAttribute('src')

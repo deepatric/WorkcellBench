@@ -15,31 +15,8 @@ const jump=(id,label,icon='go',cl='link')=>`<a class="${cl}" href="#${id}">${lab
 function header(){
  const link=([id,t])=>`<a href="#${id}">${t}</a>`
  $('header').innerHTML=`<a href="#cover">${logo()}</a><nav aria-label="Main">${chapters.map(link).join('')}</nav>
- <div class="bar"><button id="swapSkin" type="button">
- <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
- <g class="toWhite"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
- <path class="toSteel" d="M20.9 13.6A9 9 0 0 1 10.4 3.1a9 9 0 1 0 10.5 10.5Z"/></svg></button>
- <button id="open" aria-label="Menu" aria-haspopup="dialog">${ic('menu',22)}</button></div>`
+ <div class="bar"><button id="open" aria-label="Menu" aria-haspopup="dialog">${ic('menu',22)}</button></div>`
  $('#menu').innerHTML=`<div class="row"><a href="#cover">${logo()}</a><button id="close" aria-label="Close">${ic('cross',25)}</button></div><div class="chapterGrid">${chapters.map(([chapter,heading,items])=>`<div><h2>${link([chapter,heading])}</h2>${items.map(link).join('')}</div>`).join('')}</div>`
- const button=$('#swapSkin'),doc=document.documentElement
- function describe(){
-  const label=doc.dataset.skin==='white'?'Switch to steel blue':'Switch to white'
-  button.title=label;button.setAttribute('aria-label',label)
- }
- describe()
- button.onclick=()=>{
-  const white=doc.dataset.skin!=='white'
-  doc.dataset.skin=white?'white':'steel'
-  describe()
-  for(const im of $$('.brand img,.titleMark'))im.src=markPath()
-  $('link[rel="icon"]').href=markPath()
-  $('meta[name="theme-color"]').content=white?'#f6f8fc':'#293f59'
-  const filename=white?'index.html':'steel.html'
-  if(location.protocol==='file:')return location.assign(filename+location.search+location.hash)
-  history.replaceState(history.state,'',filename+location.search+location.hash)
-  if(sub.startsWith('poster/'))mountPoster(cell(sub.split('/')[1]))
-  else if(sub.split('/')[0]==='list')mountTiles()
- }
 }
 const relay=!['dual','single'].includes(params.get('arms')),dual=params.get('arms')!=='single',artName=relay?'relay':dual?'dual':'arm'
 const useOpening=relay&&params.get('intro')!=='0'&&location.hash!=='#film'

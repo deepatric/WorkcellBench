@@ -29,9 +29,7 @@ body>header nav a{color:var(--pale)}
 body>header nav a[data-on]{color:var(--ink)}
 body>header nav a:hover,.bar button:hover,body .link:hover,#menu a:hover{color:var(--glow)}
 body>header .bar{gap:clamp(14px,1.5vw,26px)}
-#swapSkin,#open{height:42px;width:26px}#swapSkin{color:var(--pale)}
-#swapSkin:hover{color:var(--glow)}
-[data-skin=steel] .toSteel,[data-skin=white] .toWhite{display:none}
+#open{height:42px;width:26px}
 body #menu{background:linear-gradient(146deg,transparent,var(--page) 75%),var(--mist);color:var(--ink)}
 body #menu .chapterGrid{margin-top:clamp(48px,15svh,182px);gap:4vw}
 body #menu .chapterGrid a{font-size:var(--text);color:var(--pale)}

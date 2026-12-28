@@ -15,7 +15,7 @@ function aislePage(){
    <div class="walkAtmos" aria-hidden="true"><i></i><i></i><i></i></div>
    </div>
    ${CELLS.map(c=>`<a class="walkCell" data-station="${c.id}" href="#poster/${c.id}" aria-label="${c.id} · ${groupName(c)} · ${local(c).title}" draggable="false" hidden inert aria-hidden="true">
-    <img alt="" class="walkArm" draggable="false" decoding="async">
+    <span class="walkArt"><img alt="" class="walkArm" draggable="false" decoding="async"></span>
     <span class="walkArea"></span><span class="walkBadge"><b>${c.id}</b><span>${local(c).title}</span></span>
    </a>`).join('')}
   </div>
@@ -117,21 +117,25 @@ function mountAisle(){
  let preview=null
  function stopPreview(){
   if(!preview)return
-  const {sheet,clip,alternate}=preview
+  const {sheet,clip,alternate,frame}=preview
   preview=null
   sheet.el.classList.remove('walkPreview')
-  sheet.img.hidden=false
   if(alternate){
+   resetLayer(sheet)
    alternate.onload=null;alternate.remove();alternate.removeAttribute('src')
   }
   if(clip){
+   if(frame!=null)clip.cancelVideoFrameCallback(frame)
+   clip.onplaying=null
+   // Leave the decoded frame on screen. Returning to this station simply
+   // resumes the same video, without switching back to a different pose.
    clip.pause()
-   clip.style.opacity='0'
   }
  }
  function dropClip(s){
   if(!s.clip)return
   if(preview?.sheet===s)stopPreview()
+  resetLayer(s)
   disposeHover(s.clip)
   s.clip=null
  }
@@ -140,21 +144,48 @@ function mountAisle(){
   const s=current.sheet,img=current.alternate=new Image()
   img.className='walkArm walkMotion'
   img.draggable=false;img.alt='';img.decoding='async'
-  img.onload=()=>{
+  img.style.opacity='0'
+  img.onload=async()=>{
+   try{await img.decode()}catch{}
    if(preview!==current)return
-   s.img.after(img);s.img.hidden=true
+   s.img.after(img)
+   requestAnimationFrame(()=>handoff(current))
   }
   img.src='assets/aisle/small/'+s.el.dataset.station+'-arms.webp'
  }
- function reveal(s,clip){
-  if(preview?.clip!==clip||clip.readyState<2||clip.seeking)return
-  s.img.hidden=true
+ function resetLayer(s){
+  s.blend?.forEach(a=>a.cancel())
+  s.blend=null
+  s.img.hidden=false
+ }
+ function handoff(current){
+  const s=current.sheet,clip=current.clip||current.alternate
+  if(preview!==current||!clip||!clip.isConnected||s.img.hidden||s.blend)return
+  current.frame=null
+  if(current.clip)clip.onplaying=null
   clip.style.opacity='1'
+  // Wait for an actual presented frame. The two transparent layers share
+  // an isolated group so their combined alpha stays constant during the fade.
+  const duration=current.clip&&Math.abs(clip.currentTime-s.cue)<.12?40:125
+  const timing={duration,fill:'both',easing:'ease-in-out'}
+  clip.style.mixBlendMode='plus-lighter'
+  const out=s.img.animate([{opacity:1},{opacity:0}],timing)
+  const incoming=clip.animate([{opacity:0},{opacity:1}],timing)
+  s.blend=[out,incoming]
+  incoming.onfinish=()=>{
+   if(s.blend?.[1]!==incoming)return
+   s.img.hidden=true
+   clip.style.mixBlendMode=''
+   out.cancel();incoming.cancel()
+   s.blend=null
+  }
  }
  function fallback(s,clip){
   if(s.clip!==clip)return
   const current=preview?.clip===clip?preview:null
   if(clip.error?.code===4)s.noClip=true
+  if(current?.frame!=null)clip.cancelVideoFrameCallback(current.frame)
+  resetLayer(s)
   s.clip=null
   disposeHover(clip)
   if(current){
@@ -163,9 +194,10 @@ function mountAisle(){
    originalMotion(current)
   }
  }
- // Four loops have a stationary lead-in. Cue just before the first movement
- // in the preview only. The complete loop and real-time recordings are intact.
- const cue={A02:.20,B02:.85,B05:.16,C01:.07}
+ // Frame indices of the original still renders in each 120 Hz loop.
+ // This is a starting position, not a trim. Playback keeps the whole cycle.
+ const stillFrame={A01:204,A02:302,A03:234,B01:234,B02:227,B03:242,B04:219,B05:189,
+  C01:287,C02:204,D01:234,D02:272,D03:219,E01:234,E02:234,F01:181}
  const vp9=!!document.createElement('video').canPlayType('video/webm; codecs="vp9"')
  function prepareClip(s){
   if(s.clip||s.noClip||!vp9)return s.clip
@@ -174,20 +206,16 @@ function mountAisle(){
   clip.className='walkArm walkMotion'
   clip.style.opacity='0'
   clip.onerror=()=>fallback(s,clip)
-  const start=cue[s.el.dataset.station]
-  if(start){
-   // WebM seeks can require the index at the very end. Only cue a paused,
-   // fully buffered loop so a hover never waits for a second network request.
-   const cueWhenReady=()=>{
-    if(!clip.paused||clip.currentTime>0){clip.onsuspend=null;return}
-    if(!Number.isFinite(clip.duration)||!clip.buffered.length||clip.buffered.end(0)<clip.duration-.01)return
-    clip.onsuspend=null
-    clip.currentTime=start
-   }
-   clip.onsuspend=cueWhenReady
-   cueWhenReady()
+  s.cue=((stillFrame[s.el.dataset.station]??0)+.2)/120
+  const park=()=>{
+   if(s.clip!==clip||!clip.paused||clip.currentTime>0)return
+   // Avoid an extra network seek when the pointer beats the download.
+   if(!Number.isFinite(clip.duration)||!clip.buffered.length||clip.buffered.end(0)<clip.duration-.01)return
+   clip.onsuspend=clip.onprogress=clip.onloadeddata=null
+   clip.currentTime=s.cue
   }
-  clip.onloadeddata=clip.onseeked=()=>reveal(s,clip)
+  clip.onsuspend=clip.onprogress=clip.onloadeddata=park
+  park()
   s.img.after(clip)
   if(!clip.hasAttribute('src'))clip.src=s.base+'.webm'
   return clip
@@ -195,7 +223,7 @@ function mountAisle(){
  function primeBay(){
   if(reduced||!vp9||!canShow())return
   const here=wrap(stop)
-  for(const s of sheets)if(s.bay!==here)dropClip(s)
+  for(const s of sheets)if(s.bay!==here&&(!moving||!s.on||(!s.img.hidden&&!s.blend)))dropClip(s)
   if(!warmHover())return
   for(const s of sheets)if(s.bay===here)prepareClip(s)
  }
@@ -208,8 +236,11 @@ function mountAisle(){
   if(reduced||navigator.connection?.saveData)return
   const clip=current.clip=prepareClip(s)
   if(!clip)return originalMotion(current)
-  clip.onsuspend=null
-  reveal(s,clip)
+  clip.onsuspend=clip.onprogress=clip.onloadeddata=null
+  if(!s.img.hidden&&!s.blend){
+   if(clip.requestVideoFrameCallback)current.frame=clip.requestVideoFrameCallback(()=>handoff(current))
+   else clip.onplaying=()=>handoff(current)
+  }
   clip.play().catch(()=>{if(preview===current&&current.clip===clip)fallback(s,clip)})
  }
  for(const s of sheets){
