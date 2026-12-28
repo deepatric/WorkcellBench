@@ -10,7 +10,7 @@ function startOpening(){
  const word=$('.titleWord'),sign=$('.titleMark'),subline=$('.relayIntro p'),bridge=$('.bridge'),links=$('.relayFoot')
  const abort=new AbortController()
  const on=(el,ev,f,opt={})=>el.addEventListener(ev,f,{...opt,signal:abort.signal})
- const aspect=innerWidth/innerHeight,portrait=aspect<1.12,phone=aspect<.62
+ const {portrait,phone,master,file}=openingTake()
  const ratio=phone?6/13:portrait?.75:16/9
  const stage=document.documentElement.dataset.opening==='live'
  // The silent masters carry 2,136 frames over 17.8 seconds. Use the
@@ -23,13 +23,6 @@ function startOpening(){
  const streaming=stage
  const white=document.documentElement.dataset.skin==='white'
  const sigil=white?'mark-ink.svg':'assets/brand/mark.svg'
- // Every master uses the same camera clock and a fresh transparent PiPER
- // render composited onto its own backdrop. Play just one decoder.
- const master=white?(phone?'arrival-white-phone.mp4':portrait?'arrival-white-portrait.mp4':'arrival-white.mp4')
-                 :(phone?'arrival-steel-phone.mp4':portrait?'arrival-steel-portrait.mp4':'arrival-steel.mp4')
- // Lighter H.264 on phones keeps the original camera timing. WebKit can
- // decode the inline film without needing VP9 alpha or a second video.
- const file=mobileFilm?master.replace('arrival-','recovery-'):master
  const punctuate=text=>stage?text.replace(/\./g,'<span class="period">.</span>'):text
  const pair=(a,b)=>`<span class="liveCut"><b>${punctuate(a)}</b></span> <span class="liveCut"><b>${punctuate(b)}</b></span>`
  const layer=document.createElement('div')
@@ -64,6 +57,7 @@ function startOpening(){
    if(e.detail===0)$('header a').focus({preventScroll:true})
   })
  }
+ if(stage)adoptOpening($('video',layer),file)
  document.body.append(layer)
  document.body.classList.add('openingLive')
  homeRoot.inert=head.inert=true
@@ -123,6 +117,13 @@ function startOpening(){
    return
   }
   holding=true
+  // Select the existing lighter copy only when the HD transfer is measured
+  // to be too slow to sustain the first belt. Leave fast connections at 120 Hz.
+  if(!recovering&&/^https?:$/.test(location.protocol)&&film.networkState===2&&
+     (!film.buffered.length||film.buffered.end(0)<.85)){
+   recovering=true
+   film.src=master.replace('arrival-','recovery-')
+  }
   after(intro,590,()=>{
    questionComplete=true
    readyTimer=setTimeout(askToPlay,9500)
@@ -313,7 +314,7 @@ function startOpening(){
  }
  // A busy decoder or a suspended tab can deliver a waiting event and its
  // recovery far apart. Keep playing while the media clock still advances.
- let retriedAt=-1,recovering=mobileFilm,switching=false,heldFrame=null
+ let retriedAt=-1,recovering=file!==master,switching=false,heldFrame=null
  let lastWait=-1,waitCost=0,underruns=0
  function reduceDecodeLoad(){
   if(recovering||done||document.hidden||film.currentTime>film.duration-1.5)return false
@@ -371,9 +372,21 @@ function startOpening(){
    play()
   },cached?180:6500)
  }
- let questionComplete=false,dissolving=false,attempting=false
+ let questionComplete=false,dissolving=false,attempting=false,bufferDeadline=0
  function revealReady(){
   if(done||document.hidden||!questionComplete||dissolving||attempting||launched||!tap.hidden)return
+  // A just-arrived HD keyframe is insufficient to start the belts smoothly.
+  // Briefly hold the complete sentence on a cold connection. WebKit and touch
+  // devices may suppress preload entirely, so call play immediately there.
+  if(!mobileFilm&&/^https?:$/.test(location.protocol)&&film.networkState===2&&
+     (!film.buffered.length||film.buffered.end(0)<1.2)){
+   if(!bufferDeadline)bufferDeadline=performance.now()+920
+   if(performance.now()<bufferDeadline){
+    clearTimeout(preload)
+    preload=setTimeout(revealReady,75)
+    return
+   }
+  }
   tryInline()
  }
  function tryInline(){

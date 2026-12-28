@@ -29,3 +29,39 @@ function afterVideoPaint(video,callback){
  wait()
  return cancel
 }
+
+// Both the head preloader and the live compositor use the same camera cut.
+function openingTake(){
+ const aspect=innerWidth/innerHeight,portrait=aspect<1.12,phone=aspect<.62
+ const white=document.documentElement.dataset.skin==='white'
+ const master=white?(phone?'arrival-white-phone.mp4':portrait?'arrival-white-portrait.mp4':'arrival-white.mp4')
+                   :(phone?'arrival-steel-phone.mp4':portrait?'arrival-steel-portrait.mp4':'arrival-steel.mp4')
+ const light=mobileFilm||navigator.connection?.saveData||['slow-2g','2g'].includes(navigator.connection?.effectiveType)
+ return {phone,portrait,master,file:light?master.replace('arrival-','recovery-'):master}
+}
+let openingPreload=null
+if(typeof entryPose!=='undefined'&&entryPose&&/^https?:$/.test(location.protocol)&&
+   !matchMedia('(prefers-reduced-motion: reduce)').matches&&new URLSearchParams(location.search).get('intro')!=='0'){
+ const prime=()=>{
+  if(document.hidden||document.getElementById('robot')||(location.hash&&location.hash!=='#cover'))return
+  const v=document.createElement('video')
+  v.defaultMuted=v.muted=v.playsInline=true
+  v.preload='auto'
+  v.src=openingTake().file
+  openingPreload=v
+ }
+ // Never compete with the still for the first connection.
+ if(entryPose.complete)prime()
+ else entryPose.addEventListener('load',prime,{once:true})
+}
+function adoptOpening(target,file){
+ const video=openingPreload
+ openingPreload=null
+ if(!video)return
+ if(video.getAttribute('src')!==file||video.error){
+  video.removeAttribute('src');video.load()
+  return
+ }
+ for(const a of target.attributes)video.setAttribute(a.name,a.value)
+ target.replaceWith(video)
+}
