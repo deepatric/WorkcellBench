@@ -188,7 +188,7 @@ function overviewInteractions(){
 }
 function film(){
  return `<button type="button" class="filmPoster" aria-controls="trailer"
-   aria-label="Play From actions to products with sound, 49 seconds">
+   aria-label="Play From actions to products with sound, 46 seconds">
    <img src="film-frame.webp" srcset="film-frame-small.webp 960w, film-frame.webp 2400w"
      sizes="(max-width:760px) 90vw, 82vw" width="2400" height="1350" loading="lazy" decoding="async" alt="">
    <span class="filmCopy">
@@ -196,7 +196,7 @@ function film(){
     <span class="filmTitle">From actions<br>to products<span>.</span></span>
     <span class="filmPlay">
      <span class="filmDisc"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M6.5 4.6a1 1 0 0 1 1.53-.85l12 7.4a1 1 0 0 1 0 1.7l-12 7.4a1 1 0 0 1-1.53-.85Z"/></svg></span>
-     Play film <span class="filmTime">00:49</span>
+     Play film <span class="filmTime">00:46</span>
     </span>
    </span>
   </button>
@@ -231,7 +231,7 @@ function mountFilm(){
   video.poster=$('img',trigger).currentSrc||$('img',trigger).src
   trigger.hidden=true
   player.hidden=false
-  video.src=compact?'film-compact.mp4?v=inline-09':'film-hd.mp4?v=inline-09'
+  video.src=compact?'film-compact.mp4?v=six-10':'film-hd.mp4?v=six-10'
   video.muted=false
   // Safari requires inline media playback to start in the original click event.
   video.play().catch(e=>{
