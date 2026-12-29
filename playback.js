@@ -30,13 +30,22 @@ function afterVideoPaint(video,callback){
  return cancel
 }
 
+// Choose once, before either download. Changing a pending conveyor request
+// when the question finishes would throw away three seconds of buffering.
+const weakLink=(()=>{
+ const link=navigator.connection
+ return /^https?:$/.test(location.protocol)&&!!link&&(link.saveData||
+  ['slow-2g','2g','3g'].includes(link.effectiveType)||
+  (link.downlink>0&&link.downlink<4)||link.rtt>450)
+})()
+let highRefresh=false
 // Both the head preloader and the live compositor use the same camera cut.
 function openingTake(){
  const aspect=innerWidth/innerHeight,portrait=aspect<1.12,phone=aspect<.62
  const white=document.documentElement.dataset.skin==='white'
  const master=white?(phone?'arrival-white-phone.mp4':portrait?'arrival-white-portrait.mp4':'arrival-white.mp4')
                    :(phone?'arrival-steel-phone.mp4':portrait?'arrival-steel-portrait.mp4':'arrival-steel.mp4')
- const light=mobileFilm||navigator.connection?.saveData||['slow-2g','2g'].includes(navigator.connection?.effectiveType)
+ const light=mobileFilm||weakLink
  return {phone,portrait,master,file:light?master.replace('arrival-','recovery-'):master}
 }
 // The opening uses only the outward half of the six-second home loop.
@@ -57,14 +66,23 @@ function loadExchange(strips=useImageAlpha){
  v.defaultMuted=v.muted=v.playsInline=true
  v.disablePictureInPicture=v.disableRemotePlayback=true
  v.preload='auto'
- const small=mobileFilm||innerWidth<1050||navigator.connection?.saveData||
-  ['slow-2g','2g'].includes(navigator.connection?.effectiveType)
- v.src=small?'pass-small.webm':'pass-large.webm'
+ const small=mobileFilm||innerWidth<1050||weakLink
+ v.src=small?'pass-small.webm':highRefresh?'pass-large.webm':'pass-hd.webm'
  return {v}
 }
 let openingPreload=null,exchangePreload=null
 if(typeof entryPose!=='undefined'&&entryPose&&/^https?:$/.test(location.protocol)&&
    !matchMedia('(prefers-reduced-motion: reduce)').matches&&new URLSearchParams(location.search).get('intro')!=='0'){
+ // Sample refresh timing while the first pose arrives. A 60 Hz screen
+ // uses the same HD framing without decoding twice as many poses.
+ if(!weakLink&&!mobileFilm){
+  let prev=0,count=0,fast=0
+  requestAnimationFrame(function measure(t){
+   if(prev&&t>prev&&t-prev<11.8&&++fast>=2){highRefresh=true;return}
+   prev=t
+   if(++count<7)requestAnimationFrame(measure)
+  })
+ }
  const primeBelts=()=>{
   if(openingPreload||document.hidden||document.getElementById('robot')||(location.hash&&location.hash!=='#cover'))return
   const v=document.createElement('video')
@@ -78,7 +96,7 @@ if(typeof entryPose!=='undefined'&&entryPose&&/^https?:$/.test(location.protocol
   exchangePreload=loadExchange()
   // Give the short handoff priority over the much larger conveyor movie.
   const first=exchangePreload.v||exchangePreload.frames[1]
-  first.addEventListener(exchangePreload.v?'canplaythrough':'load',primeBelts,{once:true})
+  first.addEventListener(exchangePreload.v?'loadeddata':'load',primeBelts,{once:true})
  }
  if(entryPose.complete)prime()
  else entryPose.addEventListener('load',prime,{once:true})

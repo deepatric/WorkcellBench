@@ -111,7 +111,7 @@ function startOpening(){
  const beltWriters=statements.map((block,i)=>typeLine($$('b',block),i?cues.second+45:105,i?35:31,60))
  const passLength=3000
  let pass=null,passNode=null,passContext=null,passFrame=-1
- let playRequested=false,passTimer=0,checkedBelt=false
+ let playRequested=false,passTimer=0
  function releasePass(){
   clearTimeout(passTimer)
   cancelAnimationFrame(questionTimer)
@@ -170,7 +170,11 @@ function startOpening(){
     // Start with enough of the short clip in hand to avoid a false start.
     // Browsers that disallow preload must be allowed to initiate play().
     if(lastTick===null)lastTick=now
-    if(v.networkState===2&&now-lastTick<1100&&(!v.buffered.length||v.buffered.end(0)<1.25))return false
+    if(v.currentTime===0){
+     const buffered=v.buffered.length?v.buffered.end(0):0
+     if(now-lastTick<220)return false
+     if(v.networkState===2&&now-lastTick<2750&&buffered<2.97)return false
+    }
     playRequested=true
     v.play().catch(e=>{
      if(!done&&!document.hidden&&pass?.v===v&&e.name!=='AbortError')useStrips()
@@ -209,14 +213,6 @@ function startOpening(){
   if(done||document.hidden||holding||dissolving||launched||!pass)return
   if(samplePass(now)){
    const typing=typeQuestion(questionElapsed)
-   if(!typing&&!checkedBelt){
-    checkedBelt=true
-    if(!recovering&&/^https?:$/.test(location.protocol)&&film.networkState===2&&
-       (!film.buffered.length||film.buffered.end(0)<.85)){
-     recovering=true
-     film.src=master.replace('arrival-','recovery-')
-    }
-   }
    if(!typing&&(pass.v?pass.v.ended:questionElapsed>=passLength)){
     holding=questionComplete=true
     clearTimeout(passTimer)
@@ -635,7 +631,7 @@ function startOpening(){
   asked=true
   if(streaming){
    for(const text of questions)text.style.opacity='1'
-   compose()
+   compose();prepare()
    runPass()
    return
   }
