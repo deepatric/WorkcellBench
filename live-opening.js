@@ -1,5 +1,5 @@
 // Live typography over one continuous, text-free workcell film.
-// The question holds frame zero of the hero loop. Only the title plays that loop.
+// The opening question follows one handoff. Only the title repeats the loop.
 let finishOpening=null
 let waitingForFilm=useOpening&&!prefers.matches&&(!location.hash||location.hash==='#cover')
 function endOpening(){finishOpening?.()}
@@ -105,30 +105,127 @@ function startOpening(){
    return shown<glyphs.length
   }
  }
- const typeQuestion=typeLine(questions,180,32,115)
+ // Align the first line with contact, "deliver" with the receiving grip,
+ // and the question mark with the left gripper clearing the part.
+ const typeQuestion=typeLine(questions,80,49,125)
  const beltWriters=statements.map((block,i)=>typeLine($$('b',block),i?cues.second+45:105,i?35:31,60))
+ const passLength=3000
+ let pass=null,passNode=null,passContext=null,passFrame=-1
+ let playRequested=false,passTimer=0,checkedBelt=false
+ function releasePass(){
+  clearTimeout(passTimer)
+  cancelAnimationFrame(questionTimer)
+  passNode?.remove()
+  if(pass?.v){
+   pass.v.pause()
+   pass.v.removeAttribute('src')
+   pass.v.load()
+  }
+  if(pass?.frames)pass.frames.length=0
+  pass=passNode=passContext=null
+ }
+ function useStrips(){
+  if(done||holding||!pass?.v)return
+  questionElapsed=Math.max(questionElapsed,Math.min(passLength,pass.v.currentTime*1000))
+  releasePass()
+  attachPass(loadExchange(true))
+  if(asked&&!document.hidden)runPass()
+ }
+ function attachPass(source){
+  pass=source
+  lastTick=null
+  passNode=pass.v||document.createElement('canvas')
+  passNode.className='armLoop openingExchange'
+  passNode.setAttribute('aria-hidden','true')
+  bridge.prepend(passNode)
+  if(pass.v){
+   const v=pass.v
+   if(v.error){useStrips();return}
+   on(v,'error',()=>{if(pass?.v===v)useStrips()})
+  }else{
+   passNode.width=864
+   passNode.height=228
+   passContext=passNode.getContext('2d')
+   if(!passContext){finish();return}
+   // Decode the first sheet ahead of the first paint, then stay one ahead.
+   pass.frames[0].decode?.().catch(()=>{})
+  }
+ }
+ function runPass(){
+  if(!pass||done||holding||document.hidden)return
+  cancelAnimationFrame(questionTimer)
+  lastTick=null
+  if(pass.v){
+   const v=pass.v
+   playRequested=false
+   clearTimeout(passTimer)
+   passTimer=setTimeout(()=>{if(!document.hidden&&pass?.v===v&&v.currentTime===0)useStrips()},7000)
+  }
+  questionTimer=requestAnimationFrame(clockQuestion)
+ }
+ function samplePass(now){
+  if(pass.v){
+   const v=pass.v
+   if(!playRequested&&!v.ended){
+    // Start with enough of the short clip in hand to avoid a false start.
+    // Browsers that disallow preload must be allowed to initiate play().
+    if(lastTick===null)lastTick=now
+    if(v.networkState===2&&now-lastTick<1100&&(!v.buffered.length||v.buffered.end(0)<1.25))return false
+    playRequested=true
+    v.play().catch(e=>{
+     if(!done&&!document.hidden&&pass?.v===v&&e.name!=='AbortError')useStrips()
+    })
+   }
+   if(v.readyState<2||(!v.ended&&v.currentTime===0))return false
+   questionElapsed=v.ended?passLength:Math.min(passLength,v.currentTime*1000)
+  }else{
+   // Hold both the typewriter and the current pose if a strip arrives late.
+   // Never catch up by jumping over the instant when the grippers change roles.
+   const next=Math.min(passLength,questionElapsed+(lastTick===null?0:Math.min(50,Math.max(0,now-lastTick))))
+   lastTick=now
+   const frame=Math.min(89,Math.floor(next*.03)),sheet=Math.floor(frame/18)
+   const img=pass.frames[sheet]
+   if(!img.complete)return false
+   if(!img.naturalWidth){finish();return false}
+   if(frame!==passFrame){
+    if(Math.floor(passFrame/18)!==sheet){
+     if(sheet)pass.frames[sheet-1]=null
+     pass.frames[sheet+1]?.decode?.().catch(()=>{})
+    }
+    const tile=frame%18
+    passContext.clearRect(0,0,864,228)
+    passContext.drawImage(img,(tile%3)*864,Math.floor(tile/3)*228,864,228,0,0,864,228)
+    passFrame=frame
+   }
+   questionElapsed=next
+  }
+  if(!passNode.hasAttribute('data-ready')){
+   passNode.setAttribute('data-ready','')
+   prepare()
+  }
+  return true
+ }
  function clockQuestion(now){
-  if(done||document.hidden||holding||dissolving||launched)return
-  // A delayed paint must never spend the whole first line at once.
-  if(lastTick!==null)questionElapsed+=Math.min(48,Math.max(0,now-lastTick))
-  lastTick=now
-  if(typeQuestion(questionElapsed)){
-   questionTimer=requestAnimationFrame(clockQuestion)
-   return
+  if(done||document.hidden||holding||dissolving||launched||!pass)return
+  if(samplePass(now)){
+   const typing=typeQuestion(questionElapsed)
+   if(!typing&&!checkedBelt){
+    checkedBelt=true
+    if(!recovering&&/^https?:$/.test(location.protocol)&&film.networkState===2&&
+       (!film.buffered.length||film.buffered.end(0)<.85)){
+     recovering=true
+     film.src=master.replace('arrival-','recovery-')
+    }
+   }
+   if(!typing&&(pass.v?pass.v.ended:questionElapsed>=passLength)){
+    holding=questionComplete=true
+    clearTimeout(passTimer)
+    readyTimer=setTimeout(askToPlay,9500)
+    revealReady()
+    return
+   }
   }
-  holding=true
-  // Select the existing lighter copy only when the HD transfer is measured
-  // to be too slow to sustain the first belt. Leave fast connections at 120 Hz.
-  if(!recovering&&/^https?:$/.test(location.protocol)&&film.networkState===2&&
-     (!film.buffered.length||film.buffered.end(0)<.85)){
-   recovering=true
-   film.src=master.replace('arrival-','recovery-')
-  }
-  after(intro,590,()=>{
-   questionComplete=true
-   readyTimer=setTimeout(askToPlay,9500)
-   revealReady()
-  })
+  if(!done)questionTimer=requestAnimationFrame(clockQuestion)
  }
  function clockFilm(){
   filmTimer=0
@@ -187,6 +284,7 @@ function startOpening(){
   abort.abort();clearTimeout(preload);clearTimeout(stall);clearTimeout(readyTimer)
   cancelAnimationFrame(questionTimer);cancelAnimationFrame(filmTimer);clearTimeout(tryTimer)
   for(const a of [...intro,...timeline,...landing])a.cancel()
+  releasePass()
   releasePlate()
   layer.remove()
   document.body.classList.remove('openingLive','liveLanding')
@@ -390,7 +488,7 @@ function startOpening(){
   tryInline()
  }
  function tryInline(){
-  if(done||document.hidden||launched||attempting)return
+  if(done||document.hidden||launched||attempting||!questionComplete)return
   prepare()
   attempting=true
   clearTimeout(tryTimer)
@@ -412,7 +510,7 @@ function startOpening(){
   clearTimeout(tryTimer)
   for(const [i,line] of questions.entries())
    motion(intro,line,[atRest,{opacity:0,transform:'translateY(-38%)'}],225,i*20,smooth)
-  motion(intro,plate,[{opacity:0},{opacity:1}],230,0,smooth)
+  motion(intro,plate,[{opacity:0},{opacity:1}],280,0,smooth).onfinish=releasePass
   begin()
  }
  if(streaming)on(film,'ended',()=>clipBank.setup(),{once:true})
@@ -462,15 +560,15 @@ function startOpening(){
    if(document.hidden){clearTimeout(stall);arms.pause?.();film.pause();syncFilm()}
    else play()
   }else{
-   if(streaming&&!document.hidden){
-    prepare()
-    if(asked&&!holding){
-     lastTick=null
+   if(streaming&&layer.dataset.phase==='question'){
+    if(document.hidden){
      cancelAnimationFrame(questionTimer)
-     questionTimer=requestAnimationFrame(clockQuestion)
+     pass?.v?.pause()
+     if(!film.paused)film.pause()
+    }else{
+     if(asked&&!holding)runPass()
+     if(holding){attempting=false;revealReady()}
     }
-    if(questionComplete&&!film.paused)expose()
-    else revealReady()
    }
    const active=layer.dataset.phase==='question'?intro:landing
    for(const a of active){
@@ -537,8 +635,8 @@ function startOpening(){
   asked=true
   if(streaming){
    for(const text of questions)text.style.opacity='1'
-   compose();prepare()
-   questionTimer=requestAnimationFrame(clockQuestion)
+   compose()
+   runPass()
    return
   }
   if(stage){
@@ -567,9 +665,10 @@ function startOpening(){
    }
   }
  }
- // The still was requested in the head. Complete its paint before starting
- // the typewriter. A missing image or unresponsive font cannot lock the page.
+ // The still covers decoder startup. The typewriter starts on moving frames.
  if(streaming){
+  attachPass(exchangePreload||loadExchange())
+  exchangePreload=null
   on(film,'playing',()=>clearTimeout(readyTimer),{once:true})
   const pose=$('.armPose',bridge)
   const decoded=pose?.decode?pose.decode().catch(()=>{}):Promise.resolve()

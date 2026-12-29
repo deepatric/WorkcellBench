@@ -39,18 +39,47 @@ function openingTake(){
  const light=mobileFilm||navigator.connection?.saveData||['slow-2g','2g'].includes(navigator.connection?.effectiveType)
  return {phone,portrait,master,file:light?master.replace('arrival-','recovery-'):master}
 }
-let openingPreload=null
+// The opening uses only the outward half of the six-second home loop.
+// WebKit cannot present transparent VP9 reliably. Its strips contain the
+// same poses with real alpha, and are clocked explicitly, even on resume.
+function loadExchange(strips=useImageAlpha){
+ if(strips){
+  const frames=Array.from({length:5},(_,i)=>{
+   const image=new Image()
+   image.decoding='async'
+   if(i<2)image.fetchPriority='high'
+   image.src='pass-'+(i+1)+'.webp'
+   return image
+  })
+  return {frames}
+ }
+ const v=document.createElement('video')
+ v.defaultMuted=v.muted=v.playsInline=true
+ v.disablePictureInPicture=v.disableRemotePlayback=true
+ v.preload='auto'
+ const small=mobileFilm||innerWidth<1050||navigator.connection?.saveData||
+  ['slow-2g','2g'].includes(navigator.connection?.effectiveType)
+ v.src=small?'pass-small.webm':'pass-large.webm'
+ return {v}
+}
+let openingPreload=null,exchangePreload=null
 if(typeof entryPose!=='undefined'&&entryPose&&/^https?:$/.test(location.protocol)&&
    !matchMedia('(prefers-reduced-motion: reduce)').matches&&new URLSearchParams(location.search).get('intro')!=='0'){
- const prime=()=>{
-  if(document.hidden||document.getElementById('robot')||(location.hash&&location.hash!=='#cover'))return
+ const primeBelts=()=>{
+  if(openingPreload||document.hidden||document.getElementById('robot')||(location.hash&&location.hash!=='#cover'))return
   const v=document.createElement('video')
   v.defaultMuted=v.muted=v.playsInline=true
   v.preload='auto'
   v.src=openingTake().file
   openingPreload=v
  }
- // Never compete with the still for the first connection.
+ const prime=()=>{
+  if(document.hidden||document.getElementById('robot')||(location.hash&&location.hash!=='#cover'))return
+  exchangePreload=loadExchange()
+  // Give the short handoff priority over the much larger conveyor movie.
+  const first=exchangePreload.v||exchangePreload.frames[1]
+  first.addEventListener(exchangePreload.v?'canplaythrough':'load',primeBelts,{once:true})
+ }
  if(entryPose.complete)prime()
  else entryPose.addEventListener('load',prime,{once:true})
 }

@@ -86,6 +86,10 @@
 /* Keep the first pose in the same plane as both motion formats. */
 #home .bridge :is(.armLoop,#robot){transition:none;aspect-ratio:72/19}
 #home .bridge .armPose ~ :is(.armLoop,#robot){opacity:0}
+/* The matched first pose stays visible until an actual frame is painted.
+   Keep the receiving hand in place throughout the conveyor dissolve. */
+#home .bridge .openingExchange:not([data-ready]),
+#home .bridge .openingExchange[data-ready] + .armPose{opacity:0}
 @media(max-aspect-ratio:11/10){
  #opening.liveFilm .liveStatement strong{font-size:min(5.96vw,5.6svh,60px)}
 }

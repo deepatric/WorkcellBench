@@ -92,8 +92,8 @@ function robot(){
  const v=$('#robot')
  if(!v)return
  const opening=$('#opening')
- // During the opening the question owns a single, already-painted pose.
- // Do not start the WebKit image animation or the alpha-video decoder behind it.
+ // The opening has its own one-way handoff. Leave the returning
+ // title loop unmounted until landing or Skip.
  if(waitingForFilm||opening?.dataset.phase==='film')return
  if(opening?.dataset.phase==='question'&&document.documentElement.dataset.opening==='live')return
  const still=$('.armLoop[data-src]'),pose=$('.armPose')
