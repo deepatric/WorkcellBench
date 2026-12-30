@@ -40,7 +40,7 @@ function startOpening(){
    <div class="liveStatement">
     <strong>${pair('From actions','to products.')}</strong>
    </div>
-   <div class="livePulse" aria-hidden="true"><i></i><b></b></div>
+   ${white?'':'<div class="livePulse" aria-hidden="true"><i></i><b></b></div>'}
   </div>
   <button id="introPlay" type="button" hidden><svg width="15" height="15" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M3 1.5L12 7 3 12.5Z"/></svg>Play intro</button>
   <img class="liveMark" src="${sigil}" alt="" hidden>`
@@ -63,6 +63,7 @@ function startOpening(){
  homeRoot.inert=head.inert=true
  const film=$('video',layer),projection=$('.liveProjection',layer),plate=$('.livePlate',layer),mark=$('.liveMark',layer)
  const questions=$$('.liveQuestion b',layer),statements=$$('.liveStatement',layer)
+ if(white&&stage)mountStepBelts(film,plate,abort.signal)
  const intro=[],timeline=[],landing=[]
  const ease='cubic-bezier(.2,.76,.22,1)',smooth='cubic-bezier(.33333,0,.66667,1)'
  let preload=0,stall=0,startY=null,done=false,launched=false
@@ -399,12 +400,14 @@ function startOpening(){
     ],length,incoming,'linear')
    }
   }
-  motion(timeline,$('.livePulse i',layer),[
-   {opacity:0,transform:'scaleX(0)'},{opacity:1,offset:.5,transform:'scaleX(.61)'},{opacity:0,transform:'scaleX(1)'}
-  ],stage?664:640,cues.pulse,smooth)
-  motion(timeline,$('.livePulse b',layer),[
-   {opacity:0,transform:'rotate(-45deg) scale(.05)'},{opacity:1,offset:.43,transform:'rotate(45deg) scale(1)'},{opacity:0,transform:'rotate(135deg) scale(.1)'}
-  ],stage?602:580,cues.pulse+20,smooth)
+  if(!white){
+   motion(timeline,$('.livePulse i',layer),[
+    {opacity:0,transform:'scaleX(0)'},{opacity:1,offset:.5,transform:'scaleX(.61)'},{opacity:0,transform:'scaleX(1)'}
+   ],stage?664:640,cues.pulse,smooth)
+   motion(timeline,$('.livePulse b',layer),[
+    {opacity:0,transform:'rotate(-45deg) scale(.05)'},{opacity:1,offset:.43,transform:'rotate(45deg) scale(1)'},{opacity:0,transform:'rotate(135deg) scale(.1)'}
+   ],stage?602:580,cues.pulse+20,smooth)
+  }
  }
  // A busy decoder or a suspended tab can deliver a waiting event and its
  // recovery far apart. Keep playing while the media clock still advances.
@@ -677,3 +680,187 @@ function startOpening(){
   on(arms,'error',ask,{once:true})
  }else Promise.race([document.fonts.ready,new Promise(ok=>setTimeout(ok,310))]).then(ask)
 }
+
+// Staggered white-home conveyor. The native text and camera clock stay in charge.
+const mountStepBelts=(()=>{
+const sat=x=>Math.max(0,Math.min(1,x)), mix=(a,b,t)=>a+(b-a)*t
+const span=(t,a,b)=>sat((t-a)/(b-a))
+const ease=x=>x*x*(3-2*x), s=(t,a,b)=>ease(span(t,a,b))
+const out=(t,a,b)=>1-(1-span(t,a,b))**4
+const profiles=[
+ {ratio:16/9,sw:1920,sh:1080,tile:550,step:330,gap:10,rows:[[34,344],[736,1046]],fill:.934,grid:1},
+ {ratio:.75,sw:1080,sh:1440,tile:697.5,step:472.5,gap:10.125,rows:[[56,448],[992,1384]],fill:.918,grid:.738},
+ {ratio:6/13,sw:1080,sh:2340,tile:720,step:520.3125,gap:11.25,rows:[[0,820],[1520,2340]],fill:1,grid:1}
+]
+const choose=(w,h)=>w/h<.62?2:w/h<1.12?1:0
+function cardAspect(src){return src.videoWidth?choose(src.videoWidth,src.videoHeight):choose(src.width,src.height)}
+const cache=new WeakMap()
+function paint(g,src,t){
+ const w=g.canvas.width,h=g.canvas.height,cx=w/2,cy=h/2,ar=w/h,mobile=ar<1.12
+ const u=Math.min(w/1500,h/860)*(mobile?1.5:1)
+ const p=profiles[cardAspect(src)],vw=src.videoWidth||src.width,vh=src.videoHeight||src.height
+ const a=1-s(t,6.34,7.18)
+ const shape=(x,y,W,H,color)=>{g.fillStyle=color;g.fillRect(x,y,W,H)}
+ function alpha(b,fn){
+  if(b<=.0001)return
+  g.save();g.globalAlpha*=sat(b);fn();g.restore()
+ }
+
+ function rectGrad(x,y,W,H,colors,vertical=false){
+  const grad=g.createLinearGradient(x,y,vertical?x:x+W,vertical?y+H:y)
+  colors.forEach(([i,c])=>grad.addColorStop(i,c));shape(x,y,W,H,grad)
+ }
+ function paper(top='#fbfcfe',middle='#e8eff7',bottom='#f5f9fd'){
+  rectGrad(0,0,w,h,[[0,top],[.59,middle],[1,bottom]],true)
+  const r=g.createRadialGradient(w*.24,h*.45,0,w*.24,h*.45,w*.73)
+  r.addColorStop(0,'#ffffffa0');r.addColorStop(1,'#ffffff00');shape(0,0,w,h,r)
+ }
+ // Match the original film crop before the native grid opens.
+ const scaleAt=v=>Math.max(1,Math.min(1.29,p.ratio/ar/v))
+ const lens=scaleAt(p.fill)
+ const nativeW=w*lens,nativeH=nativeW/p.ratio
+ function original(){
+  shape(0,0,w,h,'#f6f8fc')
+  g.drawImage(src,cx-nativeW/2,cy-nativeH/2,nativeW,nativeH)
+ }
+ g.save()
+ g.imageSmoothingEnabled=true
+ if(t>=7.18){original();g.restore();return}
+ // Upload each active video once, even when split across many apertures.
+ let frame=src
+ if(src.videoWidth){
+  let store=cache.get(g)
+  if(!store){
+   const c=document.createElement('canvas')
+   store={c,ct:c.getContext('2d',{alpha:false})}
+   cache.set(g,store)
+  }
+  if(store.c.width!==vw||store.c.height!==vh){store.c.width=vw;store.c.height=vh}
+  store.ct.drawImage(src,0,0,vw,vh);frame=store.c
+ }
+ function row(i){
+  const dir=i?1:-1,[v0,v1]=p.rows[i],rawH=v1-v0
+  const dy=(v0+v1)/2/p.sh
+  return {i,dir,rawH,sy:vh*v0/p.sh,sh:vh*rawH/p.sh,
+   nativeY:cy+nativeH*(dy-.5),nativeB:nativeH*rawH/p.sh}
+ }
+ const rows=[row(0),row(1)]
+
+ // The captured strips are periodic. Track each real moving image in
+ // source coordinates, never replace its robot motion or reverse time.
+ const pitch=p.tile+p.gap, rem=Math.max(0,7.44-t)
+ const distance=(rem<.86?rem*rem/1.72:rem-.43)*p.step/pitch
+ const nativePitch=nativeW*pitch/p.sw
+ const tileRatio=p.tile/pitch
+ function cells(r,callback){
+  for(let j=0;j<8;j++){
+   const q=((j+10.5-r.dir*distance)%8)-4
+   const center=p.sw*.5+q*pitch
+   if(center+p.tile/2<=0||center-p.tile/2>=p.sw)continue
+   const left=center-p.tile*.5, right=center+p.tile*.5
+   const inset=2.6*a
+   const sx=Math.max(0,left+inset)*vw/p.sw,ex=Math.min(p.sw,right-inset)*vw/p.sw
+   if(ex-sx<2)continue
+   callback({q,j,mid:center*vw/p.sw,sx,ex,sy:r.sy+1.45*a,sh:r.sh-2.9*a,sw:(p.tile-2*inset)*vw/p.sw})
+  }
+ }
+ // A cover crop keeps screws, trays and arms at their native proportions.
+ // When a panel leaves the recorded view, keep the partial crop registered.
+ function photo(c,x,y,W,H){
+  if(x>=w||x+W<=0||y>=h||y+H<=0||W<=0||H<=0)return
+  const scale=Math.max(W/c.sw,H/c.sh)
+  const S=W/scale,T=H/scale
+  const start=c.mid-S/2
+  const l=Math.max(c.sx,start),r=Math.min(c.ex,start+S)
+  if(r<=l)return
+  g.drawImage(frame,l,c.sy+(c.sh-T)/2,r-l,T,x+(l-start)*scale,y,(r-l)*scale,H)
+ }
+
+ // Alternate the high and low carriers during the native line change.
+ function steps(){
+  for(const r of rows){
+   const stride=mix(nativePitch,Math.max(nativePitch*.94,w*(mobile?.72:.304)),a)
+   cells(r,c=>{
+    const d=r.dir,offset=(d<0?c.q:-c.q)
+    const tall=(c.j%2===r.i?1:-1)
+    const beat=.12*offset
+    const swap=s(t,2.81+beat,3.49+beat)
+    const shift=.5+.5*Math.sin(t*2.37+c.j*2.04+r.i*1.52)
+    const lift=(.271+.014*shift+.054*tall*(1-2*swap))
+    const reveal=out(t,.007+Math.max(0,offset+.9)*.068,.755+Math.max(0,offset+.9)*.075)
+    const H=mix(r.nativeB,h*(lift-.11*(1-reveal)),a)
+    const W=stride*mix(tileRatio,.956,a)
+    const x=cx+c.q*stride-W/2
+    const y=mix(r.nativeY,cy+d*(cy-H/2),a)-H/2
+    if(x+W<0||x>w)return
+    g.save()
+    const R=Math.min(18*u,W*.052)*a
+    g.beginPath();g.roundRect(x,y,W,H,d<0?[0,0,R,R]:[R,R,0,0]);g.clip()
+    photo(c,x,y,W,H)
+    g.restore()
+   })
+  }
+ }
+
+
+ paper('#ecf2fa','#fbfdff','#e6eff8')
+ steps()
+ // The camera and all four strip edges coincide before releasing the layer.
+ alpha(s(t,7.085,7.18),original)
+ g.restore()
+}
+ return (film,plate,signal)=>{
+  const canvas=document.createElement('canvas')
+  canvas.className='stepBelts'
+  canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
+  canvas.hidden=true
+  canvas.setAttribute('aria-hidden','true')
+  const g=canvas.getContext('2d',{alpha:false})
+  if(!g||typeof g.roundRect!=='function')return
+  plate.insertBefore(canvas,plate.querySelector('.liveStatement'))
+  let req=0,closed=false,prev=-1
+  const callbacks=typeof film.requestVideoFrameCallback==='function'
+  function resize(){
+   const w=plate.clientWidth,h=plate.clientHeight
+   if(!w||!h)return
+   const scale=Math.min(devicePixelRatio||1,2160/Math.max(w,h),2)
+   canvas.width=Math.round(w*scale)
+   canvas.height=Math.round(h*scale)
+   prev=-1
+   if(film.readyState>=2)render(film.currentTime)
+  }
+  const obs=new ResizeObserver(resize)
+  function close(){
+   if(closed)return
+   closed=true
+   if(callbacks)film.cancelVideoFrameCallback(req)
+   else cancelAnimationFrame(req)
+   obs.disconnect()
+   film.removeEventListener('timeupdate',release)
+   film.removeEventListener('loadeddata',first)
+   signal.removeEventListener('abort',close)
+   canvas.remove()
+   canvas.width=canvas.height=1
+  }
+  function release(){if(film.currentTime>=7.2)close()}
+  function render(t){
+   if(closed||!plate.isConnected||t>=7.18){close();return}
+   if(film.readyState<2||!film.videoWidth||t===prev)return
+   prev=t
+   paint(g,film,t)
+   canvas.hidden=false
+  }
+  function first(){render(film.currentTime)}
+  function next(now,data){
+   render(data?.mediaTime??film.currentTime)
+   if(!closed)queue()
+  }
+  function queue(){req=callbacks?film.requestVideoFrameCallback(next):requestAnimationFrame(next)}
+  signal.addEventListener('abort',close,{once:true})
+  film.addEventListener('timeupdate',release)
+  film.addEventListener('loadeddata',first,{once:true})
+  obs.observe(plate)
+  resize()
+  if(!closed)queue()
+ }
+})()
