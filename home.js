@@ -1,7 +1,9 @@
 const prefers=matchMedia('(prefers-reduced-motion:reduce)')
-const menuNames=()=>({cover:'Home',research:'Research',overview:'Task families',workcell:'Inside a workcell',film:'Film',challenge:'Cable production',aisle:'Walkthrough',metrics:'Evaluation',models:'Models',citation:'Citation'})
+// The steel study retains its task examples and the downtime comparison.
+const showCases=document.documentElement.dataset.skin!=='white'
+const menuNames=()=>({cover:'Home',research:'Research',overview:'Task families',workcell:'Inside a workcell',film:'Film',...(showCases?{challenge:'Cable production'}:{}),aisle:'Walkthrough',metrics:'Why WorkcellBench?',models:'Models',citation:'Citation'})
 const chapters=[
- ['research','Research',[['research','Paper'],['film','Project film'],['metrics','Why WorkcellBench?'],['challenge','Production downtime']]],
+ ['research','Research',[['research','Paper'],['film','Project film'],['metrics','Why WorkcellBench?'],...(showCases?[['challenge','Production downtime']]:[])]],
  ['list','Workcells',[['list','All workcells'],['overview','Task families'],['workcell','Inside a workcell'],['aisle','Walkthrough']]],
  ['models','Leaderboard',[['models','Model comparison'],['bench','Dashboard']]],
  ['citation','Citation',[['citation','Cite WorkcellBench']]]
@@ -283,10 +285,12 @@ function citation(){
 }
 function home(){
  header()
- const pages=[['cover',hero],['research',paper],['film',film],['metrics',metricPanel],['challenge',challenge],['overview',overview],['workcell',workcellConcept],['aisle',()=> ''],['models',models],['citation',citation]]
+ const motivation=showCases?[['metrics',metricPanel],['challenge',challenge]]:[['metrics',whyComparison.render]]
+ const pages=[['cover',hero],['research',paper],['film',film],...motivation,['overview',overview],['workcell',workcellConcept],['aisle',()=> ''],['models',models],['citation',citation]]
  $('#home').innerHTML=pages.map(([id,fn])=>`<section id="${id}" class="${id==='aisle'?'wide':'wrap'}">${fn()}</section>`).join('')
  if(typeof entryPose!=='undefined'&&entryPose&&relay) $('.bridge').prepend(entryPose)
  mountFilm()
+ if(!showCases)whyComparison.bind($('#metrics'))
  initConcept()
  overviewInteractions()
 }

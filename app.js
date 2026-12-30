@@ -29,6 +29,10 @@ function setup(){
  observer=watchMedia()
 }
 function show(h,st,soft=false){
+ if(!showCases&&(h==='challenge'||h==='example')){
+  h='metrics'
+  history.replaceState({...history.state,h},'',pathTo(h))
+ }
  if(h==='families'||h==='paper'){
   h=h==='families'?'overview':'research'
   history.replaceState({...history.state,h},'',pathTo(h))
