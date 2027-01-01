@@ -123,12 +123,22 @@ function overviewInteractions(){
    if(players.size)releaseTimer=setTimeout(clear,3000)
    return
   }
-  if(!visible&&!warmHover())return
+  // Near the viewport, warm a single still on touch devices without starting video.
+  if(!visible&&!warmHover()){
+   if(!shown&&near&&chosen===links[0]&&!navigator.connection?.saveData){
+    const warm=new Image()
+    warm.src=firstFrameURL(chosen.dataset.model)
+   }
+   return
+  }
   const {v,still}=prepare(chosen)
   if(active!==v){
    active?.pause()
    active=v
-   if(!still.hasAttribute('src'))still.src=firstFrameURL(v.dataset.model)
+   if(!still.hasAttribute('src')){
+    if(!shown)still.fetchPriority='high'
+    still.src=firstFrameURL(v.dataset.model)
+   }
    if(!shown||v.error&&still.naturalWidth)reveal(v)
   }else if(shown!==v&&v.hasAttribute('data-painted')&&!v.paused){
    // A rapid sweep may return to a video which painted during the debounce.
