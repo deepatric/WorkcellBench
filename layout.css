@@ -18,30 +18,62 @@
  body #menu .chapterGrid{max-width:none}
  #home .handoff .bridge video{width:min(98vw,184svh);mask-image:linear-gradient(90deg,transparent,#000 7% 93%,transparent)}
 }
-/* Chapter 02. One live representative per category, on the same rails as the header. */
+/* A common baseline for the family selector and its representative video. */
 #home #overview{
- display:grid;align-items:center;align-content:center;justify-items:stretch;
- grid-template-columns:minmax(0,32fr) minmax(0,63fr);
- column-gap:4vw;max-width:none;text-align:left;
+ display:grid;align-items:start;align-content:center;justify-items:stretch;
+ grid-template-columns:minmax(0,36fr) minmax(0,60fr);column-gap:4.5vw;row-gap:clamp(14px,2.3svh,34px);
+ max-width:none;text-align:left;min-height:calc(90svh - var(--head));padding-block:clamp(38px,7svh,100px)
 }
-#overview .scopeSide{align-self:stretch;display:grid;grid-template-rows:auto 1fr}
-#home #overview .chapterMark{margin:0 0 clamp(14px,2.8svh,42px)}
-#overview .scopeLine{display:grid;align-self:center;justify-items:start}
+#home #overview>.chapterMark{grid-column:1/-1;margin:0 0 clamp(6px,1vh,14px)}
+#overview .scopeLine{
+ grid-column:1;grid-row:2;display:grid;grid-template-rows:repeat(4,1fr);align-self:stretch;
+ border-top:1px solid var(--line)
+}
 #overview .scopeLine a{
- display:flex;align-items:center;gap:.46em;font-weight:660;
- font-size:clamp(22px,min(1.83vw,3.42svh),43px);line-height:1.24;
- letter-spacing:-.036em;color:var(--muted);padding:.21em 0;min-height:41px;
+ display:grid;align-items:center;grid-template-columns:1.1em minmax(0,1fr) .78em;gap:.62em;
+ font:655 clamp(17px,1.64vw,37px)/1.27 Manrope,sans-serif;
+ letter-spacing:-.034em;color:var(--muted);padding:.7em .12em;border-bottom:1px solid var(--line);position:relative
 }
-#overview .scopeLine a span{text-wrap:balance}
-#overview .scopeLine a svg{flex:none}
-#overview .scopeLine{row-gap:clamp(9px,1.6vh,24px)}
+#overview .scopeLine b{font:550 .62em/1.2 Consolas,monospace;letter-spacing:0;color:var(--muted)}
+#overview .scopeLine a svg{width:.76em;height:.76em;color:var(--muted);opacity:.56}
 #overview .scopeLine a[aria-current]{color:var(--ink)}
-#overview .scopeLine a svg{width:.65em;height:.65em;color:var(--glow);opacity:0;transform:translate(-.16em,.12em)}
-#overview .scopeLine a[aria-current] svg{opacity:1;transform:none}
-#overview .scopePreview{display:block;min-width:0}
-#overview .scopeStage{
- position:relative;width:100%;aspect-ratio:16/9;border-radius:9px;overflow:hidden;
- background:var(--surface) url("data:image/webp;base64,UklGRnoCAABXRUJQVlA4IG4CAAAQDQCdASpIACgAPwl0tVQrpiUjLNVY4XAhCWMAxrBbiBpixdJD0ZLirZvkRARsB6e0BdRVW5pud7rxdxmo/9iz5bHcx2BKt7qksX4b/fOVqXeQESS6FEi2TPlgCJw4SiiYN9pmtdTw/ywZ53+2ljCuAAD+718iZOObyUbRC/MV6KkR6hxnN7IhC2wAxV2S0KFvPMVLw6n75QS2n2RzPOgXI1CWm9BBYpeVMgl0IAcUxhoZsVldzk5Cs7wTiwKVUXQgyB8blquK4Ll8/ZxvOm+f2v0KcrhCd/auLaisKWK/E3hF2aswsKw8AEO5Pypz5PaX3tMwi5Lob8j5zmwa/9r3QSeFTR7giZGVjeAx9RTR+yyymVAm/WlurPo+K/08cRSLC7CK70JPNZOUoYhaYu7RtvH8p7FqkTLhSZ9Nt5RJow7AojQDwP1upcg0Sq1rKxy+ky8KgCpxPPji2e5DyzHEQeEsFx7YiZFDxWx/fZVuksvDYxIU95zOMK9w9bSU3xfkN/ENE9cEmo6bXAPREpJSO05wFrJuzrUTdZxGzlVSSmDMHec2i8v8G2ftl3fUyPh3Yh3QKoNhSHFrCt3lEBm14rXimMsvsTmaCBXYvqKgWXlrrAWvJoMQ8cb14YU8lItMhnCUJXT7pEQirYyyhN7MRigUST3Gr+QB7l2xnt93MMt40r2zeJsV27QViguOzVzZx4k6e54lj6rs3xluQz4QAF3r7rAOnS57qJ90gUalJnXVeJPOsmbYHvhT0txou9oi/m+FvB+1ljwWrVvRmPpyzPZBqME014EL73UBZhoKOO1EmG5eWK2dV64rIAAA") center/cover no-repeat;box-shadow:0 12px 28px -16px #0a234978;
+#overview .scopeLine a[aria-current] :is(svg,b){color:var(--glow);opacity:1}
+#overview .scopeLine a:after{content:'';position:absolute;inset:auto 0 -1px;height:2px;background:var(--glow);transform:scaleX(0);transform-origin:left}
+#overview .scopeLine a[aria-current]:after{transform:none}
+#overview .scopePreview{grid-column:2;grid-row:2/4;display:grid;grid-template-rows:subgrid;min-width:0;align-self:stretch}
+#overview .scopeAll{grid-column:1;grid-row:3;justify-self:start;color:var(--pale);align-self:center}
+#overview .scopeAll:hover{color:var(--glow)}
+#overview .scopeStage{position:relative;width:100%;aspect-ratio:16/9;border-radius:9px;overflow:hidden;align-self:center;background:var(--surface2);box-shadow:0 14px 32px -22px #0b284968}
+#overview .scopeCaption{display:flex;align-items:center;justify-content:space-between;gap:.95em}
+#home #overview .scopeCaption p{display:flex;align-items:baseline;gap:.8em;font:620 clamp(14px,1.06vw,22px)/1.45 Manrope,sans-serif;color:var(--ink);letter-spacing:-.018em}
+#overview .scopeCaption b{font:600 .9em/1.2 Consolas,monospace;letter-spacing:.03em;color:var(--glow)}
+#overview .scopeCaption .link{white-space:nowrap;color:var(--pale);gap:.5em}
+#overview .scopePreview:is(:hover,:focus-visible) .link{color:var(--glow)}
+@supports not (grid-template-rows:subgrid){
+ #overview .scopePreview{row-gap:1.4em;grid-template-rows:auto auto}
+}
+@media(prefers-reduced-motion:no-preference){
+ #overview .scopeLine a,#overview .scopeLine a :is(b,svg){transition:color .18s,opacity .18s}
+ #overview .scopeLine a:after{transition:transform .28s}
+}
+@media(max-width:970px) and (min-width:761px){
+ #home #overview{column-gap:3vw;grid-template-columns:minmax(0,39fr) minmax(0,58fr)}
+ #overview .scopeLine a{font-size:clamp(15px,1.86vw,18px)}
+}
+@media(max-width:760px),(max-width:1000px) and (orientation:portrait){
+ #home #overview{min-height:0;grid-template-columns:1fr auto;gap:clamp(16px,2.55svh,24px) 0;padding-block:clamp(38px,6svh,68px)}
+ #home #overview>.chapterMark{grid-column:1/-1;grid-row:1;margin:0}
+ #overview .scopeLine{grid-column:1/-1;grid-row:2}
+ #overview .scopeLine a{font-size:clamp(16px,4.3vw,22px);min-height:clamp(48px,6.8svh,62px);gap:.7em;padding:.6em .1em}
+ #overview .scopePreview{grid-column:1/-1;grid-row:3;grid-template-rows:auto auto;row-gap:14px}
+ #overview .scopeAll{grid-column:1/-1;grid-row:4}
+ #home #overview .scopeCaption p{font-size:clamp(13px,3.3vw,17px);gap:.5em}
+ #home #overview .link{font-size:13px}
+}
+@media(max-height:520px) and (min-width:710px) and (orientation:landscape){
+ #home #overview{min-height:0;padding-block:20px;row-gap:11px}
+ #overview .scopeLine a{font-size:clamp(13px,1.8vw,17px);padding-block:.42em}
+ #home #overview .scopeCaption p,#home #overview .link{font-size:12px}
 }
 #overview .scopeStage :is(.scopePane,img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
 #overview .scopeStage img{opacity:1}
@@ -49,40 +81,6 @@
 #overview .scopePane[data-front]{z-index:2;opacity:1;transition:opacity .11s ease-in-out}
 #overview .scopeStage video[data-painted]{opacity:1;transition:opacity .1s ease-out}
 #overview .scopeStage video[data-tail]{opacity:0;transition:opacity var(--bridge-time) ease-in-out}
-#overview .scopeCaption{display:flex;justify-content:space-between;align-items:center;gap:1.8vw;padding-top:clamp(13px,2svh,25px)}
-#overview .scopeCaption p{margin:0;font-size:var(--text);line-height:1.54;max-width:41ch;min-height:3.08em;color:var(--pale);text-wrap:pretty}
-#overview .scopeCaption .link{white-space:nowrap;color:var(--ink)}
-#overview .scopeCaption .link svg{color:var(--glow)}
-#overview .scopePreview:is(:hover,:focus-visible) .link{color:var(--glow)}
-@media(prefers-reduced-motion:no-preference){
- #overview .scopeLine a,#overview .scopeLine a svg{transition:opacity .17s,transform .17s,color .17s}
-}
-@media(max-width:1000px) and (min-height:521px){
- #home #overview{column-gap:3vw;grid-template-columns:minmax(0,31fr) minmax(0,66fr)}
- #overview .scopeCaption{align-items:flex-start;flex-direction:column;gap:.65em}
- #overview .scopeCaption p{max-width:none}
-}
-@media(max-width:760px) and (min-height:521px),(max-width:1000px) and (orientation:portrait){
- #home #overview{grid-template-columns:minmax(0,1fr);row-gap:clamp(22px,3.3svh,37px)}
- #overview .scopeLine{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:3.2vw;justify-items:stretch}
- #overview .scopeLine a{border-bottom:1px solid var(--line);font-size:clamp(16px,2.8vw,22px);min-height:clamp(44px,5.4svh,62px)}
- #overview .scopeLine a[aria-current]{border-color:var(--glow)}
- #overview .scopeLine a svg{width:.86em;height:.86em}
-}
-@media(max-width:585px){
- #home #overview{grid-template-columns:minmax(0,1fr);row-gap:clamp(17px,3svh,30px)}
- #overview .scopeLine{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4vw}
- #overview .scopeCaption{align-items:flex-start;flex-direction:column;gap:.72em}
- #overview .scopeCaption p{font-size:14px;max-width:none}
-}
-@media(min-width:586px) and (max-height:520px) and (orientation:landscape){
- #home #overview{grid-template-columns:minmax(0,36fr) minmax(0,64fr);column-gap:3vw}
- #home #overview .chapterMark{margin-bottom:9px}
- #overview .scopeLine a{font-size:clamp(16px,2.3vw,22px);padding:.13em 0;min-height:clamp(28px,8.1svh,38px)}
- #overview .scopeCaption{gap:7px;padding-top:10px}
- #overview .scopeCaption p{font-size:13px}
- #overview .scopeCaption .link{font-size:11px;gap:.4em}
-}
 #home #metrics{display:grid;grid-template-columns:minmax(0,.81fr) minmax(0,1.19fr);align-content:center;align-items:center;gap:6vw;min-height:calc(100svh - var(--head));padding:6.6svh 0}
 #home #metrics #example{display:block;margin:0;min-width:0;scroll-margin-top:var(--head)}
 #home #metrics #example .selectCase{gap:1.8vw;margin-bottom:clamp(18px,3.4svh,40px)}
@@ -280,22 +278,37 @@
  #home .chapterMark.overline{font-size:10px;letter-spacing:.035em;margin-bottom:7px}
  #home #metrics{padding-block:4.8svh}
 }
-/* Avoid showing the next chapter's two floating labels at this anchor. */
-@media(min-width:981px) and (min-height:521px){
- #home #overview{min-height:calc(89svh - var(--head))}
-}
 
-#other .tile p{gap:.65em;text-wrap:balance}
-#other .tile small{flex:none}
-#other .listTitle h1{text-wrap:balance}
-#other #listTools{max-width:100%;min-width:0}
-@media(max-width:760px){
- #other #listTools{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
- #other #listTools :is(select,input){width:100%;min-width:0}
- #overview .scopeLine a{font-size:clamp(14px,3.7vw,19px);min-height:3.75em;gap:.25em}
- #overview .scopeLine{row-gap:4px}
+@media(min-width:981px) and (min-height:521px){
+ #home #overview{min-height:calc(90svh - var(--head))}
 }
-@media(max-height:520px) and (orientation:landscape){
- #overview .scopeLine{row-gap:3px}
- #overview .scopeLine a{font-size:clamp(13px,1.85vw,19px);min-height:2.6em}
+/* Catalogue: constrain the controls, never the title or the filter labels. */
+#other .tile p{gap:.65em}
+#other .tile small{flex:none}
+#other .listTitle h1{font-size:clamp(29px,2.85vw,60px);text-wrap:balance}
+#other .listTitle{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.4rem;align-items:center}
+#other #listTools{max-width:100%;min-width:0}
+#other #listTools select{width:clamp(226px,17.8vw,344px)}
+#other #listTools input{width:clamp(164px,14vw,285px)}
+#other .tile{display:flex;flex-direction:column;min-width:0}
+#other .tile h3{margin-bottom:.42em}
+#other .tile p{margin-top:auto;font-size:clamp(12px,.89vw,17px)}
+#other #tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+#other #tiles:has(>.tile:is(:nth-child(3),:nth-child(6)):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1180px){
+ #other #tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #other .listTitle{grid-template-columns:1fr;gap:1.2em}
+ #other #listTools{display:grid;grid-template-columns:1.15fr 1fr;max-width:560px;width:100%}
+ #other #listTools :is(select,input){width:100%;min-width:0}
+}
+@media(max-width:760px){
+ #other #tiles,#other #tiles:has(>.tile:is(:nth-child(3),:nth-child(6)):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #other .tile p{font-size:11.5px;align-items:flex-start}
+ #other .tile p span{text-wrap:balance}
+ #other .tile small{line-height:1.4}
+ #other .listTitle{gap:1em}
+ #other #listTools{grid-template-columns:minmax(0,1fr);max-width:none}
+ #other #listTools select{font-size:14px}
+ #other #listTools input{font-size:16px}
+ #other.wrap:has(#tiles) .deck{margin-bottom:1.25em}
 }

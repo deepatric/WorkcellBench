@@ -1,62 +1,43 @@
-/* The white homepage compares the questions side by side. */
 #home>section#metrics.wrap{
- --why-gap:clamp(26px,4.7svh,70px);
- --why-columns:23fr 32fr 39fr;
- --why-pad:clamp(14px,1.5vw,34px);
- --why-line:1px solid #829ab958;
- --why-accent:#bc490e;
  grid-template-columns:minmax(0,1fr);align-content:center;
- min-height:calc(100svh - var(--head));padding-block:clamp(34px,6svh,98px);
+ min-height:calc(90svh - var(--head));padding-block:clamp(42px,8svh,116px);
  scroll-margin-top:var(--head)
 }
-#metrics .whyStudy{min-width:0;font:530 clamp(16px,1.23vw,23px)/1.46 Manrope,sans-serif;letter-spacing:-.016em}
-#home #metrics .whyStudy .chapterMark{margin:0 0 var(--why-gap)}
-#home #metrics .whyStudy h2{font:740 clamp(38px,min(4vw,7svh),88px)/1.11 Manrope,sans-serif;letter-spacing:-.054em;margin:0;text-wrap:balance}
-#metrics .whyStudy h2 span,#metrics .whyHead span:last-child{color:var(--why-accent)}
-#metrics .whyMatrix{margin-top:var(--why-gap)}
-#metrics .whyMatrix button,#metrics .whyHead{
- display:grid;grid-template-columns:var(--why-columns);align-items:center;gap:3%;
- width:100%;text-align:left;border-bottom:var(--why-line);
- padding:clamp(23px,3.4svh,50px) var(--why-pad);position:relative
+#home #metrics .whyStudy .chapterMark{margin:0 0 clamp(18px,3.1svh,42px)}
+#home #metrics .whyStudy h2{font:745 clamp(38px,min(4.1vw,7svh),88px)/1.13 Manrope,sans-serif;letter-spacing:-.054em;margin:0;text-wrap:balance}
+#metrics .whyStudy h2 span{color:var(--glow)}
+#metrics .claimGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(36px,6.7svh,92px);gap:clamp(22px,3.8vw,90px)}
+#metrics .claim{--art:#284460;--orange:#ff773e;border-top:1px solid var(--line);position:relative;padding-bottom:0;padding-top:clamp(21px,3.6svh,53px)}
+#metrics .claim::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:2px;background:var(--glow);transition:width .34s ease}
+#metrics .claim:hover::before{width:100%}
+#metrics .claim svg{display:block;width:clamp(136px,min(13vw,24svh),290px);max-width:100%;height:auto;color:var(--art);margin:0 0 clamp(16px,2.8svh,38px) -4%}
+#metrics .claim .paper{fill:#fcfdff}
+#metrics .claim .metal{fill:#dae6f1}
+#metrics .claim .orange{fill:var(--orange)}
+#metrics .claim .accent{stroke:#e95815;stroke-width:2.65}
+#metrics .claim .guide{stroke:#91a7bf}
+#metrics .claim .roller{fill:white;stroke-width:1.3}
+#metrics .claim h3{font:710 clamp(21px,1.83vw,39px)/1.22 Manrope,sans-serif;letter-spacing:-.038em}
+#home #metrics .claim p{font:515 clamp(15px,1.13vw,23px)/1.62 Manrope,sans-serif;letter-spacing:-.009em;margin-top:.68em;text-wrap:pretty;max-width:42ch}
+@media(prefers-reduced-motion:no-preference){
+ #metrics .claim:hover .hand{animation:minuteHand 2.8s linear infinite;transform-origin:169px 36px}
+ #metrics .claim:hover .check{stroke-dasharray:19;animation:orderTick .55s var(--delay) both}
+ #metrics .claim:hover .wave{animation:soundPulse .72s var(--delay) ease-in-out infinite alternate;transform-origin:center;transform-box:fill-box}
+ #metrics .claim:hover .probe{animation:contactPress 1.3s ease-in-out infinite}
 }
-#metrics .whyHead{padding-block:.32em .85em;color:var(--pale);font-weight:720}
-#metrics .whyMatrix button{
- cursor:pointer;letter-spacing:inherit;line-height:1.45;font-weight:550;
- transition:background .2s;color:var(--ink)
+@keyframes minuteHand{to{transform:rotate(1turn)}}
+@keyframes orderTick{from{stroke-dashoffset:19}to{stroke-dashoffset:0}}
+@keyframes soundPulse{from{transform:scaleY(.4)}to{transform:scaleY(1.19)}}
+@keyframes contactPress{50%{transform:translateY(3px)}}
+@media(max-width:850px){
+ #home>section#metrics.wrap{min-height:0;padding-block:clamp(38px,6svh,74px)}
+ #home #metrics .whyStudy h2{font-size:clamp(27px,7.25vw,44px)}
+ #metrics .claimGrid{grid-template-columns:1fr;gap:clamp(24px,3.4svh,38px);margin-top:30px}
+ #metrics .claim{display:grid;grid-template-columns:minmax(0,26fr) minmax(0,74fr);gap:4.3vw;align-items:center;padding-top:20px}
+ #metrics .claim svg{width:100%;max-width:152px;margin:0 auto}
+ #metrics .claim h3{font-size:clamp(18px,4.8vw,24px)}
+ #home #metrics .claim p{font-size:clamp(14px,2.4vw,16px);margin-top:.38em;line-height:1.5;max-width:none}
 }
-#metrics .whyMatrix strong{display:flex;align-items:center;gap:.82em;letter-spacing:-.026em;font-weight:745}
-#metrics .whyMatrix svg{width:1.72em;height:auto;transition:color .2s}
-#metrics .whyMatrix button>span:first-of-type{color:var(--pale)}
-#metrics .whyMatrix button>span{text-wrap:pretty}
-#metrics .whyMatrix small{display:none}
-#metrics .whyMatrix button:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;transform:scaleY(0);transition:transform .24s;background:var(--why-accent)}
-#metrics .whyMatrix [aria-pressed=true]{background:#ffffffb0}
-#metrics .whyMatrix [aria-pressed=true]:before{transform:scaleY(1)}
-#metrics .whyMatrix [aria-pressed=true] svg{color:var(--why-accent)}
-#metrics .whyMatrix button:focus-visible{outline:2px solid var(--why-accent);outline-offset:3px;z-index:1}
-#home #metrics #whyNote{
- color:var(--pale);font:550 .95em/1.5 Manrope,sans-serif;letter-spacing:-.012em;
- margin:1.42em var(--why-pad) 0;padding-left:25.25%;text-wrap:pretty
-}
-@media(max-width:1000px){
- #metrics .whyMatrix strong{gap:.52em}
- #metrics .whyMatrix svg{width:1.44em}
- #metrics .whyStudy{font-size:15px}
- #home>section#metrics.wrap{--why-columns:25fr 30fr 39fr}
- #home #metrics #whyNote{padding-left:27.3%;min-height:3em}
-}
-@media(max-width:760px){
- #home>section#metrics.wrap{--why-gap:clamp(20px,3.2svh,32px);--why-pad:clamp(12px,3.5vw,20px);min-height:0}
- #home #metrics .whyStudy h2{font-size:clamp(31px,8vw,43px)}
- #metrics .whyHead{display:none}
- #metrics .whyMatrix{border-top:var(--why-line)}
- #metrics .whyMatrix button{display:flex;flex-direction:column;align-items:stretch;gap:.54em;padding-block:1.15em}
- #metrics .whyMatrix strong{gap:.54em;font-size:1.18em;margin-bottom:.12em}
- #metrics .whyMatrix button>span{display:grid;grid-template-columns:7.15em 1fr;gap:.54em;align-items:baseline;font-size:clamp(14px,3.55vw,16px);line-height:1.37}
- #metrics .whyMatrix small{display:block;font:725 .82em/1.4 Manrope,sans-serif;letter-spacing:-.018em}
- #metrics .whyMatrix span:last-child small{color:var(--why-accent)}
- #home #metrics #whyNote{padding:0;margin-top:1.2em;font-size:14px}
-}
-@media(prefers-reduced-motion:reduce){
- #metrics .whyMatrix :is(button,svg),#metrics .whyMatrix button:before{transition:none}
+@media(max-width:380px){
+ #metrics .claim{grid-template-columns:22fr 78fr;gap:3vw}
 }

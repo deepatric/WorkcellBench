@@ -31,32 +31,30 @@ function paper(){
    <div class="overline">Research paper</div>
    <h2 id="paperHeading">${paperTitle}<span>.</span></h2>
    <p class="paperByline">Authors, affiliations and links forthcoming</p>
-   <p class="abstractPreview">WorkcellBench evaluates how two robot arms coordinate across an industrial process and how much usable output they deliver in a fixed time.</p>
+   <p class="abstractPreview">WorkcellBench measures how much accepted output two robot arms deliver in a fixed time. Each workcell defines a complete order and the conditions for accepting it.</p>
    <ul class="paperLinks" aria-label="Forthcoming research materials">
      ${[['file','Paper'],['code','Code'],['data','Dataset']].map(([k,t])=>`<li title="${t} forthcoming">${ic(k,17)}${t}</li>`).join('')}
    </ul>
   </article>`
 }
-const familyExamples=[
- ['A06','Assemble a USB-C dock and test the port before delivery.'],
- ['B02','Load the plates, slide the rack back and latch the dishwasher.'],
- ['C02','Seat all six connectors and check that the indicator stays green.'],
- ['D01','Sort moving parcels into their assigned zones.']
-]
+const familyExamples=['A06','B02','C02','D01']
+const familyLabel=key=>key==='C'?'Flexible Parts & Insertion':groups()[abc.indexOf(key)]
 function overview(){
- return `<div class="scopeSide">
-  ${chapterMark(2)}
-  <div class="scopeLine" role="group" aria-label="Explore the four task families">
-   ${familyExamples.map(([id])=>{
-    const c=cell(id)
-    return `<a href="#list/${c.group}" data-family-pick="${c.group}" data-model="${id}"><span>${groupName(c)}</span>${ic('go',22)}</a>`
-   }).join('')}
-  </div>
+ return `${chapterMark(2)}
+ <div class="scopeLine" role="group" aria-label="Explore the four task families">
+  ${familyExamples.map(id=>{
+   const c=cell(id)
+   return `<a href="#list/${c.group}" data-family-pick="${c.group}" data-model="${id}" aria-label="${groupName(c)}"><b>${c.group}</b><span>${familyLabel(c.group)}</span>${ic('go',20)}</a>`
+  }).join('')}
  </div>
+ <a class="scopeAll link" href="#list">${ic('grid',16)}All ${CELLS.length} workcells</a>
  <a class="scopePreview" href="#list/A">
   <div class="scopeStage"></div>
-  <div class="scopeCaption"><p></p><span class="link">View workcells${ic('right',18)}</span></div>
+  <div class="scopeCaption"><p></p><span class="link">View family${ic('right',17)}</span></div>
  </a>`
+}
+function previewTitle(id){
+ return `<b>${id}</b><span>${local(cell(id)).title}</span>`
 }
 let releaseOverview
 function overviewInteractions(){
@@ -85,7 +83,7 @@ function overviewInteractions(){
   v.parentElement.setAttribute('data-front','')
   v.setAttribute('data-visible','')
   shown=v
-  caption.textContent=familyExamples[links.indexOf(chosen)][1]
+  caption.innerHTML=previewTitle(v.dataset.model)
  }
  function prepare(link){
   const id=link.dataset.model
@@ -163,9 +161,16 @@ function overviewInteractions(){
  links.forEach(link=>{
   link.onpointerenter=e=>{if(e.pointerType!=='touch')select(link,true)}
   link.onfocus=()=>select(link)
+  // Touch selects a preview. The caption beneath the video opens the family.
+  link.addEventListener('click',event=>{
+   if(event.pointerType!=='touch'&&!(event.detail&&matchMedia('(hover:none)').matches))return
+   event.preventDefault()
+   event.stopPropagation()
+   select(link)
+  })
  })
  select(links[0])
- caption.textContent=familyExamples[0][1]
+ caption.innerHTML=previewTitle(familyExamples[0])
  const approach=new IntersectionObserver(([entry])=>{
   near=entry.isIntersecting
   sync()
@@ -288,8 +293,8 @@ function home(){
  $('#home').innerHTML=pages.map(([id,fn])=>`<section id="${id}" class="${id==='aisle'?'wide':'wrap'}">${fn()}</section>`).join('')
  if(typeof entryPose!=='undefined'&&entryPose&&relay) $('.bridge').prepend(entryPose)
  mountFilm()
- if(!showCases)whyComparison.bind($('#metrics'))
+
  initConcept()
  overviewInteractions()
 }
-const menuOptions=selected=>groups().map((label,i)=>`<option value="${abc[i]}" ${abc[i]===selected?'selected':''}>${label}</option>`).join('')
+const menuOptions=selected=>Array.from(abc,(key,i)=>`<option value="${abc[i]}" ${abc[i]===selected?'selected':''}>${familyLabel(key)}</option>`).join('')

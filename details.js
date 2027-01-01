@@ -52,10 +52,10 @@ for(const event of ['pointerover','focusin','pointerdown'])document.addEventList
 function tiles(){
  const valid=CELLS.filter(c=>(listGroup==='*'||c.group===listGroup)&&[c.en.title,c.id,c.t].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
  const image=c=>sharedSheets?'':`<img draggable="false" src="assets/thumbs/${c.mediaId}.webp" loading="lazy" decoding="async" alt="">`
- return valid.map(c=>`<a class="tile" href="#poster/${c.id}"><div>${image(c)}${badge(c.id)}${ic('go',17)}</div><h3>${local(c).title}</h3><p>${groupName(c)} <small>${c.level}</small></p></a>`).join('')||`<p>No matching workcell.</p>`
+ return valid.map(c=>`<a class="tile" href="#poster/${c.id}"><div>${image(c)}${badge(c.id)}${ic('go',17)}</div><h3>${local(c).title}</h3><p><span>${familyLabel(c.group)}</span><small>${c.level}</small></p></a>`).join('')||`<p>No matching workcell.</p>`
 }
 function listHeading(){
- return (listGroup==='*'?'All workcells':groups()[abc.indexOf(listGroup)])+'<span>.</span>'
+ return (listGroup==='*'?'All workcells':familyLabel(listGroup))+'<span>.</span>'
 }
 function list(){
  return `${back('overview')}<div class="row listTitle"><h1 id="listHeading">${listHeading()}</h1>
