@@ -1,12 +1,11 @@
-let listGroup='*',query='',style='bib',benchCell='B03',benchLevel='L3',clock='online'
+let listGroup='*',query='',style='bib',benchCell='C01',benchLevel='L3',clock='online'
 const badge=id=>`<span class="badge">${id}</span>`
 const back=(id,name)=>`<a href="#${id}" data-back class="link back">${ic('left',17)}${name||'Back'}</a>`
 // Each poster already contains the tile's camera still. Crop that panel
 // in the list, then move the same decoded image into the poster on selection.
 const sheets=new Map()
 function posterFile(c,preview=false){
- if(document.documentElement.dataset.skin==='white')return 'folio-white-'+c.id+(preview?'.webp':'.jpg')
- return preview?'assets/quick/'+c.id+'-poster.webp':'assets/posters/'+c.id+'.jpg'
+ return 'folio-v2-'+c.id+(preview?'.webp':'.jpg')
 }
 const sharedSheets=document.documentElement.dataset.opening==='live'&&params.get('quality')!=='original'
 function sheetImage(c,priority='auto'){
@@ -52,11 +51,11 @@ function anticipatePoster(e){
 for(const event of ['pointerover','focusin','pointerdown'])document.addEventListener(event,anticipatePoster,{capture:true,passive:true})
 function tiles(){
  const valid=CELLS.filter(c=>(listGroup==='*'||c.group===listGroup)&&[c.en.title,c.id,c.t].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
- const image=c=>sharedSheets?'':`<img draggable="false" src="assets/thumbs/${c.id}.webp" loading="lazy" decoding="async" alt="">`
+ const image=c=>sharedSheets?'':`<img draggable="false" src="assets/thumbs/${c.mediaId}.webp" loading="lazy" decoding="async" alt="">`
  return valid.map(c=>`<a class="tile" href="#poster/${c.id}"><div>${image(c)}${badge(c.id)}${ic('go',17)}</div><h3>${local(c).title}</h3><p>${groupName(c)} <small>${c.level}</small></p></a>`).join('')||`<p>No matching workcell.</p>`
 }
 function listHeading(){
- return (listGroup==='*'?'All':groups()[abc.indexOf(listGroup)])+' workcells<span>.</span>'
+ return (listGroup==='*'?'All workcells':groups()[abc.indexOf(listGroup)])+'<span>.</span>'
 }
 function list(){
  return `${back('overview')}<div class="row listTitle"><h1 id="listHeading">${listHeading()}</h1>
@@ -109,15 +108,15 @@ function levelTable(c){
 }
 function rule(c){
  const group={
- C01:'Net score = (correct − misrouted) / released. Count misses and report zero releases separately.',
- C02:'Usable meters divided by total elapsed time, including downtime. Compare only matched budgets.',
- F01:'Report whether all end conditions hold. Track fire suppression, shutoff and tool return separately.',
- E01:'Count a full box only once it is sealed. Track loose parts separately as progress.',
- D02:'Report accepted trays and order success. A tray must keep its load after release.',
- D03:'Check the basket as one unit. Track individual plates as progress until the door locks.',
- B04:'One accepted panel requires the full set of connectors and a sustained indicator. Record seated ends as progress.'
+ T05:'Net score = (correct − misrouted) / released. Count misses and report zero releases separately.',
+ T10:'Usable meters divided by total elapsed time, including downtime. Compare only matched budgets.',
+ T18:'Report whether all end conditions hold. Track fire suppression, shutoff and tool return separately.',
+ T15:'Count a full box only once it is sealed. Track loose parts separately as progress.',
+ T09:'Report accepted trays and order success. A tray must keep its load after release.',
+ T21:'Check the basket as one unit. Track individual plates as progress until the door locks.',
+ T19:'One accepted panel requires the full set of connectors and a sustained indicator. Record seated ends as progress.'
  }
- return group[c.id]||'Count distinct accepted units at settlement. Compare output per unit time at a matched budget and report full-order success separately.'
+ return group[c.t]||'Count distinct accepted units at settlement. Compare output per unit time at a matched budget and report full-order success separately.'
 }
 function detail(c){
  const v=local(c)
@@ -141,9 +140,9 @@ function bench(){
 function benchData(){
  const c=cell(benchCell),l=LEVELS[c.t]
  const a=['Model','Runs','Order success','Output','Rate','Latency']
- if(c.id==='C01')a.splice(2,3,...['Correct','Missed','Net score'])
- if(c.id==='C02')a.splice(2,3,...['Downtime','Usable length','Meters/h'])
- if(c.id==='F01')a.splice(2,3,...['Success','Fires out','Return time'])
+ if(c.t==='T05')a.splice(2,3,...['Correct','Missed','Net score'])
+ if(c.t==='T10')a.splice(2,3,...['Downtime','Usable length','Meters/h'])
+ if(c.t==='T18')a.splice(2,3,...['Success','Fires out','Return time'])
  return `<p>${l.dims.map((s,j)=>s+' '+l.rows[Number(benchLevel.slice(1))-1][j]).join(' · ')} / ${clock==='online'?'Inference time counts':'Inference time excluded'}</p>
  <div class="benchTable"><table><thead><tr>${a.map(s=>`<th>${s}</th>`).join('')}</tr></thead></table><p>No validated model results have been released for this selection.</p></div><p class="deck">${rule(c)}</p>${jump('poster/'+c.id,'Workcell poster')}`
 }

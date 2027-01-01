@@ -19,7 +19,7 @@ const actualMedia=(()=>{
   if(!c){release();return}
   if(selected!==id){
    release()
-   const base='actual/'+c.id
+   const base='actual/'+c.mediaId
    selected=id
    const v=player=document.createElement('video')
    v.id='movie'

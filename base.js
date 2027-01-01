@@ -1,14 +1,14 @@
 'use strict'
 const $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>[...p.querySelectorAll(s)]
 const params=new URLSearchParams(location.search)
-const groups=()=>['All','Machining','Assembly','Production','Handling','Packaging','Equipment']
-const abc='*ABCDEF'
-const groupName=c=>groups()[abc.indexOf(c.group)]
+const groups=()=>['All',...new Set(CELLS.map(c=>c.family))]
+const abc='*ABCD'
+const groupName=c=>c.family
 const cell=id=>CELLS.find(c=>c.id===id)
 const local=c=>c.en
-const actionPath=c=>(c.id==='D02'?'assets/english/':'assets/actions/')+c.id
-const stepPath=c=>(c.id==='D02'?'assets/english/':'assets/steps/')+c.t
-const shot=c=>c.id==='D02'?'assets/english/T09-still.jpg':'assets/stills/'+c.t+'.jpg'
+const actionPath=c=>(c.t==='T09'?'assets/english/':'assets/actions/')+c.mediaId
+const stepPath=c=>(c.t==='T09'?'assets/english/':'assets/steps/')+c.t
+const shot=c=>c.t==='T09'?'assets/english/T09-still.jpg':'assets/stills/'+c.t+'.jpg'
 const symbol={
  right:'M4 12h16m-7-7 7 7-7 7',left:'M20 12H4m7-7-7 7 7 7',up:'M12 20V4m-7 7 7-7 7 7',down:'M12 4v16m-7-7 7 7 7-7',go:'M5 19 19 5M5 5h14v14',
  menu:'M2 8h20M2 16h20',cross:'M5 5l14 14M5 19 19 5',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',

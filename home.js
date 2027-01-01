@@ -38,24 +38,22 @@ function paper(){
   </article>`
 }
 const familyExamples=[
- ['A03','Load a rail, drill five holes and place it in the blue bin.'],
- ['B05','Assemble a USB-C dock and test the port before delivery.'],
- ['C02','Replace empty wire reels and restart the cable line.'],
- ['D01','Use both arms to unload the cartons in order.'],
- ['E01','Pack 12 stamped parts and tape the box shut.'],
- ['F01','Put out three simulated fires and return the nozzle to its holder.']
+ ['A06','Assemble a USB-C dock and test the port before delivery.'],
+ ['B02','Load the plates, slide the rack back and latch the dishwasher.'],
+ ['C02','Seat all six connectors and check that the indicator stays green.'],
+ ['D01','Sort moving parcels into their assigned zones.']
 ]
 function overview(){
  return `<div class="scopeSide">
   ${chapterMark(2)}
-  <div class="scopeLine" role="group" aria-label="Explore the six task families">
+  <div class="scopeLine" role="group" aria-label="Explore the four task families">
    ${familyExamples.map(([id])=>{
     const c=cell(id)
-    return `<a href="#list/${c.group}" data-family-pick="${c.group}" data-model="${id}">${groupName(c)}${ic('go',22)}</a>`
+    return `<a href="#list/${c.group}" data-family-pick="${c.group}" data-model="${id}"><span>${groupName(c)}</span>${ic('go',22)}</a>`
    }).join('')}
   </div>
  </div>
- <a class="scopePreview" href="#list/B">
+ <a class="scopePreview" href="#list/A">
   <div class="scopeStage"></div>
   <div class="scopeCaption"><p></p><span class="link">View workcells${ic('right',18)}</span></div>
  </a>`
@@ -166,8 +164,8 @@ function overviewInteractions(){
   link.onpointerenter=e=>{if(e.pointerType!=='touch')select(link,true)}
   link.onfocus=()=>select(link)
  })
- select(links[1])
- caption.textContent=familyExamples[1][1]
+ select(links[0])
+ caption.textContent=familyExamples[0][1]
  const approach=new IntersectionObserver(([entry])=>{
   near=entry.isIntersecting
   sync()
@@ -233,7 +231,7 @@ function mountFilm(){
   video.poster=$('img',trigger).currentSrc||$('img',trigger).src
   trigger.hidden=true
   player.hidden=false
-  video.src=compact?'film-compact.mp4?v=soft-11':'film-hd.mp4?v=soft-11'
+  video.src=compact?'film-compact.mp4?v=families-18':'film-hd.mp4?v=families-18'
   video.muted=false
   // Safari requires inline media playback to start in the original click event.
   video.play().catch(e=>{

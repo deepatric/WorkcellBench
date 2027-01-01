@@ -29,6 +29,16 @@ function setup(){
  observer=watchMedia()
 }
 function show(h,st,soft=false){
+ // New public IDs win collisions. Task IDs stay stable across editions.
+ const [kind,code]=h.split('/')
+ let alias
+ if(code&&['poster','cell','bench'].includes(kind)&&!cell(code)){
+  alias=CELLS.find(c=>c.t===code||c.mediaId===code)?.id
+ }else if(kind==='list')alias=({E:'D',F:'B'})[code]
+ if(alias){
+  h=kind+'/'+alias
+  history.replaceState({...history.state,h},'',pathTo(h))
+ }
  if(!showCases&&(h==='challenge'||h==='example')){
   h='metrics'
   history.replaceState({...history.state,h},'',pathTo(h))
@@ -47,7 +57,7 @@ function renderRoute(h,st,soft,conceptStep=-1){
  if(h==='cite'){h='citation';history.replaceState({...history.state,h},'',pathTo(h))}
  const pre=sub, [root,key]=h.split('/'),c=cell(key)
  if(root==='list'){
-  listGroup=key&&/^[A-F]$/.test(key)?key:st?.group||'*'
+  listGroup=key&&/^[A-D]$/.test(key)?key:/^[A-D]$/.test(st?.group)?st.group:'*'
   query=st?.query||''
  }
  if(root!=='film')$('#trailer').pause()

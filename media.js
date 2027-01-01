@@ -130,7 +130,7 @@ function loadAisle(){
  $('#aisle').innerHTML=aislePage()
  mountAisle()
 }
-function firstFrameURL(id){return 'first-'+id+'.webp'}
+function firstFrameURL(id){return 'first-'+cell(id).mediaId+'.webp'}
 // The still is permanently behind the movie. A decoded frame can precede
 // compositing by a full refresh, so wait for actual presentation to reveal it.
 // Near the loop seam a single timer wakes up to uncover the matching still.

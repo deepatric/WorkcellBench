@@ -30,7 +30,7 @@ const earlyPreviews=new Map()
     ['slow-2g','2g'].includes(navigator.connection?.effectiveType)||!matchMedia('(any-hover: hover)').matches)return
  if(aisle&&(history.state?.aisleStop||matchMedia('(prefers-reduced-motion: reduce)').matches||
     !document.createElement('video').canPlayType('video/webm; codecs="vp9"')))return
- const ids=aisle?['A01','A02','A03','B01']:['B05','A03','C02','D01','E01','F01']
+ const ids=aisle?['A01','A02','A03','B01']:['B05','D03','B04','C01']
  for(const id of ids){
   const src=aisle?'bay-'+id+'.webm':'assets/actions/'+id+'.mp4'
   const video=document.createElement('video')
@@ -164,41 +164,41 @@ function adoptOpening(target,file){
 </script>
 <link rel="icon" type="image/svg+xml" href="assets/brand/mark.svg">
 <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Manrope.ttf" crossorigin>
-<link rel="stylesheet" href="main.css?v=white-pass-15">
-<link rel="stylesheet" href="gallery.css?v=white-pass-15">
-<link rel="stylesheet" href="details.css?v=white-pass-15">
-<link rel="stylesheet" href="studio.css?v=white-pass-15">
-<link rel="stylesheet" href="feature.css?v=white-pass-15">
-<link rel="stylesheet" href="aisle.css?v=white-pass-15">
-<link rel="stylesheet" href="live-opening.css?v=white-pass-15">
-<link rel="stylesheet" href="tour.css?v=white-pass-15">
-<link rel="stylesheet" href="challenge.css?v=white-pass-15">
-<link rel="stylesheet" href="story.css?v=white-pass-15">
-<link rel="stylesheet" href="scroll.css?v=white-pass-15">
-<link rel="stylesheet" href="study.css?v=white-pass-15">
-<link rel="stylesheet" href="concept.css?v=white-pass-15">
-<link rel="stylesheet" href="secondary.css?v=white-pass-15">
-<link rel="stylesheet" href="layout.css?v=white-pass-15">
-<link rel="stylesheet" href="arrival.css?v=white-pass-15">
-<script defer src="assets/cells.js?v=white-pass-15"></script>
-<script defer src="assets/actions.js?v=white-pass-15"></script>
-<script defer src="assets/levels.js?v=white-pass-15"></script>
-<script defer src="base.js?v=white-pass-15"></script>
+<link rel="stylesheet" href="main.css?v=families-18">
+<link rel="stylesheet" href="gallery.css?v=families-18">
+<link rel="stylesheet" href="details.css?v=families-18">
+<link rel="stylesheet" href="studio.css?v=families-18">
+<link rel="stylesheet" href="feature.css?v=families-18">
+<link rel="stylesheet" href="aisle.css?v=families-18">
+<link rel="stylesheet" href="live-opening.css?v=families-18">
+<link rel="stylesheet" href="tour.css?v=families-18">
+<link rel="stylesheet" href="challenge.css?v=families-18">
+<link rel="stylesheet" href="story.css?v=families-18">
+<link rel="stylesheet" href="scroll.css?v=families-18">
+<link rel="stylesheet" href="study.css?v=families-18">
+<link rel="stylesheet" href="concept.css?v=families-18">
+<link rel="stylesheet" href="secondary.css?v=families-18">
+<link rel="stylesheet" href="layout.css?v=families-18">
+<link rel="stylesheet" href="arrival.css?v=families-18">
+<script defer src="assets/cells.js?v=families-18"></script>
+<script defer src="assets/actions.js?v=families-18"></script>
+<script defer src="assets/levels.js?v=families-18"></script>
+<script defer src="base.js?v=families-18"></script>
 
-<script defer src="challenge.js?v=white-pass-15"></script>
-<script defer src="examples.js?v=white-pass-15"></script>
-<script defer src="unit-track.js?v=white-pass-15"></script>
-<script defer src="concept.js?v=white-pass-15"></script>
-<script defer src="home.js?v=why-17"></script>
-<script defer src="details.js?v=white-pass-15"></script>
-<script defer src="studio.js?v=white-pass-15"></script>
-<script defer src="aisle.js?v=white-pass-15"></script>
+<script defer src="challenge.js?v=families-18"></script>
+<script defer src="examples.js?v=families-18"></script>
+<script defer src="unit-track.js?v=families-18"></script>
+<script defer src="concept.js?v=families-18"></script>
+<script defer src="home.js?v=families-18"></script>
+<script defer src="details.js?v=families-18"></script>
+<script defer src="studio.js?v=families-18"></script>
+<script defer src="aisle.js?v=families-18"></script>
 <script defer src="live-opening.js?v=white-steps-16"></script>
-<script defer src="video-bank.js?v=white-pass-15"></script>
-<script defer src="actual.js?v=white-pass-15"></script>
-<script defer src="media.js?v=white-pass-15"></script>
-<script defer src="app.js?v=why-17"></script>
-<script defer src="scroll.js?v=white-pass-15"></script>
+<script defer src="video-bank.js?v=families-18"></script>
+<script defer src="actual.js?v=families-18"></script>
+<script defer src="media.js?v=families-18"></script>
+<script defer src="app.js?v=families-18"></script>
+<script defer src="scroll.js?v=families-18"></script>
 </head><body>
 <div id="atmosphere" aria-hidden="true"><div></div><div></div><div></div></div>
 <header></header><main id="home"></main>

@@ -29,9 +29,12 @@
 #overview .scopeLine{display:grid;align-self:center;justify-items:start}
 #overview .scopeLine a{
  display:flex;align-items:center;gap:.46em;font-weight:660;
- font-size:clamp(22px,min(2.36vw,4.32svh),54px);line-height:1.24;
+ font-size:clamp(22px,min(1.83vw,3.42svh),43px);line-height:1.24;
  letter-spacing:-.036em;color:var(--muted);padding:.21em 0;min-height:41px;
 }
+#overview .scopeLine a span{text-wrap:balance}
+#overview .scopeLine a svg{flex:none}
+#overview .scopeLine{row-gap:clamp(9px,1.6vh,24px)}
 #overview .scopeLine a[aria-current]{color:var(--ink)}
 #overview .scopeLine a svg{width:.65em;height:.65em;color:var(--glow);opacity:0;transform:translate(-.16em,.12em)}
 #overview .scopeLine a[aria-current] svg{opacity:1;transform:none}
@@ -61,7 +64,7 @@
 }
 @media(max-width:760px) and (min-height:521px),(max-width:1000px) and (orientation:portrait){
  #home #overview{grid-template-columns:minmax(0,1fr);row-gap:clamp(22px,3.3svh,37px)}
- #overview .scopeLine{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:3.2vw;justify-items:stretch}
+ #overview .scopeLine{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:3.2vw;justify-items:stretch}
  #overview .scopeLine a{border-bottom:1px solid var(--line);font-size:clamp(16px,2.8vw,22px);min-height:clamp(44px,5.4svh,62px)}
  #overview .scopeLine a[aria-current]{border-color:var(--glow)}
  #overview .scopeLine a svg{width:.86em;height:.86em}
@@ -280,4 +283,19 @@
 /* Avoid showing the next chapter's two floating labels at this anchor. */
 @media(min-width:981px) and (min-height:521px){
  #home #overview{min-height:calc(89svh - var(--head))}
+}
+
+#other .tile p{gap:.65em;text-wrap:balance}
+#other .tile small{flex:none}
+#other .listTitle h1{text-wrap:balance}
+#other #listTools{max-width:100%;min-width:0}
+@media(max-width:760px){
+ #other #listTools{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
+ #other #listTools :is(select,input){width:100%;min-width:0}
+ #overview .scopeLine a{font-size:clamp(14px,3.7vw,19px);min-height:3.75em;gap:.25em}
+ #overview .scopeLine{row-gap:4px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #overview .scopeLine{row-gap:3px}
+ #overview .scopeLine a{font-size:clamp(13px,1.85vw,19px);min-height:2.6em}
 }

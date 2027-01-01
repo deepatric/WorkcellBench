@@ -14,7 +14,7 @@ function aislePage(){
    <div class="walkDepth"></div>
    <div class="walkAtmos" aria-hidden="true"><i></i><i></i><i></i></div>
    </div>
-   ${CELLS.map(c=>`<a class="walkCell" data-station="${c.id}" href="#poster/${c.id}" aria-label="${c.id} · ${groupName(c)} · ${local(c).title}" draggable="false" hidden inert aria-hidden="true">
+   ${CELLS.map(c=>`<a class="walkCell" data-station="${c.id}" data-media="${c.mediaId}" href="#poster/${c.id}" aria-label="${c.id} · ${groupName(c)} · ${local(c).title}" draggable="false" hidden inert aria-hidden="true">
     <span class="walkArt"><img alt="" class="walkArm" draggable="false" decoding="async"></span>
     <span class="walkArea"></span><span class="walkBadge"><b>${c.id}</b><span>${local(c).title}</span></span>
    </a>`).join('')}
@@ -53,7 +53,7 @@ function mountAisle(){
  let flight=null,dragFrame=0,drag=null,preventUntil=0,lastWheel=-Infinity,accum=0,lastTick=0,pending=0
  let w=0,h=0,portrait=0,depth=0
  const sheets=cells.map((el,i)=>({
-  el,img:arms[i],base:'bay-'+el.dataset.station,bay:i>>2,
+  el,img:arms[i],base:'bay-'+el.dataset.media,bay:i>>2,
   side:i%2?1:-1,row:i>>1,on:false
  }))
  // Render a single floor light map for this aspect ratio. The moving
@@ -151,7 +151,7 @@ function mountAisle(){
    s.img.after(img)
    requestAnimationFrame(()=>handoff(current))
   }
-  img.src='assets/aisle/small/'+s.el.dataset.station+'-arms.webp'
+  img.src='assets/aisle/small/'+s.el.dataset.media+'-arms.webp'
  }
  function resetLayer(s){
   s.blend?.forEach(a=>a.cancel())
@@ -206,7 +206,7 @@ function mountAisle(){
   clip.className='walkArm walkMotion'
   clip.style.opacity='0'
   clip.onerror=()=>fallback(s,clip)
-  s.cue=((stillFrame[s.el.dataset.station]??0)+.2)/120
+  s.cue=((stillFrame[s.el.dataset.media]??0)+.2)/120
   const park=()=>{
    if(s.clip!==clip||!clip.paused||clip.currentTime>0)return
    // Avoid an extra network seek when the pointer beats the download.

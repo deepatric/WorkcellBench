@@ -1,4 +1,4 @@
-// C02 / T10, first two stops of 20261213-twist-v9-rt-L3-s201-s95.
+// C03 / T10, first two stops of 20261213-twist-v9-rt-L3-s201-s95.
 // Each interval starts on the first stopped sample, at 12 Hz. These are
 // output_m increments in one simulated run, not two independent trials.
 const changeoverIntervals=[
@@ -19,13 +19,13 @@ function comparisonChart(output){
 }
 function challenge(){
  const hd=document.documentElement.dataset.opening==='live'
- const path=hd?'assets/reel/C02-line':actionPath(cell('C02'))
+ const path=hd?'assets/reel/C02-line':actionPath(cell('C03'))
  return `<figure class="cableScene">
   <div class="changeoverPicture">
-   <img alt="" loading="lazy" decoding="async" src="${hd?path+'.webp':firstFrameURL('C02')}">
-   <video id="changeover" muted playsinline loop disablepictureinpicture preload="none" data-src="${path}.mp4" aria-label="Two robot arms changing reels at the C02 cable workcell"></video>
+   <img alt="" loading="lazy" decoding="async" src="${hd?path+'.webp':firstFrameURL('C03')}">
+   <video id="changeover" muted playsinline loop disablepictureinpicture preload="none" data-src="${path}.mp4" aria-label="Two robot arms changing reels at the C03 cable workcell"></video>
   </div>
-  <figcaption><a href="#poster/C02">C02 · Four-wire reel changeover ${ic('go',15)}</a><span>One simulated run</span></figcaption>
+  <figcaption><a href="#poster/C03">C03 · Four-wire reel changeover ${ic('go',15)}</a><span>One simulated run</span></figcaption>
  </figure>
  <div class="cableCopy">
   <div class="overline">Dynamic conditions</div>
