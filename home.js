@@ -204,8 +204,8 @@ function overviewInteractions(){
 function film(){
  return `<button type="button" class="filmPoster" aria-controls="trailer"
    aria-label="Play From actions to products with sound, 60 seconds">
-   <img src="film-frame.webp?v=film-minute-22" srcset="film-frame-small.webp?v=film-minute-22 1080w, film-frame.webp?v=film-minute-22 2560w"
-     sizes="(max-width:760px) 90vw, 82vw" width="2560" height="1440" loading="lazy" decoding="async" alt="">
+   <img src="film-frame.webp?v=film-nose-23" srcset="film-frame-small.webp?v=film-nose-23 1080w, film-frame.webp?v=film-nose-23 1920w"
+     sizes="(max-width:760px) 90vw, 82vw" width="1920" height="1080" loading="lazy" decoding="async" alt="">
    <span class="filmCopy">
     <span class="filmKicker">Robot productivity</span>
     <span class="filmTitle">From actions<br>to products<span>.</span></span>
@@ -246,7 +246,7 @@ function mountFilm(){
   video.poster=$('img',trigger).currentSrc||$('img',trigger).src
   trigger.hidden=true
   player.hidden=false
-  video.src=compact?'film-compact.mp4?v=film-minute-22':'film-hd.mp4?v=film-minute-22'
+  video.src=compact?'film-compact.mp4?v=film-nose-23':'film-hd.mp4?v=film-nose-23'
   video.muted=false
   // Safari requires inline media playback to start in the original click event.
   video.play().catch(e=>{
